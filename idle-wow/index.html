@@ -1,1 +1,92 @@
-Idle WoW
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idle WoW — Northshire Abbey</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="status-bar">
+    <div class="status-left">
+      <span id="hdr-title">IDLE WOW</span>
+      <span id="hdr-location"></span>
+    </div>
+    <div class="status-right">
+      <span id="hdr-level"></span>
+      <span id="hdr-hp"></span>
+      <span id="hdr-xp"></span>
+      <span id="hdr-money"></span>
+      <button id="btn-reset" class="btn-small" data-action="reset">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-location" class="view">
+      <p id="loc-description" class="description"></p>
+      <div class="columns">
+        <div class="column">
+          <h2>People</h2>
+          <ul id="npc-list" class="entity-list"></ul>
+        </div>
+        <div class="column">
+          <h2>Creatures</h2>
+          <ul id="mob-list" class="entity-list"></ul>
+        </div>
+      </div>
+      <div class="action-bar">
+        <span id="exits" class="exits"></span>
+        <span class="action-buttons">
+          <button data-action="questlog">Quest Log</button>
+          <button data-action="inventory">Inventory</button>
+          <button data-action="rest">Rest</button>
+        </span>
+      </div>
+    </section>
+
+    <section id="view-npc" class="view hidden">
+      <div class="view-header">
+        <h2 id="npc-name"></h2>
+        <button data-action="back">Back to location</button>
+      </div>
+      <p id="npc-title" class="npc-title"></p>
+      <p id="npc-dialogue" class="dialogue"></p>
+      <h3>Quests</h3>
+      <ul id="npc-quest-list" class="quest-list"></ul>
+    </section>
+
+    <section id="view-questlog" class="view hidden">
+      <div class="view-header">
+        <h2>Quest Log</h2>
+        <button data-action="back">Back</button>
+      </div>
+      <h3>In Progress</h3>
+      <ul id="questlog-active" class="quest-list"></ul>
+      <div id="questlog-completed-wrap" class="completed-wrap hidden">
+        <details>
+          <summary id="questlog-completed-summary">Completed</summary>
+          <ul id="questlog-completed" class="quest-list"></ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="view-inventory" class="view hidden">
+      <div class="view-header">
+        <h2>Inventory</h2>
+        <button data-action="back">Back</button>
+      </div>
+      <ul id="inventory-list" class="entity-list"></ul>
+    </section>
+  </main>
+
+  <section id="log-section">
+    <h2>Log</h2>
+    <div id="log"></div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/mechanics.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
