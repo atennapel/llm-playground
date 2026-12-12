@@ -1,4 +1,6 @@
-/* Idle WoW — text-only prototype styling. No animations. */
+/* Idle WoW — prototype styling.
+   Combat overlay animations are CSS-only; the JS overlay respects
+   prefers-reduced-motion (see js/ui.js). */
 
 :root {
   --bg: #1a1611;
@@ -188,6 +190,118 @@ button:disabled {
 #log .log-bad { color: var(--danger); }
 #log .log-item { color: var(--link); }
 #log .log-level { color: var(--accent); font-weight: bold; }
+
+/* ---------- Last-event banner ---------- */
+
+#last-log {
+  max-width: 960px;
+  margin: 10px auto 0;
+  padding: 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#last-log.log-good { border-left-color: var(--good); color: var(--good); }
+#last-log.log-bad { border-left-color: var(--danger); color: var(--danger); }
+#last-log.log-item { border-left-color: var(--link); color: var(--link); }
+#last-log.log-level { border-left-color: var(--accent); color: var(--accent); font-weight: bold; }
+
+/* ---------- Combat overlay ---------- */
+
+#combat-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 8, 5, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 16px;
+}
+
+#combat-panel {
+  width: 100%;
+  max-width: 520px;
+  background: var(--panel);
+  border: 2px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 16px;
+  animation: panel-in 160ms ease-out;
+}
+
+@keyframes panel-in {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+#combat-title { margin-top: 0; }
+
+.combat-fighters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+
+.fighter {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.fighter-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fighter-hp { color: var(--text-dim); font-size: 13px; white-space: nowrap; }
+
+.hp-bar {
+  height: 12px;
+  background: #14110c;
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hp-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 2px;
+}
+
+.hp-you { background: var(--good); }
+.hp-mob { background: var(--danger); }
+
+#combat-feed {
+  background: #14110c;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  min-height: 90px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+}
+
+#combat-feed p {
+  margin: 0 0 2px;
+  animation: line-in 180ms ease-out;
+}
+
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#combat-feed .log-bad { color: var(--danger); }
+#combat-feed .log-good { color: var(--good); }
+
+.combat-actions { margin-top: 12px; text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  #combat-panel, #combat-feed p { animation: none; }
+}
 
 /* ---------- Misc ---------- */
 

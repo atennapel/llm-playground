@@ -25,7 +25,8 @@ The prototype implements the core loop for Northshire Abbey only:
    Northshire quest chain.
 5. Progress persists in `localStorage`.
 
-The game is text- and button-based. No animations.
+The game is text- and button-based. Combat uses a brief overlay with animated
+HP bars and a staged hit feed (added 2026-12-12; respects `prefers-reduced-motion`).
 
 ## 2. Goals and non-goals
 

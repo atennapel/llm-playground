@@ -1,5 +1,6 @@
-// ui.js — rendering + event wiring for all views. Re-renders from state;
-// no frameworks, no animations. See docs/spec.md §7.
+// ui.js — rendering + event wiring for all views. Re-renders from state.
+// Combat is resolved instantly, then shown via a brief animated overlay
+// (see docs/spec.md §2; respects prefers-reduced-motion).
 (function () {
   const $ = function (sel) { return document.querySelector(sel); };
 
@@ -238,6 +239,19 @@
       return '<p class="' + e.cls + '">&gt; ' + esc(e.text) + '</p>';
     }).join('');
     el.scrollTop = el.scrollHeight;
+
+    // Banner: the most recent event, pinned at the top of the screen.
+    const banner = $('#last-log');
+    banner.classList.remove('log-good', 'log-bad', 'log-item', 'log-level');
+    if (logEntries.length) {
+      const last = logEntries[logEntries.length - 1];
+      banner.textContent = last.text;
+      if (last.cls) banner.classList.add(last.cls);
+      banner.classList.remove('hidden');
+    } else {
+      banner.textContent = '';
+      banner.classList.add('hidden');
+    }
   }
 
   // ---------- Actions ----------
@@ -270,6 +284,7 @@
   function doFight(mobId) {
     const mob = GameData.mobById(mobId);
     const p = state.player;
+    const hpBefore = p.hp;
     const result = Mechanics.fight(mob, { level: p.level, hp: p.hp }, RNG);
 
     result.log.forEach(function (line) { log(line); });
@@ -312,6 +327,93 @@
 
     save();
     showView('location');
+    startCombat(mob, result, hpBefore);
+  }
+
+  // ---------- Combat overlay ----------
+
+  const COMBAT_STEP_MS = 280; // time between feed lines
+  let combatTimers = [];
+
+  function clearCombatTimers() {
+    combatTimers.forEach(clearTimeout);
+    combatTimers = [];
+  }
+
+  function startCombat(mob, result, hpBefore) {
+    const overlay = $('#combat-overlay');
+    const feed = $('#combat-feed');
+    const p = state.player;
+    const pMax = Mechanics.maxHp(p.level);
+    const mobMax = Mechanics.mobHealth(mob);
+
+    $('#combat-title').textContent = 'You vs. ' + mob.name;
+    $('#combat-mob-name').textContent = mob.name;
+    $('#combat-player-hp').textContent = hpBefore + '/' + pMax;
+    $('#combat-mob-hp').textContent = mobMax + '/' + mobMax;
+    feed.innerHTML = '';
+
+    const pBar = $('#combat-player-bar');
+    const mBar = $('#combat-mob-bar');
+    // Reset bars to 100% without animating backwards.
+    pBar.style.transition = 'none';
+    mBar.style.transition = 'none';
+    pBar.style.width = '100%';
+    mBar.style.width = '100%';
+    overlay.classList.remove('hidden');
+
+    const reduceMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const lines = result.log.map(function (text) {
+      return { text: text, cls: text.indexOf(' strikes you') !== -1 ? 'log-bad' : '' };
+    });
+
+    if (reduceMotion) {
+      lines.forEach(function (l) { appendCombatLine(feed, l); });
+      setCombatBars(result, pMax, mobMax);
+      $('#combat-player-hp').textContent = Math.max(0, result.playerHp) + '/' + pMax;
+      $('#combat-mob-hp').textContent = Math.max(0, result.mobHp) + '/' + mobMax;
+      return;
+    }
+
+    // Animate the HP bars down over the same window as the feed.
+    const total = lines.length * COMBAT_STEP_MS;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        pBar.style.transition = 'width ' + total + 'ms linear';
+        mBar.style.transition = 'width ' + total + 'ms linear';
+        pBar.style.width = Math.max(0, result.playerHp / pMax * 100) + '%';
+        mBar.style.width = Math.max(0, result.mobHp / mobMax * 100) + '%';
+      });
+    });
+
+    lines.forEach(function (l, i) {
+      combatTimers.push(setTimeout(function () { appendCombatLine(feed, l); }, (i + 1) * COMBAT_STEP_MS));
+    });
+    // Update labels to final values when the animation ends.
+    combatTimers.push(setTimeout(function () {
+      $('#combat-player-hp').textContent = Math.max(0, result.playerHp) + '/' + pMax;
+      $('#combat-mob-hp').textContent = Math.max(0, result.mobHp) + '/' + mobMax;
+    }, total));
+  }
+
+  function appendCombatLine(feed, l) {
+    const p = document.createElement('p');
+    if (l.cls) p.className = l.cls;
+    p.textContent = '> ' + l.text;
+    feed.appendChild(p);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function setCombatBars(result, pMax, mobMax) {
+    $('#combat-player-bar').style.width = Math.max(0, result.playerHp / pMax * 100) + '%';
+    $('#combat-mob-bar').style.width = Math.max(0, result.mobHp / mobMax * 100) + '%';
+  }
+
+  function endCombat() {
+    clearCombatTimers();
+    $('#combat-overlay').classList.add('hidden');
   }
 
   function progressKill(mobId) {
@@ -419,6 +521,8 @@
     logEntries = [];
     currentNpcId = null;
     pendingTurnIn = null;
+    clearCombatTimers();
+    $('#combat-overlay').classList.add('hidden');
     log('A new adventure begins in Northshire Abbey.');
     showView('location');
   }
@@ -431,6 +535,7 @@
     const action = btn.dataset.action;
 
     if (action === 'reset') resetGame();
+    else if (action === 'combatclose') endCombat();
     else if (action === 'talk') openNpc(Number(btn.dataset.id));
     else if (action === 'fight') doFight(Number(btn.dataset.id));
     else if (action === 'back') showView('location');

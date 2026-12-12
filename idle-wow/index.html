@@ -21,6 +21,8 @@
     </div>
   </header>
 
+  <div id="last-log" class="hidden" aria-live="polite"></div>
+
   <main>
     <section id="view-location" class="view">
       <p id="loc-description" class="description"></p>
@@ -83,6 +85,28 @@
     <h2>Log</h2>
     <div id="log"></div>
   </section>
+
+  <div id="combat-overlay" class="hidden">
+    <div id="combat-panel">
+      <h2 id="combat-title"></h2>
+      <div class="combat-fighters">
+        <div class="fighter">
+          <span class="fighter-name">You</span>
+          <div class="hp-bar"><div class="hp-fill hp-you" id="combat-player-bar"></div></div>
+          <span class="fighter-hp" id="combat-player-hp"></span>
+        </div>
+        <div class="fighter">
+          <span class="fighter-name" id="combat-mob-name"></span>
+          <div class="hp-bar"><div class="hp-fill hp-mob" id="combat-mob-bar"></div></div>
+          <span class="fighter-hp" id="combat-mob-hp"></span>
+        </div>
+      </div>
+      <div id="combat-feed"></div>
+      <div class="combat-actions">
+        <button id="combat-close" data-action="combatclose">Continue</button>
+      </div>
+    </div>
+  </div>
 
   <script src="js/data.js"></script>
   <script src="js/state.js"></script>
