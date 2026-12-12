@@ -116,6 +116,9 @@ h3 { color: var(--accent); font-size: 15px; margin: 14px 0 6px; }
 .mob-yellow { color: #e0b95a; }
 .mob-red { color: #d9604f; }
 
+/* Ore deposits: dimmed while a node respawns */
+.node-spent { color: var(--text-dim); font-style: italic; }
+
 /* ---------- Quest lists ---------- */
 
 .quest-list { list-style: none; margin: 0 0 12px; padding: 0; }

@@ -1,0 +1,52 @@
+# idle-wow — TODO & data assumptions
+
+Data points in the game that are **not** verbatim Wowhead Forever data:
+invented values, guesses, or design decisions. Correct these against the real
+game / source when possible. (Everything else in `data/northshire-abbey.json`
+comes from wowhead.com/forever pages extracted 2026-12-11/12.)
+
+## Mining (v0.6.0)
+
+- [ ] **Node respawn time = 120s** — invented for pacing; Wowhead doesn't
+  document node respawn timers. Verify against the live game.
+- [ ] **Node charges = 3 swings per node** — invented for pacing (each swing
+  = one "Mine" click; node depletes after 3). Real game likely has a cast bar
+  / different charge model. Verify.
+- [ ] **Mining skill cap = 15** — design decision for the prototype (matches
+  the "+2 books cap at 15" note). Verify the real Apprentice-rank cap.
+- [ ] **Kelsey Fargo teaching cost = Free** — his Wowhead page lists the cost
+  as "(??)" (undocumented). Defaulted to free. Verify the real fee.
+- [x] **Gem sell prices** — RESOLVED via embedded `sellprice` JSON (copper):
+  Malachite 15c, Shadowgem 250c (2s 50c), Tigerseye 100c (1s).
+- [x] **Rough Stone count 1–2 / Copper Ore count 1** — RESOLVED via row HTML:
+  Rough Stone row has a `wh-icon-text` "1-2" badge on the Copper Vein page;
+  Copper Ore has none (= always 1). Poor Copper Vein shows no badges (= 1).
+- [x] **Quality colors** — RESOLVED: Copper Ore/Rough Stone q1 (white),
+  Pyrite/Malachite/Shadowgem/Tigerseye q2 (green). "Scarce" on Pyrite is a
+  label; its quality class is q2.
+- [ ] **Poor Copper Vein skill requirement = 0** — from a third-party guide
+  ("No minimum"); not verified on Wowhead.
+- [ ] **Kelsey Fargo also sells** Mining Pick, Blacksmith Hammer,
+  Apprentice's Mining Pack (his "Sells (3)" tab) — NOT implemented as a
+  vendor (Danil already sells the pick + pack; hammer prices unextracted).
+  He is implemented as the Mining trainer only.
+- [ ] **Quest 91752 "The Big Picture"** — started by Kelsey Fargo per
+  Wowhead; not added to data (out of scope, contents unknown).
+- [x] **Quest 91745 "Mining Consultant" turnIn** — Wowhead shows Kelsey Fargo
+  (247226) ENDS it; data previously said Brother Paxton (951). Fixed to 247226.
+- [ ] **Copper Vein skill requirement = 1** (Poor Copper Vein = 0, see above)
+  — sourced from a third-party Forever mining guide (node colors 1/25/50/100),
+  not from Wowhead itself. Likely correct; verify.
+- [x] Loot chances — real (Copper Vein: Copper Ore 96%, Rough Stone 43%,
+  Pyrite 3%, Malachite/Shadowgem/Tigerseye 1.1% each; Poor Copper Vein:
+  Copper Ore 96%, Rough Stone 92%). From wowhead.com/forever object pages.
+- [x] Ore/gem sell prices for Copper Ore (5c), Rough Stone (2c), Pyrite (1c)
+  — real, from item pages.
+
+## Known scope exclusions (decided, not bugs)
+
+- Books ("Mining for Dummies" etc.): sellable/reward goods only; their
+  "Use: teaches +2" effect is NOT implemented.
+- Quest 91745 "Mining Consultant": kept in data with `implemented: false`.
+- Rockslicer (item 872) throwing axe: ignored (out of scope).
+- Only Northshire Abbey; Elwynn nodes Copper Vein + Poor Copper Vein only.

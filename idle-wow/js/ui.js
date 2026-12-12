@@ -152,11 +152,60 @@
         '<button data-action="fight" data-id="' + m.wowheadId + '">Fight</button></li>';
     }).join('');
 
+    // Ore deposits (mining nodes) — see renderNodes() below; refreshed
+    // every second by the init ticker so respawn countdowns stay live.
+    renderNodes();
+
     // Exits
     const exits = $('#exits');
     exits.innerHTML = 'Exits: ' + DATA.location.exits.map(function (x) {
       return '<button disabled>' + esc(x.name) + ' (locked)</button>';
     }).join(' ');
+  }
+
+  // One row per mining node: charges left (or respawn countdown), skill
+  // requirement, and a Mine button gated by Mechanics.canMine().
+  function renderNodes() {
+    const list = $('#node-list');
+    if (!list) return;
+    const nodes = DATA.nodes || [];
+    if (!nodes.length) {
+      list.innerHTML = '<li class="quest-locked">No ore deposits here. (Yet.)</li>';
+      return;
+    }
+    const now = Date.now();
+    list.innerHTML = nodes.map(function (n) {
+      // Effective view state — computed, not mutated (mining mutates on click).
+      const st = state.nodes[n.key];
+      let charges = n.charges;
+      let readyInMs = 0;
+      if (st) {
+        if (st.readyAt && now >= st.readyAt) {
+          charges = n.charges; // respawned, not yet touched
+        } else if (st.readyAt) {
+          charges = 0;
+          readyInMs = st.readyAt - now;
+        } else {
+          charges = st.charges;
+        }
+      }
+      const meta = readyInMs > 0
+        ? '<span class="entity-meta node-spent">respawns in ' +
+            Math.ceil(readyInMs / 1000) + 's</span>'
+        : '<span class="entity-meta">' + charges + '/' + n.charges +
+            ' charges · Mining ' + (n.skillReq || 0) + '+</span>';
+      const can = Mechanics.canMine(state.player, n);
+      let action;
+      if (readyInMs > 0) {
+        action = '<button disabled>Depleted</button>';
+      } else if (!can.ok) {
+        action = '<button disabled title="' + esc(can.reason) + '">Mine</button>';
+      } else {
+        action = '<button data-action="mine" data-node="' + esc(n.key) + '">Mine</button>';
+      }
+      return '<li><span class="entity-name">' + esc(n.name) + '</span>' +
+        meta + action + '</li>';
+    }).join('');
   }
 
   function objectiveText(o) {
@@ -205,6 +254,7 @@
     }
 
     renderTraining(npc);
+    renderProfessionTraining(npc);
 
     const quests = npc.questIds
       .map(function (id) { return GameData.questById(id); })
@@ -294,6 +344,38 @@
         action +
         '</li>';
     }).join('');
+  }
+
+  // Profession trainer (e.g. Kelsey Fargo — Mining): shown when the NPC
+  // trains a profession, independent of the player's class.
+  function renderProfessionTraining(npc) {
+    const wrap = $('#npc-profession-wrap');
+    if (!wrap) return;
+    const prof = npc.trainsProfession
+      ? GameData.professionById(npc.trainsProfession)
+      : null;
+    if (!prof) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    const p = state.player;
+    const learned = p.professions ? p.professions[prof.id] : null;
+    const cost = prof.learnCost > 0 ? fmtMoney(prof.learnCost) : 'Free';
+    let action;
+    if (typeof learned === 'number') {
+      action = '<span class="quest-done">✓ Learned — skill ' + learned + '/' +
+        Mechanics.CONFIG.miningSkillCap + '</span>';
+    } else {
+      action = '<button data-action="learnprof" data-prof="' + esc(prof.id) +
+        '">Learn ' + esc(prof.name) + ' — ' + cost + '</button>';
+    }
+    $('#npc-profession-list').innerHTML = '<li>' +
+      iconImg(prof.icon, prof.name) + ' ' +
+      '<span class="quest-name">' + esc(prof.name) + '</span><br>' +
+      '<span class="quest-summary">' + esc(prof.desc) + '</span><br>' +
+      action +
+      '</li>';
   }
 
   function buySkill(skillId) {
@@ -536,6 +618,59 @@
     if (!r.ok) return;
     const item = GameData.itemByKey(r.key);
     log('Unequipped ' + (item ? item.name : r.key) + '.', 'log-item');
+    save();
+    render();
+  }
+
+  // ---------- Mining ----------
+
+  function doMine(nodeKey) {
+    const node = GameData.nodeByKey(nodeKey);
+    if (!node || combat) return;
+    const p = state.player;
+    if (!state.nodes[nodeKey]) {
+      state.nodes[nodeKey] = { charges: node.charges, readyAt: 0 };
+    }
+    const st = state.nodes[nodeKey];
+    const r = Mechanics.mineNode(p, node, st, RNG, Date.now());
+    if (!r.ok) {
+      log('Cannot mine the ' + node.name + ': ' + r.reason + '.', 'log-bad');
+      return;
+    }
+    log('You mine the ' + node.name + '.');
+    for (const drop of r.loot) {
+      const item = GameData.itemByKey(drop.key);
+      const added = Mechanics.grantItems(p, drop.key, drop.count, GameData.itemByKey);
+      if (added > 0) {
+        log('You get ' + (item ? item.name : drop.key) + ' ×' + added + '.', 'log-item');
+        progressCollect(drop.key, added);
+      } else {
+        log('Your pack is full — the ' + (item ? item.name : drop.key) + ' is lost.', 'log-bad');
+      }
+    }
+    if (r.skillGained > 0) {
+      log('Mining skill increases to ' + p.professions.mining + '!', 'log-level');
+    }
+    if (r.depleted) {
+      log('The ' + node.name + ' is depleted — it reforms in ~' + node.respawnSec + 's.');
+    } else {
+      log('The vein holds ' + r.chargesLeft + ' more charge' +
+        (r.chargesLeft === 1 ? '' : 's') + '.');
+    }
+    save();
+    render();
+  }
+
+  function learnProfession(profId) {
+    const prof = GameData.professionById(profId);
+    if (!prof) return;
+    const r = Mechanics.learnProfession(state.player, prof);
+    if (!r.ok) {
+      log('Cannot learn ' + prof.name + ': ' + r.reason + '.', 'log-bad');
+      return;
+    }
+    log('You learn ' + prof.name + '!' +
+      (r.cost > 0 ? ' (−' + fmtMoney(r.cost) + ')' : ''), 'log-item');
     save();
     render();
   }
@@ -982,6 +1117,8 @@
     else if (action === 'questlog') showView('questlog');
     else if (action === 'inventory') showView('inventory');
     else if (action === 'rest') rest();
+    else if (action === 'mine') doMine(btn.dataset.node);
+    else if (action === 'learnprof') learnProfession(btn.dataset.prof);
     else if (action === 'accept') acceptQuest(Number(btn.dataset.quest));
     else if (action === 'turnin') turnInQuest(Number(btn.dataset.quest));
     else if (action === 'buyskill') buySkill(btn.dataset.skill);
@@ -1050,6 +1187,10 @@
       log('Talk to the people below, or fight the creatures of the valley.');
     }
     showView('location');
+    // Ore node respawn countdowns refresh once a second on the location view.
+    setInterval(function () {
+      if (view === 'location' && !combat) renderNodes();
+    }, 1000);
     // Fresh (or pre-class) saves must pick name, gender, and class first.
     if (!state.player.class) openCreation();
   }

@@ -10,6 +10,27 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-12
+
+### Added
+
+- **Mining profession**: learn Mining from Kelsey Fargo, the Junior Mining
+  Trainer (`<Junior Mining Trainer>`, Elwynn Forest), for free. Learned
+  professions and their skill levels persist in the save.
+- **Ore deposits**: a new "Ore Deposits" list in the location view — the
+  Poor Copper Vein (no skill minimum) and the Copper Vein (Mining 1+), both
+  with real Wowhead Forever loot tables (Copper Ore, Rough Stone, and the
+  rare Pyrite/Malachite/Shadowgem/Tigerseye gems from the Copper Vein).
+  Each deposit holds 3 charges per swing cycle, then depletes and respawns
+  after ~2 minutes with a live countdown.
+- **Mining skill**: one skill point per depleted deposit (cap 15), gated by
+  a Mining Pick (sold by Brother Danil).
+- Six sellable ore/gem items with real icons and sell prices.
+- Data file bumped to version 5 (professions, ore nodes, 6 ore items,
+  Kelsey Fargo, quest 91745 turn-in fixed to Kelsey Fargo); saves migrate
+  to schema v3 (`professions` + `nodes` fields) — existing characters keep
+  progress.
+
 ## [0.5.2] - 2026-12-12
 
 ### Changed

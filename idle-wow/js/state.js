@@ -3,7 +3,7 @@
 // stores and persists raw values. See docs/spec.md §6.5.
 window.GameState = (function () {
   const SAVE_KEY = 'idlewow.save.v1';
-  const SAVE_VERSION = 2;
+  const SAVE_VERSION = 3;
 
   // Equipment slots (items in data/northshire-abbey.json map into these).
   const EQUIP_SLOTS = ['weapon', 'shield', 'chest', 'waist', 'legs', 'feet', 'wrists', 'hands', 'back'];
@@ -30,10 +30,12 @@ window.GameState = (function () {
         durability: {}, // item key -> current durability (items with dura only)
         location: 'northshire-abbey',
         class: null, // 'warrior' — chosen on first play; null = unclassed
-        skills: [] // skill ids (starting skills added when class is chosen)
+        skills: [], // skill ids (starting skills added when class is chosen)
+        professions: { mining: null } // null = not learned; number = skill level
       },
       quests: {}, // quest id (string) -> { state: 'active'|'ready', progress: { 'kill:6': 3 } }
       completedQuests: [],
+      nodes: {}, // node key -> { charges: remaining swings, readyAt: ts|0 } (missing = fresh)
       stats: { kills: 0, defeats: 0 }
     };
   }
@@ -88,6 +90,14 @@ window.GameState = (function () {
     if (!s.player.durability || typeof s.player.durability !== 'object') {
       s.player.durability = {};
     }
+    // v3: professions + ore node states.
+    if (!s.player.professions || typeof s.player.professions !== 'object') {
+      s.player.professions = { mining: null };
+    }
+    if (typeof s.player.professions.mining === 'undefined') {
+      s.player.professions.mining = null;
+    }
+    if (!s.nodes || typeof s.nodes !== 'object') s.nodes = {};
     s.version = SAVE_VERSION;
   }
 

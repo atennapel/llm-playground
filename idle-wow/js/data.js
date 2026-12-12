@@ -24,6 +24,9 @@ window.GameData = (function () {
     if (!Array.isArray(json.classes) || !Array.isArray(json.skills)) {
       throw new Error('Data file is outdated (missing classes/skills).');
     }
+    if (json.nodes && !Array.isArray(json.nodes)) {
+      throw new Error('Data file is outdated (invalid nodes).');
+    }
     data = json;
     return data;
   }
@@ -49,6 +52,14 @@ window.GameData = (function () {
     return data && (data.skills || []).find(function (s) { return s.id === id; });
   }
 
+  function nodeByKey(key) {
+    return data && (data.nodes || []).find(function (n) { return n.key === key; });
+  }
+
+  function professionById(id) {
+    return data && (data.professions || []).find(function (p) { return p.id === id; });
+  }
+
   function skillsForClass(classId) {
     return data ? (data.skills || []).filter(function (s) { return s.class === classId; }) : [];
   }
@@ -65,6 +76,8 @@ window.GameData = (function () {
     itemByKey: itemByKey,
     skillById: skillById,
     skillsForClass: skillsForClass,
-    classById: classById
+    classById: classById,
+    nodeByKey: nodeByKey,
+    professionById: professionById
   };
 })();

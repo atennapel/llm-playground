@@ -1,6 +1,6 @@
 # Idle WoW — Prototype Specification
 
-**Status:** Draft v3 (vendors, equipment, durability, real icons)
+**Status:** Draft v4 (vendors, equipment, durability, real icons, mining)
 **Date:** 2026-12-12
 **Source idea:** [`docs/idea.md`](idea.md)
 
@@ -21,13 +21,15 @@ The prototype implements the core loop for Northshire Abbey only:
 1. Create a character on first start: name, gender, and class (Warrior).
 2. Browse the NPCs and mobs at the location.
 3. Talk to NPCs, accept and turn in quests; buy class skills from trainers;
-   buy/sell gear at vendors.
+   buy/sell gear at vendors; learn professions (Mining) from trainers.
 4. Fight mobs in interactive tick-based combat — spend Rage on skills between
    blows — to gain XP, levels, money, and items.
 5. Equip weapons/armor; gear wears down when hit and can be repaired.
-6. Track quest objectives (kills / collections / talks) and complete the
+6. Mine ore deposits with a Mining Pick; depleted veins respawn and raise
+   your mining skill.
+7. Track quest objectives (kills / collections / talks) and complete the
    Northshire quest chain.
-7. Progress persists in `localStorage`.
+8. Progress persists in `localStorage`.
 
 The game is text- and button-based. Combat is a live overlay session with
 animated HP/rage bars and a hit feed (respects `prefers-reduced-motion` for
@@ -131,6 +133,10 @@ The main screen shows:
 - **Creatures** list: sorted by level, with level range, health, and a
   `[Fight]` button; names are colored by difficulty vs. the player
   (green = mob ≤ player level, yellow = 1–2 levels above, red = 3+).
+- **Ore Deposits** list: mining nodes with charges left (or a live respawn
+  countdown) and the mining skill requirement; a `[Mine]` button per node,
+  disabled with a tooltip reason until Mining is learned, a Mining Pick is
+  carried, and the skill requirement is met (§5.12).
 - **Exits**: buttons; locked ones are disabled with a "(locked)" hint.
 - Action bar: `[Quest Log]`, `[Inventory]`, `[Rest]`.
 - Log area: scrolling text log of combat results, dialog, and events.
@@ -309,6 +315,37 @@ player gets the class's `startingSkills` and the header shows
   an injected `itemOf` lookup; all mutations happen in place on
   `state.player` (`equipment`, `durability`, `inventory`, `money`).
 
+### 5.12 Mining and professions
+
+- **Professions** are data-driven (`professions[]`: id, name, icon,
+  `learnCost`, description). The player's learned professions live in
+  `player.professions` (id → skill level, or `null` if not learned).
+- **Learning:** an NPC with `trainsProfession` shows a **Professions** panel
+  in its dialog (independent of the player's class). Kelsey Fargo, the
+  `<Junior Mining Trainer>` (NPC 247226), teaches Mining for free. Learning
+  deducts `learnCost` (0 = free) and sets the skill to 0.
+- **Ore deposits** (`nodes[]`): Poor Copper Vein (object 562111, no skill
+  minimum) and Copper Vein (object 1731, Mining 1+), both with real Wowhead
+  Forever loot tables (Copper Ore 96%; Rough Stone 43%/92%; rare gems from
+  the Copper Vein: Pyrite 3%, Malachite/Shadowgem/Tigerseye 1.1% each).
+- **Mining loop:** each `[Mine]` click is one swing — it rolls the node's
+  loot table immediately and spends one of the node's 3 charges. Requirements
+  (`Mechanics.canMine`): Mining learned, a **Mining Pick** in the pack, and
+  mining skill ≥ the node's `skillReq`. The pick (item, 10c at Brother Danil)
+  is not consumed.
+- **Depletion & respawn:** after the last charge the node depletes, sets a
+  respawn timestamp (`readyAt = now + respawnSec×1000`, 120 s), and shows a
+  live countdown in the location list. Once the timer passes, the node
+  recharges to full charges. Node state (`state.nodes`: key → `{ charges,
+  readyAt }`) persists in the save.
+- **Mining skill:** depleting a node grants +1 mining skill (once per
+  depletion, capped at `miningSkillCap` = 15). Skill gates higher-tier nodes.
+- Ores are sellable goods (`type: "goods"`, `maxcount: 20`, real `sellprice`,
+  no vendor `cost`): Copper Ore 5c, Rough Stone 2c, Pyrite 1c, Malachite 15c,
+  Tigerseye 1s, Shadowgem 2s 50c.
+- Invented pacing values (charges = 3, respawn = 120 s, skill cap = 15) are
+  tracked in `docs/TODO.md`.
+
 ## 6. Data model
 
 All static data lives in `data/northshire-abbey.json` (one file per location;
@@ -316,7 +353,7 @@ future locations add files). Loaded once at startup via `fetch`.
 
 ```jsonc
 {
-  "version": 4,
+  "version": 5,
   "source": "https://www.wowhead.com/forever",
   "location": {
     "id": "northshire-abbey",
@@ -332,6 +369,8 @@ future locations add files). Loaded once at startup via `fetch`.
   },
   "classes": [ /* see 6.5 */ ],
   "skills": [ /* see 6.5 */ ],
+  "professions": [ /* see 6.6 */ ],
+  "nodes": [ /* see 6.6 */ ],
   "npcs": [ /* see 6.1 */ ],
   "mobs": [ /* see 6.2 */ ],
   "quests": [ /* see 6.3 */ ],
@@ -348,6 +387,7 @@ future locations add files). Loaded once at startup via `fetch`.
   "title": null,                 // e.g. "Weaponsmith"
   "type": "questgiver",          // questgiver | trainer | vendor | repairer | spirithealer | neutral
   "trainsClass": null,           // e.g. "warrior" => shows skill shop for warriors
+  "trainsProfession": null,      // e.g. "mining" => shows profession panel (§5.12)
   "shop": null,                  // vendor: array of item keys (buy list)
   "repairs": false,              // vendor: offers "Repair all"
   "coords": [48.8, 41.6],        // Wowhead map coords (flavor/reference only)
@@ -462,20 +502,52 @@ Effect types understood by `mechanics.useSkill`: `heroic-strike`, `buff`
 (battle-shout), `rend`, `charge` (stun), `thunderclap` (slow), `hamstring`
 (slow), `sunder` (armor reduce), `demoralizing` (mob damage down).
 
-### 6.6 Save game (`localStorage`)
+### 6.6 Profession and ore node
 
-Key: `idlewow.save.v1` (the save *contents* carry a `version` field, now 2).
+```jsonc
+// professions[]
+{
+  "id": "mining",
+  "name": "Mining",
+  "icon": "assets/icons/inv_pick_02.jpg",
+  "learnCost": 0,                // copper; 0 = free
+  "desc": "Extract ore from deposits around Northshire. …"
+}
+
+// nodes[]  (ore deposits in the location)
+{
+  "key": "copper-vein",
+  "wowheadId": 1731,             // object id on wowhead.com/forever
+  "name": "Copper Vein",
+  "skillReq": 1,                 // minimum mining skill to mine
+  "charges": 3,                  // swings before depletion
+  "respawnSec": 120,             // seconds until the node recharges
+  "loot": [                      // same shape as mob loot tables (§6.2)
+    { "item": "copper-ore", "chance": 0.96, "min": 1, "max": 1 },
+    { "item": "rough-stone", "chance": 0.43, "min": 1, "max": 2 }
+  ]
+}
+```
+
+NPCs link to professions via `trainsProfession` (§6.1); the player's learned
+levels live in the save (`player.professions`, §6.7) and per-node charge/
+respawn state in `state.nodes`.
+
+### 6.7 Save game (`localStorage`)
+
+Key: `idlewow.save.v1` (the save *contents* carry a `version` field, now 3).
 Value (JSON):
 
 ```jsonc
 {
-  "version": 2,
+  "version": 3,
   "savedAt": 1770000000000,
   "player": {
     "name": "Albert",
     "gender": "male",
     "class": "warrior",          // null => creation overlay on next load
     "skills": ["heroic-strike"],
+    "professions": { "mining": 2 },  // profession id => skill | null
     "level": 1,
     "xp": 0,
     "hp": 100,
@@ -484,6 +556,9 @@ Value (JSON):
     "equipment": { "weapon": "bastard-sword" },  // slot => item key
     "durability": { "bastard-sword": 30 },       // item key => current points
     "location": "northshire-abbey"
+  },
+  "nodes": {                     // ore node key => state
+    "copper-vein": { "charges": 2, "readyAt": 0 }  // readyAt: respawn epoch ms (0 = ready)
   },
   "quests": {
     "7": { "state": "active", "progress": { "kill:6": 3 } }
@@ -495,12 +570,15 @@ Value (JSON):
 ```
 
 - Saved after every state-changing action (fight, accept, turn in, rest, loot,
-  skill purchase, creation, buy/sell, equip/unequip, repair).
+  skill purchase, creation, buy/sell, equip/unequip, repair, mine, learn
+  profession).
 - Loaded at startup; a `[Reset]` button (with confirm) clears the key.
 - Older saves are **migrated in place**, never dropped: v1 → v2 adds
-  `equipment`/`durability` (existing characters keep class, skills, money, and
-  inventory); saves missing `name`/`gender`/`class`/`skills` get those filled
-  in, and unclassed saves re-open the creation overlay.
+  `equipment`/`durability`; v2 → v3 adds `player.professions` (default
+  `{ mining: null }`) and `nodes` (default `{}`) — existing characters keep
+  class, skills, money, and inventory. Saves missing
+  `name`/`gender`/`class`/`skills` get those filled in, and unclassed saves
+  re-open the creation overlay.
 - Max HP and damage are derived from level (not saved).
 
 ## 7. UI specification
@@ -535,6 +613,12 @@ the whole screen and blocks the game behind it.
 | │ …                             │  │ Timber Wolf  Lv 2        [Fight]│
 | │ Janos Hammerknuckle  [Talk]   │  │ …                            │ |
 | └───────────────────────────────┘  └──────────────────────────────┘ |
+|                                                                     |
+| Ore Deposits                                                       |
+| ┌────────────────────────────────────────────────────────────────┐ |
+| │ Poor Copper Vein      3/3 charges · Mining 0+         [Mine]   │ |
+| │ Copper Vein           respawns in 87s              [Depleted]  │ |
+| └────────────────────────────────────────────────────────────────┘ |
 |                                                                     |
 | Exits: [Northshire Valley (locked)] [Goldshire (locked)]   [Rest]   |
 +---------------------------------------------------------------------+
@@ -580,6 +664,15 @@ shown below the quests:
 | • [icon] Heroic Strike (Lv 1 · 15 rage)         ✓ Learned           |
 | • [icon] Battle Shout (Lv 1 · 10 rage) — 80c    [Learn — 80c]       |
 | • [icon] Rend (Lv 4 · 10 rage) — 25c            Requires level 4    |
+```
+
+If the NPC trains a profession (`trainsProfession`), a **Professions** panel
+is shown as well (any class — e.g. Kelsey Fargo, Junior Mining Trainer):
+
+```
+| Professions:                                                       |
+| • [icon] Mining — Extract ore from deposits around Northshire.     |
+|   [Learn Mining — Free]     (or: ✓ Learned — skill 2/15)           |
 ```
 
 If the NPC is a vendor (`shop` list), a **[Browse wares]** button appears
@@ -679,6 +772,7 @@ idle-wow/
   docs/
     idea.md
     spec.md               # this document
+    TODO.md               # invented values & data assumptions to verify
 ```
 
 Releases are versioned (semantic): bump `js/version.js` **and** the `?v=`
@@ -690,7 +784,7 @@ the changelog.
 
 ### 8.3 Persistence
 
-- `localStorage` key `idlewow.save.v1` (§6.6).
+- `localStorage` key `idlewow.save.v1` (§6.7).
 - Save on every mutation; load on startup and **migrate older schema versions
   in place** (v1 → v2 adds equipment/durability; missing character fields are
   filled in). Only saves from an incompatible major version are ignored.
@@ -736,7 +830,9 @@ Quest givers (cluster coords ≈ x 47–52, y 39–43):
 
 Trainers: 198 Khelden Bremen (49.6, 39.4), 911 Llane Beshere (50.2, 42.2),
 915 Jorik Kerridan (50.4, 40.0), 925 Brother Sammuel (50.2, 42.0), 247227
-Riley Peltskinner (47.0, 39.8), 247223 Nancy Songflower (52.4, 43.8).
+Riley Peltskinner (47.0, 39.8), 247223 Nancy Songflower (52.4, 43.8),
+247226 Kelsey Fargo (47.2, 32.6, `<Junior Mining Trainer>` — teaches Mining,
+ends quest 91745).
 
 Vendors / repairers: 78 Janos Hammerknuckle (47.2, 41.8, weaponsmith +
 repair), 152 Brother Danil (47.4, 41.6, general supplies), 190 Dermot Johns
@@ -824,6 +920,10 @@ letters, 345/346 (lv 20+), 91745/92124 (gather-type).
 - [x] Reload page: name, class, skills, level, XP, HP, money, inventory, quest
       states restored; unclassed save re-opens creation.
 - [x] Reset clears the save and re-opens creation.
+- [x] Mining: learn Mining from Kelsey Fargo (free); Mining Pick required;
+      node skill gating (Copper Vein at Mining 1+); 3 charges per vein;
+      depletion → 120 s respawn countdown → recharge; +1 skill per depleted
+      vein (cap 15); ore loot rolls per swing; ores sellable at vendors.
 - [ ] Locked exits are disabled.
 - [ ] Works on mobile-width viewport (columns stack).
 - [x] No console errors; `prefers-reduced-motion` disables CSS animations.

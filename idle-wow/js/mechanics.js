@@ -32,7 +32,10 @@ window.Mechanics = (function () {
     duraLossChance: 0.1,     // per hit taken: chance each equipped dura item loses 1 point
     repairCostPerPoint: 1,   // copper per missing durability point
     armorMitPerPoint: 0.004, // each armor point mitigates 0.4% of damage taken…
-    maxArmorMitigation: 0.3  // …capped at 30%
+    maxArmorMitigation: 0.3, // …capped at 30%
+    // Mining
+    miningSkillCap: 15,      // mining skill maxes at 15 in this prototype
+    mineToolKey: 'mining-pick' // the one required tool
   };
 
   function randInt(rng, min, max) {
@@ -505,6 +508,89 @@ window.Mechanics = (function () {
     return { ok: true, cost: cost, repaired: repaired };
   }
 
+  // ----- Mining -----
+  // Node state ({ charges, readyAt }) lives in state.nodes; the UI owns it.
+  // A swing rolls loot immediately; depleting the last charge starts the
+  // respawn timer and grants +1 mining skill (once per depletion, capped).
+
+  // Bring node state up to date: if the respawn time has passed, restore
+  // full charges. Mutates nodeState.
+  function refreshNode(node, nodeState, now) {
+    if (nodeState.readyAt && now >= nodeState.readyAt) {
+      nodeState.charges = node.charges;
+      nodeState.readyAt = 0;
+    }
+  }
+
+  // Requirements to swing at a node: Mining learned, tool in pack, skill ok.
+  function canMine(player, node) {
+    const skill = player.professions ? player.professions.mining : null;
+    if (typeof skill !== 'number') {
+      return { ok: false, reason: 'you have not learned Mining' };
+    }
+    if ((player.inventory[CONFIG.mineToolKey] || 0) <= 0) {
+      return { ok: false, reason: 'you need a Mining Pick' };
+    }
+    if (skill < (node.skillReq || 0)) {
+      return { ok: false, reason: 'requires Mining skill ' + node.skillReq };
+    }
+    return { ok: true };
+  }
+
+  // One swing at a node. Mutates player inventory-facing state via the
+  // returned loot (the UI grants items) and nodeState { charges, readyAt }.
+  // Returns { ok, reason?, loot?, depleted?, skillGained?, chargesLeft? }.
+  function mineNode(player, node, nodeState, rng, now) {
+    const chk = canMine(player, node);
+    if (!chk.ok) return chk;
+    refreshNode(node, nodeState, now);
+    if (nodeState.readyAt && now < nodeState.readyAt) {
+      return { ok: false, reason: 'the deposit is depleted' };
+    }
+    // Loot per swing — same shape as mob loot rolls.
+    const loot = [];
+    for (const entry of node.loot || []) {
+      if (rng() < entry.chance) {
+        const count = randInt(rng, entry.min, entry.max);
+        if (count > 0) loot.push({ key: entry.item, count: count });
+      }
+    }
+    // Spend one charge; depletion sets the respawn timer + skill gain.
+    let depleted = false;
+    if (nodeState.charges > 0) nodeState.charges -= 1;
+    if (nodeState.charges <= 0) {
+      depleted = true;
+      nodeState.charges = 0;
+      nodeState.readyAt = now + (node.respawnSec || 0) * 1000;
+    }
+    let skillGained = 0;
+    if (depleted && player.professions.mining < CONFIG.miningSkillCap) {
+      player.professions.mining += 1;
+      skillGained = 1;
+    }
+    return {
+      ok: true,
+      loot: loot,
+      depleted: depleted,
+      skillGained: skillGained,
+      chargesLeft: nodeState.charges
+    };
+  }
+
+  // Learn a profession from its trainer. learnCost 0 = free.
+  function learnProfession(player, prof) {
+    if (!prof || !prof.id) return { ok: false, reason: 'unknown profession' };
+    if (!player.professions) player.professions = {};
+    if (typeof player.professions[prof.id] === 'number') {
+      return { ok: false, reason: 'already learned' };
+    }
+    const cost = prof.learnCost || 0;
+    if (player.money < cost) return { ok: false, reason: 'not enough money' };
+    player.money -= cost;
+    player.professions[prof.id] = 0;
+    return { ok: true, cost: cost };
+  }
+
   return {
     CONFIG: CONFIG,
     randInt: randInt,
@@ -532,6 +618,10 @@ window.Mechanics = (function () {
     unequipItem: unequipItem,
     isWorn: isWorn,
     repairCost: repairCost,
-    repairAll: repairAll
+    repairAll: repairAll,
+    refreshNode: refreshNode,
+    canMine: canMine,
+    mineNode: mineNode,
+    learnProfession: learnProfession
   };
 })();

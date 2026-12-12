@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "source": "https://www.wowhead.com/forever",
   "location": {
     "id": "northshire-abbey",
@@ -361,6 +361,22 @@
       "dialogue": "Death is not the end. Not yet, at least. Rest, and return.",
       "questIds": [],
       "implemented": false
+    },
+    {
+      "wowheadId": 247226,
+      "name": "Kelsey Fargo",
+      "title": "Junior Mining Trainer",
+      "type": "trainer",
+      "coords": [
+        47.2,
+        32.6
+      ],
+      "dialogue": "Copper runs through the rocks of Elwynn \u2014 I can prove it. Learn Mining from me, and you'll never walk past a vein again.",
+      "questIds": [
+        91745
+      ],
+      "implemented": true,
+      "trainsProfession": "mining"
     }
   ],
   "mobs": [
@@ -1252,6 +1268,66 @@
       "sellprice": 6,
       "dura": 25,
       "reqLevel": 1
+    },
+    {
+      "key": "copper-ore",
+      "wowheadId": 2770,
+      "name": "Copper Ore",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_ore_copper_01.jpg",
+      "maxcount": 20,
+      "sellprice": 5
+    },
+    {
+      "key": "rough-stone",
+      "wowheadId": 2835,
+      "name": "Rough Stone",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_stone_06.jpg",
+      "maxcount": 20,
+      "sellprice": 2
+    },
+    {
+      "key": "pyrite",
+      "wowheadId": 249391,
+      "name": "Pyrite",
+      "quality": 2,
+      "type": "goods",
+      "icon": "assets/icons/inv_ore_pyrite_nugget.jpg",
+      "maxcount": 20,
+      "sellprice": 1
+    },
+    {
+      "key": "malachite",
+      "wowheadId": 774,
+      "name": "Malachite",
+      "quality": 2,
+      "type": "goods",
+      "icon": "assets/icons/inv_misc_gem_emerald_03.jpg",
+      "maxcount": 20,
+      "sellprice": 15
+    },
+    {
+      "key": "shadowgem",
+      "wowheadId": 1210,
+      "name": "Shadowgem",
+      "quality": 2,
+      "type": "goods",
+      "icon": "assets/icons/inv_misc_gem_amethyst_01.jpg",
+      "maxcount": 20,
+      "sellprice": 250
+    },
+    {
+      "key": "tigerseye",
+      "wowheadId": 818,
+      "name": "Tigerseye",
+      "quality": 2,
+      "type": "goods",
+      "icon": "assets/icons/inv_misc_gem_opal_03.jpg",
+      "maxcount": 20,
+      "sellprice": 100
     }
   ],
   "quests": [
@@ -1527,7 +1603,7 @@
       "level": 0,
       "reqLevel": 0,
       "giver": 951,
-      "turnIn": 951,
+      "turnIn": 247226,
       "xp": 0,
       "money": 0,
       "reputation": null,
@@ -1800,6 +1876,85 @@
         "dmgPct": 0.3,
         "ticks": 5
       }
+    }
+  ],
+  "professions": [
+    {
+      "id": "mining",
+      "name": "Mining",
+      "icon": "assets/icons/inv_pick_02.jpg",
+      "learnCost": 0,
+      "desc": "Extract ore from deposits around Northshire. Each depleted vein raises your mining skill."
+    }
+  ],
+  "nodes": [
+    {
+      "key": "poor-copper-vein",
+      "wowheadId": 562111,
+      "name": "Poor Copper Vein",
+      "skillReq": 0,
+      "charges": 3,
+      "respawnSec": 120,
+      "loot": [
+        {
+          "item": "copper-ore",
+          "chance": 0.96,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "rough-stone",
+          "chance": 0.92,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "key": "copper-vein",
+      "wowheadId": 1731,
+      "name": "Copper Vein",
+      "skillReq": 1,
+      "charges": 3,
+      "respawnSec": 120,
+      "loot": [
+        {
+          "item": "copper-ore",
+          "chance": 0.96,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "rough-stone",
+          "chance": 0.43,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "pyrite",
+          "chance": 0.03,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "malachite",
+          "chance": 0.011,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "shadowgem",
+          "chance": 0.011,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "tigerseye",
+          "chance": 0.011,
+          "min": 1,
+          "max": 1
+        }
+      ]
     }
   ]
 }
