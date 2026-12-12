@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 3,
   "source": "https://www.wowhead.com/forever",
   "location": {
     "id": "northshire-abbey",
@@ -8,8 +8,16 @@
     "wowheadZoneId": 12,
     "description": "The abbey of Northshire stands quiet above the valley, while kobolds raid the fields below.",
     "exits": [
-      { "to": "northshire-valley", "name": "Northshire Valley", "unlocked": false },
-      { "to": "goldshire", "name": "Goldshire", "unlocked": false }
+      {
+        "to": "northshire-valley",
+        "name": "Northshire Valley",
+        "unlocked": false
+      },
+      {
+        "to": "goldshire",
+        "name": "Goldshire",
+        "unlocked": false
+      }
     ]
   },
   "npcs": [
@@ -18,9 +26,19 @@
       "name": "Marshal McBride",
       "title": "Quest Giver",
       "type": "questgiver",
-      "coords": [48.8, 41.6],
+      "coords": [
+        48.8,
+        41.6
+      ],
       "dialogue": "The kobolds grow bolder by the day. Will you help Northshire, adventurer?",
-      "questIds": [7, 15, 21, 54, 91758, 96627],
+      "questIds": [
+        7,
+        15,
+        21,
+        54,
+        91758,
+        96627
+      ],
       "implemented": true
     },
     {
@@ -28,9 +46,18 @@
       "name": "Deputy Willem",
       "title": "Quest Giver",
       "type": "questgiver",
-      "coords": [48.2, 42.8],
+      "coords": [
+        48.2,
+        42.8
+      ],
       "dialogue": "Stay sharp. Danger walks among us even inside the Abbey.",
-      "questIds": [6, 18, 783, 3903, 5261],
+      "questIds": [
+        6,
+        18,
+        783,
+        3903,
+        5261
+      ],
       "implemented": true
     },
     {
@@ -38,9 +65,14 @@
       "name": "Eagan Peltskinner",
       "title": "Quest Giver",
       "type": "questgiver",
-      "coords": [48.8, 40.2],
+      "coords": [
+        48.8,
+        40.2
+      ],
       "dialogue": "Wolves at the border! Bring me tough meat for the larder and I'll see you rewarded.",
-      "questIds": [33],
+      "questIds": [
+        33
+      ],
       "implemented": true
     },
     {
@@ -48,9 +80,18 @@
       "name": "Brother Paxton",
       "title": "Quest Giver",
       "type": "questgiver",
-      "coords": [49.4, 40.4],
+      "coords": [
+        49.4,
+        40.4
+      ],
       "dialogue": "These rascally rodents keep stealing our books! Would you retrieve them for the Abbey?",
-      "questIds": [91743, 91745, 92124, 345, 346],
+      "questIds": [
+        91743,
+        91745,
+        92124,
+        345,
+        346
+      ],
       "implemented": true
     },
     {
@@ -58,9 +99,14 @@
       "name": "Priestess Anetta",
       "title": "Quest Giver",
       "type": "questgiver",
-      "coords": [49.8, 39.6],
+      "coords": [
+        49.8,
+        39.6
+      ],
       "dialogue": "The Light watches over all who enter Northshire. Let it guide your blade.",
-      "questIds": [5623],
+      "questIds": [
+        5623
+      ],
       "implemented": true
     },
     {
@@ -68,9 +114,14 @@
       "name": "Drusilla La Salle",
       "title": "Quest Giver",
       "type": "questgiver",
-      "coords": [49.8, 42.6],
+      "coords": [
+        49.8,
+        42.6
+      ],
       "dialogue": "The tomes of the Abbey must be protected at all costs. The kobolds would burn them.",
-      "questIds": [1598],
+      "questIds": [
+        1598
+      ],
       "implemented": true
     },
     {
@@ -78,9 +129,15 @@
       "name": "Milly Osworth",
       "title": "Quest Giver",
       "type": "questgiver",
-      "coords": [50.6, 39.4],
+      "coords": [
+        50.6,
+        39.4
+      ],
       "dialogue": "Hello there! If you see any kobolds near the vineyards, shoo them away, will you?",
-      "questIds": [3904, 3905],
+      "questIds": [
+        3904,
+        3905
+      ],
       "implemented": true
     },
     {
@@ -88,26 +145,39 @@
       "name": "Tordrin Sternblade",
       "title": "Quest Giver",
       "type": "questgiver",
-      "coords": [51.2, 40.8],
+      "coords": [
+        51.2,
+        40.8
+      ],
       "dialogue": "Shhh. We hunt kobolds. Keep your voice down and your steel sharp.",
-      "questIds": [91772],
+      "questIds": [
+        91772
+      ],
       "implemented": true
-    },    {
+    },
+    {
       "wowheadId": 198,
       "name": "Khelden Bremen",
       "title": "Warrior Trainer",
       "type": "trainer",
-      "coords": [49.6, 39.4],
-      "dialogue": "I can teach you the way of the warrior... someday, when you are ready.",
+      "coords": [
+        49.6,
+        39.4
+      ],
+      "dialogue": "The way of the warrior is forged in battle. Bring me coin, and I will teach you the skills to survive it.",
       "questIds": [],
-      "implemented": false
+      "implemented": false,
+      "trainsClass": "warrior"
     },
     {
       "wowheadId": 911,
       "name": "Llane Beshere",
       "title": "Trainer",
       "type": "trainer",
-      "coords": [50.2, 42.2],
+      "coords": [
+        50.2,
+        42.2
+      ],
       "dialogue": "Practice makes perfect. Come back when you are ready to train.",
       "questIds": [],
       "implemented": false
@@ -117,7 +187,10 @@
       "name": "Jorik Kerridan",
       "title": "Trainer",
       "type": "trainer",
-      "coords": [50.4, 40.0],
+      "coords": [
+        50.4,
+        40.0
+      ],
       "dialogue": "Every swing of your sword counts. Train well, adventurer.",
       "questIds": [],
       "implemented": false
@@ -127,7 +200,10 @@
       "name": "Brother Sammuel",
       "title": "Trainer",
       "type": "trainer",
-      "coords": [50.2, 42.0],
+      "coords": [
+        50.2,
+        42.0
+      ],
       "dialogue": "Strength and faith go hand in hand. The Light is with you.",
       "questIds": [],
       "implemented": false
@@ -137,7 +213,10 @@
       "name": "Riley Peltskinner",
       "title": "Trainer",
       "type": "trainer",
-      "coords": [47.0, 39.8],
+      "coords": [
+        47.0,
+        39.8
+      ],
       "dialogue": "My brother Eagan talks about your exploits already! Train hard.",
       "questIds": [],
       "implemented": false
@@ -147,7 +226,10 @@
       "name": "Nancy Songflower",
       "title": "Trainer",
       "type": "trainer",
-      "coords": [52.4, 43.8],
+      "coords": [
+        52.4,
+        43.8
+      ],
       "dialogue": "The flowers of Northshire whisper secrets of combat. Ask me sometime.",
       "questIds": [],
       "implemented": false
@@ -157,7 +239,10 @@
       "name": "Janos Hammerknuckle",
       "title": "Weaponsmith",
       "type": "vendor",
-      "coords": [47.2, 41.8],
+      "coords": [
+        47.2,
+        41.8
+      ],
       "dialogue": "Fine blades for the faithful. And I repair armor, too — someday.",
       "questIds": [],
       "implemented": false
@@ -167,7 +252,10 @@
       "name": "Brother Danil",
       "title": "General Supplies",
       "type": "vendor",
-      "coords": [47.4, 41.6],
+      "coords": [
+        47.4,
+        41.6
+      ],
       "dialogue": "Bread, bandages, and other comforts of the Abbey. Come again.",
       "questIds": [],
       "implemented": false
@@ -177,7 +265,10 @@
       "name": "Dermot Johns",
       "title": "Cloth & Leather Armor",
       "type": "vendor",
-      "coords": [47.6, 41.4],
+      "coords": [
+        47.6,
+        41.4
+      ],
       "dialogue": "Cloth and leather, well made. My repairs are the best in Elwynn.",
       "questIds": [],
       "implemented": false
@@ -187,7 +278,10 @@
       "name": "Godric Rothgar",
       "title": "Repairer",
       "type": "repairer",
-      "coords": [47.6, 41.4],
+      "coords": [
+        47.6,
+        41.4
+      ],
       "dialogue": "Bring me your battered gear and I will make it whole again.",
       "questIds": [],
       "implemented": false
@@ -197,7 +291,10 @@
       "name": "Dane Winslow",
       "title": "Vendor",
       "type": "vendor",
-      "coords": [50.0, 42.6],
+      "coords": [
+        50.0,
+        42.6
+      ],
       "dialogue": "Trade goods from the valley. Nothing fancy, but it sells.",
       "questIds": [],
       "implemented": false
@@ -207,7 +304,10 @@
       "name": "Spirit Healer",
       "title": "Spirit Healer",
       "type": "spirithealer",
-      "coords": [49.4, 43.4],
+      "coords": [
+        49.4,
+        43.4
+      ],
       "dialogue": "Death is not the end. Not yet, at least. Rest, and return.",
       "questIds": [],
       "implemented": false
@@ -222,9 +322,17 @@
       "react": "hostile",
       "health": 55,
       "xp": 30,
-      "moneyDrop": [0, 3],
+      "moneyDrop": [
+        0,
+        3
+      ],
       "loot": [
-        { "item": "melted-candle", "chance": 0.10, "min": 1, "max": 1 }
+        {
+          "item": "melted-candle",
+          "chance": 0.1,
+          "min": 1,
+          "max": 1
+        }
       ]
     },
     {
@@ -235,10 +343,23 @@
       "react": "hostile",
       "health": 71,
       "xp": 45,
-      "moneyDrop": [1, 4],
+      "moneyDrop": [
+        1,
+        4
+      ],
       "loot": [
-        { "item": "stolen-books", "chance": 0.45, "min": 1, "max": 1 },
-        { "item": "melted-candle", "chance": 0.05, "min": 1, "max": 1 }
+        {
+          "item": "stolen-books",
+          "chance": 0.45,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "melted-candle",
+          "chance": 0.05,
+          "min": 1,
+          "max": 1
+        }
       ]
     },
     {
@@ -249,9 +370,17 @@
       "react": "hostile",
       "health": 86,
       "xp": 60,
-      "moneyDrop": [2, 5],
+      "moneyDrop": [
+        2,
+        5
+      ],
       "loot": [
-        { "item": "stolen-books", "chance": 0.45, "min": 1, "max": 1 }
+        {
+          "item": "stolen-books",
+          "chance": 0.45,
+          "min": 1,
+          "max": 1
+        }
       ]
     },
     {
@@ -262,9 +391,17 @@
       "react": "neutral",
       "health": 55,
       "xp": 30,
-      "moneyDrop": [0, 2],
+      "moneyDrop": [
+        0,
+        2
+      ],
       "loot": [
-        { "item": "tough-wolf-meat", "chance": 0.50, "min": 1, "max": 1 }
+        {
+          "item": "tough-wolf-meat",
+          "chance": 0.5,
+          "min": 1,
+          "max": 1
+        }
       ]
     },
     {
@@ -275,9 +412,17 @@
       "react": "hostile",
       "health": 137,
       "xp": 105,
-      "moneyDrop": [3, 8],
+      "moneyDrop": [
+        3,
+        8
+      ],
       "loot": [
-        { "item": "melted-candle", "chance": 0.10, "min": 1, "max": 1 }
+        {
+          "item": "melted-candle",
+          "chance": 0.1,
+          "min": 1,
+          "max": 1
+        }
       ]
     },
     {
@@ -288,9 +433,17 @@
       "react": "hostile",
       "health": 120,
       "xp": 90,
-      "moneyDrop": [2, 6],
+      "moneyDrop": [
+        2,
+        6
+      ],
       "loot": [
-        { "item": "refreshing-spring-water", "chance": 0.15, "min": 1, "max": 1 }
+        {
+          "item": "refreshing-spring-water",
+          "chance": 0.15,
+          "min": 1,
+          "max": 1
+        }
       ]
     },
     {
@@ -301,9 +454,17 @@
       "react": "hostile",
       "health": 86,
       "xp": 60,
-      "moneyDrop": [2, 6],
+      "moneyDrop": [
+        2,
+        6
+      ],
       "loot": [
-        { "item": "melted-candle", "chance": 0.08, "min": 1, "max": 1 }
+        {
+          "item": "melted-candle",
+          "chance": 0.08,
+          "min": 1,
+          "max": 1
+        }
       ]
     },
     {
@@ -314,29 +475,133 @@
       "react": "hostile",
       "health": 102,
       "xp": 75,
-      "moneyDrop": [10, 25],
+      "moneyDrop": [
+        10,
+        25
+      ],
       "loot": [
-        { "item": "garricks-head", "chance": 1.0, "min": 1, "max": 1 }
+        {
+          "item": "garricks-head",
+          "chance": 1.0,
+          "min": 1,
+          "max": 1
+        }
       ]
     }
   ],
   "items": [
-    { "key": "tough-wolf-meat", "wowheadId": 750, "name": "Tough Wolf Meat", "quality": 1, "type": "quest" },
-    { "key": "stolen-books", "wowheadId": 247839, "name": "Stolen Books", "quality": 1, "type": "quest" },
-    { "key": "garricks-head", "wowheadId": 182, "name": "Garrick's Head", "quality": 1, "type": "quest" },
-    { "key": "melted-candle", "wowheadId": 755, "name": "Melted Candle", "quality": 1, "type": "junk" },
-    { "key": "refreshing-spring-water", "wowheadId": 159, "name": "Refreshing Spring Water", "quality": 1, "type": "junk" },
-    { "key": "soft-fur-lined-shoes", "wowheadId": 80, "name": "Soft Fur-lined Shoes", "quality": 1, "type": "reward" },
-    { "key": "wolfskin-bracers", "wowheadId": 6070, "name": "Wolfskin Bracers", "quality": 1, "type": "reward" },
-    { "key": "outfitter-belt", "wowheadId": 2186, "name": "Outfitter Belt", "quality": 1, "type": "reward" },
-    { "key": "outfitter-boots", "wowheadId": 2691, "name": "Outfitter Boots", "quality": 1, "type": "reward" },
-    { "key": "outfitter-gloves", "wowheadId": 11192, "name": "Outfitter Gloves", "quality": 1, "type": "reward" },
-    { "key": "tapered-pants", "wowheadId": 6076, "name": "Tapered Pants", "quality": 1, "type": "reward" },
-    { "key": "layered-tunic", "wowheadId": 60, "name": "Layered Tunic", "quality": 1, "type": "reward" },
-    { "key": "ensign-cloak", "wowheadId": 3070, "name": "Ensign Cloak", "quality": 1, "type": "reward" },
-    { "key": "pelt-collecting-for-beginners", "wowheadId": 247846, "name": "Pelt Collecting for Beginners", "quality": 1, "type": "reward" },
-    { "key": "wild-harvest", "wowheadId": 247841, "name": "Wild Harvest", "quality": 1, "type": "reward" },
-    { "key": "mining-for-dummies", "wowheadId": 247840, "name": "Mining for Dummies", "quality": 1, "type": "reward" }
+    {
+      "key": "tough-wolf-meat",
+      "wowheadId": 750,
+      "name": "Tough Wolf Meat",
+      "quality": 1,
+      "type": "quest"
+    },
+    {
+      "key": "stolen-books",
+      "wowheadId": 247839,
+      "name": "Stolen Books",
+      "quality": 1,
+      "type": "quest"
+    },
+    {
+      "key": "garricks-head",
+      "wowheadId": 182,
+      "name": "Garrick's Head",
+      "quality": 1,
+      "type": "quest"
+    },
+    {
+      "key": "melted-candle",
+      "wowheadId": 755,
+      "name": "Melted Candle",
+      "quality": 1,
+      "type": "junk"
+    },
+    {
+      "key": "refreshing-spring-water",
+      "wowheadId": 159,
+      "name": "Refreshing Spring Water",
+      "quality": 1,
+      "type": "junk"
+    },
+    {
+      "key": "soft-fur-lined-shoes",
+      "wowheadId": 80,
+      "name": "Soft Fur-lined Shoes",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "wolfskin-bracers",
+      "wowheadId": 6070,
+      "name": "Wolfskin Bracers",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "outfitter-belt",
+      "wowheadId": 2186,
+      "name": "Outfitter Belt",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "outfitter-boots",
+      "wowheadId": 2691,
+      "name": "Outfitter Boots",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "outfitter-gloves",
+      "wowheadId": 11192,
+      "name": "Outfitter Gloves",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "tapered-pants",
+      "wowheadId": 6076,
+      "name": "Tapered Pants",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "layered-tunic",
+      "wowheadId": 60,
+      "name": "Layered Tunic",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "ensign-cloak",
+      "wowheadId": 3070,
+      "name": "Ensign Cloak",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "pelt-collecting-for-beginners",
+      "wowheadId": 247846,
+      "name": "Pelt Collecting for Beginners",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "wild-harvest",
+      "wowheadId": 247841,
+      "name": "Wild Harvest",
+      "quality": 1,
+      "type": "reward"
+    },
+    {
+      "key": "mining-for-dummies",
+      "wowheadId": 247840,
+      "name": "Mining for Dummies",
+      "quality": 1,
+      "type": "reward"
+    }
   ],
   "quests": [
     {
@@ -351,7 +616,10 @@
       "reputation": null,
       "itemChoices": null,
       "objectives": [
-        { "type": "talk", "target": 197 }
+        {
+          "type": "talk",
+          "target": 197
+        }
       ],
       "summary": "Speak with Marshal McBride at Northshire Abbey.",
       "implemented": true
@@ -365,10 +633,16 @@
       "turnIn": 197,
       "xp": 170,
       "money": 25,
-      "reputation": { "stormwind": 100 },
+      "reputation": {
+        "stormwind": 100
+      },
       "itemChoices": null,
       "objectives": [
-        { "type": "kill", "target": 6, "count": 10 }
+        {
+          "type": "kill",
+          "target": 6,
+          "count": 10
+        }
       ],
       "summary": "Slay 10 Kobold Vermin, then return to Marshal McBride.",
       "implemented": true
@@ -382,10 +656,19 @@
       "turnIn": 196,
       "xp": 170,
       "money": 0,
-      "reputation": { "stormwind": 100 },
-      "itemChoices": ["soft-fur-lined-shoes", "wolfskin-bracers"],
+      "reputation": {
+        "stormwind": 100
+      },
+      "itemChoices": [
+        "soft-fur-lined-shoes",
+        "wolfskin-bracers"
+      ],
       "objectives": [
-        { "type": "collect", "target": "tough-wolf-meat", "count": 8 }
+        {
+          "type": "collect",
+          "target": "tough-wolf-meat",
+          "count": 8
+        }
       ],
       "summary": "Bring 8 pieces of Tough Wolf Meat to Eagan Peltskinner.",
       "implemented": true
@@ -399,10 +682,20 @@
       "turnIn": 951,
       "xp": 170,
       "money": 17,
-      "reputation": { "stormwind": 100 },
-      "itemChoices": ["pelt-collecting-for-beginners", "wild-harvest", "mining-for-dummies"],
+      "reputation": {
+        "stormwind": 100
+      },
+      "itemChoices": [
+        "pelt-collecting-for-beginners",
+        "wild-harvest",
+        "mining-for-dummies"
+      ],
       "objectives": [
-        { "type": "collect", "target": "stolen-books", "count": 8 }
+        {
+          "type": "collect",
+          "target": "stolen-books",
+          "count": 8
+        }
       ],
       "summary": "Retrieve 8 Stolen Books from kobolds in Northshire Valley and return them to Brother Paxton.",
       "implemented": true
@@ -419,7 +712,11 @@
       "reputation": null,
       "itemChoices": null,
       "objectives": [
-        { "type": "kill", "target": 257, "count": 10 }
+        {
+          "type": "kill",
+          "target": 257,
+          "count": 10
+        }
       ],
       "summary": "Slay 10 Kobold Workers at Echo Ridge, then return to Marshal McBride.",
       "implemented": true
@@ -436,7 +733,10 @@
       "reputation": null,
       "itemChoices": null,
       "objectives": [
-        { "type": "talk", "target": 248415 }
+        {
+          "type": "talk",
+          "target": 248415
+        }
       ],
       "summary": "Find Tordrin Sternblade and report to him.",
       "implemented": true
@@ -450,10 +750,20 @@
       "turnIn": 197,
       "xp": 450,
       "money": 0,
-      "reputation": { "stormwind": 100 },
-      "itemChoices": ["outfitter-belt", "outfitter-boots", "outfitter-gloves"],
+      "reputation": {
+        "stormwind": 100
+      },
+      "itemChoices": [
+        "outfitter-belt",
+        "outfitter-boots",
+        "outfitter-gloves"
+      ],
       "objectives": [
-        { "type": "kill", "target": 80, "count": 12 }
+        {
+          "type": "kill",
+          "target": 80,
+          "count": 12
+        }
       ],
       "summary": "Slay 12 Kobold Laborers, then return to Marshal McBride.",
       "implemented": true
@@ -467,27 +777,378 @@
       "turnIn": 823,
       "xp": 335,
       "money": 0,
-      "reputation": { "stormwind": 75 },
-      "itemChoices": ["tapered-pants", "layered-tunic", "ensign-cloak"],
+      "reputation": {
+        "stormwind": 75
+      },
+      "itemChoices": [
+        "tapered-pants",
+        "layered-tunic",
+        "ensign-cloak"
+      ],
       "objectives": [
-        { "type": "kill", "target": 103, "count": 1 }
+        {
+          "type": "kill",
+          "target": 103,
+          "count": 1
+        }
       ],
       "summary": "Kill Garrick Padfoot and bring his head to Deputy Willem.",
       "implemented": true
     },
-    { "id": 54, "name": "Report to Goldshire", "level": 0, "reqLevel": 0, "giver": 197, "turnIn": 197, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Requires Goldshire (not in prototype).", "implemented": false },
-    { "id": 96627, "name": "The Adventurer", "level": 0, "reqLevel": 0, "giver": 197, "turnIn": 197, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Not implemented in prototype.", "implemented": false },
-    { "id": 18, "name": "Brotherhood of Thieves", "level": 0, "reqLevel": 0, "giver": 823, "turnIn": 823, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Requires the Defias camp (outside prototype area).", "implemented": false },
-    { "id": 3903, "name": "Milly Osworth", "level": 0, "reqLevel": 0, "giver": 823, "turnIn": 823, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Not implemented in prototype.", "implemented": false },
-    { "id": 5261, "name": "Eagan Peltskinner", "level": 0, "reqLevel": 0, "giver": 823, "turnIn": 823, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Not implemented in prototype.", "implemented": false },
-    { "id": 91745, "name": "Mining Consultant", "level": 0, "reqLevel": 0, "giver": 951, "turnIn": 951, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Gather-type quest, not implemented in prototype.", "implemented": false },
-    { "id": 92124, "name": "Book Inventory", "level": 0, "reqLevel": 0, "giver": 951, "turnIn": 951, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Gather-type quest, not implemented in prototype.", "implemented": false },
-    { "id": 345, "name": "Ink Supplies", "level": 0, "reqLevel": 0, "giver": 951, "turnIn": 951, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Level 20+ quest, not implemented in prototype.", "implemented": false },
-    { "id": 346, "name": "Return to Kristoff", "level": 0, "reqLevel": 0, "giver": 951, "turnIn": 951, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Level 20+ quest, not implemented in prototype.", "implemented": false },
-    { "id": 5623, "name": "In Favor of the Light", "level": 0, "reqLevel": 0, "giver": 375, "turnIn": 375, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Not implemented in prototype.", "implemented": false },
-    { "id": 1598, "name": "The Stolen Tome", "level": 0, "reqLevel": 0, "giver": 459, "turnIn": 459, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Not implemented in prototype.", "implemented": false },
-    { "id": 3904, "name": "Milly's Harvest", "level": 0, "reqLevel": 0, "giver": 9296, "turnIn": 9296, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Not implemented in prototype.", "implemented": false },
-    { "id": 3905, "name": "Grape Manifest", "level": 0, "reqLevel": 0, "giver": 9296, "turnIn": 9296, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Not implemented in prototype.", "implemented": false },
-    { "id": 91772, "name": "Shhh! We're Hunting Kobolds", "level": 0, "reqLevel": 0, "giver": 248415, "turnIn": 248415, "xp": 0, "money": 0, "reputation": null, "itemChoices": null, "objectives": [], "summary": "Requires Goldshire (not in prototype).", "implemented": false }
+    {
+      "id": 54,
+      "name": "Report to Goldshire",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 197,
+      "turnIn": 197,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Requires Goldshire (not in prototype).",
+      "implemented": false
+    },
+    {
+      "id": 96627,
+      "name": "The Adventurer",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 197,
+      "turnIn": 197,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 18,
+      "name": "Brotherhood of Thieves",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 823,
+      "turnIn": 823,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Requires the Defias camp (outside prototype area).",
+      "implemented": false
+    },
+    {
+      "id": 3903,
+      "name": "Milly Osworth",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 823,
+      "turnIn": 823,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 5261,
+      "name": "Eagan Peltskinner",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 823,
+      "turnIn": 823,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 91745,
+      "name": "Mining Consultant",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 951,
+      "turnIn": 951,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Gather-type quest, not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 92124,
+      "name": "Book Inventory",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 951,
+      "turnIn": 951,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Gather-type quest, not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 345,
+      "name": "Ink Supplies",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 951,
+      "turnIn": 951,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Level 20+ quest, not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 346,
+      "name": "Return to Kristoff",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 951,
+      "turnIn": 951,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Level 20+ quest, not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 5623,
+      "name": "In Favor of the Light",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 375,
+      "turnIn": 375,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 1598,
+      "name": "The Stolen Tome",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 459,
+      "turnIn": 459,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 3904,
+      "name": "Milly's Harvest",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 9296,
+      "turnIn": 9296,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 3905,
+      "name": "Grape Manifest",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 9296,
+      "turnIn": 9296,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 91772,
+      "name": "Shhh! We're Hunting Kobolds",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 248415,
+      "turnIn": 248415,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Requires Goldshire (not in prototype).",
+      "implemented": false
+    }
+  ],
+  "classes": [
+    {
+      "id": "warrior",
+      "name": "Warrior",
+      "wowheadClassId": 1,
+      "resource": "Rage",
+      "description": "A master of arms and armor. Builds Rage with every blow and spends it on devastating skills taught by warrior trainers.",
+      "startingSkills": [
+        "heroic-strike"
+      ],
+      "icon": "⚔️"
+    }
+  ],
+  "skills": [
+    {
+      "id": "heroic-strike",
+      "name": "Heroic Strike",
+      "icon": "💥",
+      "wowheadId": 25286,
+      "class": "warrior",
+      "reqLevel": 1,
+      "rageCost": 15,
+      "priceCopper": 0,
+      "desc": "A strong attack that increases melee damage by 75%.",
+      "effect": {
+        "type": "damage",
+        "mult": 1.75
+      }
+    },
+    {
+      "id": "rend",
+      "name": "Rend",
+      "icon": "🩸",
+      "wowheadId": 772,
+      "class": "warrior",
+      "reqLevel": 4,
+      "rageCost": 10,
+      "priceCopper": 25,
+      "desc": "Wounds the target, causing them to bleed for 5 damage every 2 seconds for 8 seconds.",
+      "effect": {
+        "type": "rend",
+        "dmgPerTick": 5,
+        "ticks": 4
+      }
+    },
+    {
+      "id": "charge",
+      "name": "Charge",
+      "icon": "🛡️",
+      "wowheadId": 11578,
+      "class": "warrior",
+      "reqLevel": 4,
+      "rageCost": 0,
+      "priceCopper": 40,
+      "desc": "Charge an enemy, stunning it for 1 second and generating 15 Rage. Can only be used once per battle.",
+      "effect": {
+        "type": "charge",
+        "mult": 0.5,
+        "stunTicks": 1,
+        "rageGain": 15
+      }
+    },
+    {
+      "id": "thunder-clap",
+      "name": "Thunder Clap",
+      "icon": "⚡",
+      "wowheadId": 11581,
+      "class": "warrior",
+      "reqLevel": 6,
+      "rageCost": 20,
+      "priceCopper": 60,
+      "desc": "Blast enemies with thunder, dealing 75% damage and slowing their attacks by 25% for 4 seconds.",
+      "effect": {
+        "type": "thunderclap",
+        "mult": 0.75,
+        "slowPct": 0.25,
+        "ticks": 4
+      }
+    },
+    {
+      "id": "hamstring",
+      "name": "Hamstring",
+      "icon": "🦵",
+      "wowheadId": 7373,
+      "class": "warrior",
+      "reqLevel": 8,
+      "rageCost": 10,
+      "priceCopper": 60,
+      "desc": "Maim the enemy for full damage, giving them a 50% chance to miss for 3 seconds.",
+      "effect": {
+        "type": "hamstring",
+        "mult": 1.0,
+        "missPct": 0.5,
+        "ticks": 3
+      }
+    },
+    {
+      "id": "battle-shout",
+      "name": "Battle Shout",
+      "icon": "📢",
+      "wowheadId": 25289,
+      "class": "warrior",
+      "reqLevel": 1,
+      "rageCost": 10,
+      "priceCopper": 80,
+      "desc": "The warrior shouts, increasing melee damage by 30% for 5 seconds.",
+      "effect": {
+        "type": "buff",
+        "dmgPct": 0.3,
+        "ticks": 5
+      }
+    },
+    {
+      "id": "sunder-armor",
+      "name": "Sunder Armor",
+      "icon": "⛏️",
+      "wowheadId": 11597,
+      "class": "warrior",
+      "reqLevel": 10,
+      "rageCost": 15,
+      "priceCopper": 100,
+      "desc": "Sunder the target's armor, increasing damage taken by 20% per application (up to 3 stacks).",
+      "effect": {
+        "type": "sunder",
+        "dmgPctPerStack": 0.2,
+        "maxStacks": 3
+      }
+    },
+    {
+      "id": "demoralizing-shout",
+      "name": "Demoralizing Shout",
+      "icon": "😱",
+      "wowheadId": 11556,
+      "class": "warrior",
+      "reqLevel": 14,
+      "rageCost": 10,
+      "priceCopper": 150,
+      "desc": "Reduces the target's melee damage by 30% for 5 seconds.",
+      "effect": {
+        "type": "demoralize",
+        "dmgPct": 0.3,
+        "ticks": 5
+      }
+    }
   ]
 }

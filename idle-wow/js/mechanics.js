@@ -16,8 +16,13 @@ window.Mechanics = (function () {
     fallbackHpBase: 25,
     fallbackXpPerLevel: 15, // mob xp fallback = 15×maxLevel
     // Combat
-    maxRounds: 12,        // after 12 rounds the player withdraws (defeat)
+    maxRounds: 12,        // after 12 ticks the player withdraws (defeat)
     defeatHpFrac: 0.25,   // retreat sets HP to 25% of max
+    rageMax: 100,         // rage caps at 100
+    ragePerHit: 10,       // rage gained per auto-attack
+    maxSlowReduction: 0.5, // slow + demoralize cap at 50% damage reduction
+    combatTickMs: 700,    // ms per combat tick (normal)
+    combatSkipTickMs: 90, // ms per combat tick (fast-forward)
     // Leveling
     xpPerLevel: 200,      // XP needed for L→L+1 is 200×L
     // Gray XP penalty
@@ -53,50 +58,186 @@ window.Mechanics = (function () {
     return xp;
   }
 
-  // ----- Combat -----
-  // player: { level, hp }. Returns a result object with a round-by-round log.
-  function fight(mob, player, rng) {
-    const log = [];
-    let mobHp = mobHealth(mob);
-    let playerHp = player.hp;
-    const pDmg = CONFIG.dmgBase + CONFIG.dmgPerLevel * player.level;
-    const mDmg = CONFIG.mobDmgBase + mob.maxLevel;
-    let victory = false;
-    let died = false;
+  // ----- Combat (tick-based session) -----
+  // Combat is resolved one tick at a time so the player can spend Rage on
+  // skills between blows. createCombat() sets up the session; combatTick()
+  // advances one round; useSkill() applies an immediate skill. The UI drives
+  // the loop (see ui.js) — these functions stay pure/DOM-free.
 
-    for (let r = 1; r <= CONFIG.maxRounds; r++) {
-      const pd = pDmg + randInt(rng, 0, CONFIG.dmgRoll);
-      mobHp -= pd;
-      if (mobHp <= 0) {
-        victory = true;
-        log.push('You strike ' + mob.name + ' for ' + pd + ' — it is slain!');
-        break;
-      }
-      log.push('You strike ' + mob.name + ' for ' + pd + '.');
-
-      const md = mDmg + randInt(rng, 0, CONFIG.mobDmgRoll);
-      playerHp -= md;
-      if (playerHp <= 0) {
-        died = true;
-        log.push(mob.name + ' strikes you for ' + md + ' — you fall!');
-        break;
-      }
-      log.push(mob.name + ' strikes you for ' + md + '.');
-    }
-
-    if (!victory && !died) {
-      log.push('The ' + mob.name + ' proves too strong; you withdraw.');
-    } else if (died) {
-      log.push('You are badly wounded and retreat…');
-    }
-
+  function createCombat(mob, player) {
     return {
-      victory: victory,
-      died: died,
-      playerHp: Math.max(0, playerHp),
-      mobHp: Math.max(0, mobHp),
-      log: log
+      mobHp: mobHealth(mob),
+      playerHp: player.hp,
+      rage: 0,
+      tick: 0,
+      over: false,
+      result: null, // 'victory' | 'defeat' | 'withdraw'
+      // debuffs on the mob
+      rendTicks: 0, rendDmg: 0,
+      stunTicks: 0,
+      slowPct: 0, slowTicks: 0,
+      missPct: 0, missTicks: 0,
+      demoralPct: 0, demoralTicks: 0,
+      sunderStacks: 0, sunderPct: 0,
+      chargeUsed: false,
+      // buffs on the player
+      shoutPct: 0, shoutTicks: 0
     };
+  }
+
+  function playerDamage(session, player, rng, mult) {
+    let d = CONFIG.dmgBase + CONFIG.dmgPerLevel * player.level + randInt(rng, 0, CONFIG.dmgRoll);
+    d = d * (1 + session.shoutPct) * (1 + session.sunderPct) * (mult || 1);
+    return Math.max(1, Math.round(d));
+  }
+
+  function mobDamage(session, mob, rng) {
+    let d = CONFIG.mobDmgBase + mob.maxLevel + randInt(rng, 0, CONFIG.mobDmgRoll);
+    const reduction = Math.min(CONFIG.maxSlowReduction, session.slowPct + session.demoralPct);
+    d = d * (1 - reduction);
+    return Math.max(1, Math.round(d));
+  }
+
+  // Advances one combat round. Returns [{ text, cls }] lines to display.
+  function combatTick(session, mob, player, rng) {
+    const lines = [];
+    if (session.over) return lines;
+    session.tick += 1;
+
+    // Player auto-attack (+ rage gain).
+    const pd = playerDamage(session, player, rng, 1);
+    session.mobHp -= pd;
+    session.rage = Math.min(CONFIG.rageMax, session.rage + CONFIG.ragePerHit);
+    lines.push({ text: 'You strike ' + mob.name + ' for ' + pd + '.' });
+
+    // Rend bleed.
+    if (session.rendTicks > 0) {
+      session.mobHp -= session.rendDmg;
+      session.rendTicks -= 1;
+      lines.push({ text: 'Rend bleeds ' + mob.name + ' for ' + session.rendDmg + '.' });
+    }
+
+    if (session.mobHp <= 0) {
+      session.over = true;
+      session.result = 'victory';
+      lines.push({ text: mob.name + ' is slain!', cls: 'log-good' });
+      return lines;
+    }
+
+    // Mob phase: stunned / missed / hits.
+    if (session.stunTicks > 0) {
+      session.stunTicks -= 1;
+      lines.push({ text: mob.name + ' is stunned!' });
+    } else if (session.missTicks > 0 && rng() < session.missPct) {
+      lines.push({ text: mob.name + ' attacks wildly and misses!' });
+    } else {
+      const md = mobDamage(session, mob, rng);
+      session.playerHp -= md;
+      lines.push({ text: mob.name + ' strikes you for ' + md + '.', cls: 'log-bad' });
+      if (session.playerHp <= 0) {
+        session.over = true;
+        session.result = 'defeat';
+        lines.push({ text: 'You are badly wounded and retreat…' });
+        return lines;
+      }
+    }
+
+    // Tick down timed effects.
+    if (session.shoutTicks > 0 && --session.shoutTicks === 0) session.shoutPct = 0;
+    if (session.slowTicks > 0 && --session.slowTicks === 0) session.slowPct = 0;
+    if (session.missTicks > 0) session.missTicks -= 1;
+    if (session.demoralTicks > 0 && --session.demoralTicks === 0) session.demoralPct = 0;
+
+    if (session.tick >= CONFIG.maxRounds) {
+      session.over = true;
+      session.result = 'withdraw';
+      lines.push({ text: 'The ' + mob.name + ' proves too strong; you withdraw.' });
+    }
+    return lines;
+  }
+
+  // Can the player use this skill right now (rage + one-time limits)?
+  function canUseSkill(session, skill) {
+    if (session.over) return false;
+    if (session.rage < (skill.rageCost || 0)) return false;
+    const eff = skill.effect || {};
+    if (eff.type === 'charge' && session.chargeUsed) return false;
+    if (eff.type === 'sunder' && session.sunderStacks >= (eff.maxStacks || 3)) return false;
+    return true;
+  }
+
+  // Applies a skill immediately (spends rage). Returns [{ text, cls }] lines,
+  // or null if the skill cannot be used.
+  function useSkill(session, skill, mob, player, rng) {
+    if (!canUseSkill(session, skill)) return null;
+    const eff = skill.effect || {};
+    const known = ['damage', 'rend', 'charge', 'thunderclap', 'hamstring', 'buff', 'sunder', 'demoralize'];
+    if (known.indexOf(eff.type) === -1) return null;
+    session.rage -= skill.rageCost || 0;
+    const lines = [];
+
+    switch (eff.type) {
+      case 'damage': {
+        const d = playerDamage(session, player, rng, eff.mult || 1);
+        session.mobHp -= d;
+        lines.push({ text: 'You use ' + skill.name + ' — ' + mob.name + ' takes ' + d + ' damage!', cls: 'log-good' });
+        break;
+      }
+      case 'rend':
+        session.rendTicks = eff.ticks;
+        session.rendDmg = eff.dmgPerTick;
+        lines.push({ text: 'You apply Rend to ' + mob.name + '.' });
+        break;
+      case 'charge': {
+        session.chargeUsed = true;
+        const d = playerDamage(session, player, rng, eff.mult || 1);
+        session.mobHp -= d;
+        session.stunTicks += eff.stunTicks || 1;
+        session.rage = Math.min(CONFIG.rageMax, session.rage + (eff.rageGain || 0));
+        lines.push({ text: 'You charge ' + mob.name + ' for ' + d + ' damage — it is stunned!', cls: 'log-good' });
+        break;
+      }
+      case 'thunderclap': {
+        const d = playerDamage(session, player, rng, eff.mult || 1);
+        session.mobHp -= d;
+        session.slowPct = eff.slowPct;
+        session.slowTicks = eff.ticks;
+        lines.push({ text: 'Thunder Clap hits ' + mob.name + ' for ' + d + ' — its attacks are slowed!', cls: 'log-good' });
+        break;
+      }
+      case 'hamstring': {
+        const d = playerDamage(session, player, rng, eff.mult || 1);
+        session.mobHp -= d;
+        session.missPct = eff.missPct;
+        session.missTicks = eff.ticks;
+        lines.push({ text: 'You hamstring ' + mob.name + ' for ' + d + ' damage!', cls: 'log-good' });
+        break;
+      }
+      case 'buff':
+        session.shoutPct = eff.dmgPct;
+        session.shoutTicks = eff.ticks;
+        lines.push({ text: 'You shout — your attacks are empowered!' });
+        break;
+      case 'sunder':
+        session.sunderStacks += 1;
+        session.sunderPct = session.sunderStacks * (eff.dmgPctPerStack || 0.2);
+        lines.push({ text: 'You sunder ' + mob.name + '’s armor (×' + session.sunderStacks + ').', cls: 'log-good' });
+        break;
+      case 'demoralize':
+        session.demoralPct = eff.dmgPct;
+        session.demoralTicks = eff.ticks;
+        lines.push({ text: 'You demoralize ' + mob.name + ' — its attacks are weakened!' });
+        break;
+      default:
+        return null;
+    }
+
+    if (session.mobHp <= 0) {
+      session.over = true;
+      session.result = 'victory';
+      lines.push({ text: mob.name + ' is slain!', cls: 'log-good' });
+    }
+    return lines;
   }
 
   // ----- Loot -----
@@ -151,7 +292,10 @@ window.Mechanics = (function () {
     xpNeeded: xpNeeded,
     mobHealth: mobHealth,
     mobXp: mobXp,
-    fight: fight,
+    createCombat: createCombat,
+    combatTick: combatTick,
+    useSkill: useSkill,
+    canUseSkill: canUseSkill,
     rollLoot: rollLoot,
     applyXp: applyXp,
     questKey: questKey,

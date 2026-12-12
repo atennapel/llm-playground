@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140" role="img" aria-label="Northshire Abbey">
+  <!-- Sky -->
+  <rect width="320" height="140" fill="#2a3550"/>
+  <rect y="90" width="320" height="50" fill="#232d44"/>
+  <!-- Stars -->
+  <circle cx="30" cy="18" r="1.2" fill="#d8cdb8" opacity="0.8"/>
+  <circle cx="90" cy="10" r="1" fill="#d8cdb8" opacity="0.6"/>
+  <circle cx="150" cy="22" r="1.2" fill="#d8cdb8" opacity="0.7"/>
+  <circle cx="250" cy="14" r="1" fill="#d8cdb8" opacity="0.6"/>
+  <circle cx="300" cy="30" r="1.2" fill="#d8cdb8" opacity="0.8"/>
+  <!-- Moon -->
+  <circle cx="285" cy="24" r="10" fill="#e8dfc8"/>
+  <circle cx="289" cy="21" r="9" fill="#2a3550"/>
+  <!-- Distant hills -->
+  <path d="M0 96 Q 60 70 130 92 T 320 90 V 140 H 0 Z" fill="#1d2436"/>
+  <!-- Ground -->
+  <path d="M0 108 Q 80 98 160 106 T 320 104 V 140 H 0 Z" fill="#2e3a2a"/>
+  <!-- Abbey: main hall -->
+  <rect x="110" y="62" width="80" height="48" fill="#5a4f3e"/>
+  <path d="M104 62 L 150 38 L 196 62 Z" fill="#463c2e"/>
+  <!-- Bell tower -->
+  <rect x="140" y="26" width="20" height="36" fill="#5a4f3e"/>
+  <path d="M137 26 L 150 12 L 163 26 Z" fill="#463c2e"/>
+  <rect x="146" y="32" width="8" height="10" rx="4" fill="#241f18"/>
+  <!-- Cross on tower -->
+  <rect x="149" y="2" width="2" height="10" fill="#c8a24a"/>
+  <rect x="146" y="5" width="8" height="2" fill="#c8a24a"/>
+  <!-- Door -->
+  <path d="M142 110 V 88 Q 150 80 158 88 V 110 Z" fill="#332b20"/>
+  <!-- Windows (glowing) -->
+  <path d="M120 74 q 5 -8 10 0 v 12 h -10 Z" fill="#e8b84a" opacity="0.9"/>
+  <path d="M170 74 q 5 -8 10 0 v 12 h -10 Z" fill="#e8b84a" opacity="0.9"/>
+  <!-- Side chapel -->
+  <rect x="196" y="82" width="34" height="28" fill="#514636"/>
+  <path d="M192 82 L 213 68 L 234 82 Z" fill="#40372a"/>
+  <rect x="208" y="92" width="8" height="10" fill="#e8b84a" opacity="0.7"/>
+  <!-- Trees -->
+  <path d="M60 110 L 72 78 L 84 110 Z" fill="#25361f"/>
+  <path d="M63 96 L 72 70 L 81 96 Z" fill="#2b4025"/>
+  <rect x="69" y="110" width="6" height="8" fill="#3a2f22"/>
+  <path d="M255 112 L 265 86 L 275 112 Z" fill="#25361f"/>
+  <path d="M257 100 L 265 78 L 273 100 Z" fill="#2b4025"/>
+  <rect x="262" y="112" width="6" height="7" fill="#3a2f22"/>
+  <!-- Path -->
+  <path d="M142 140 Q 148 122 150 110 Q 152 122 158 140 Z" fill="#4a4234"/>
+  <!-- Lamplight -->
+  <circle cx="104" cy="96" r="3" fill="#e8b84a" opacity="0.9"/>
+  <rect x="103" y="98" width="2" height="12" fill="#3a2f22"/>
+</svg>

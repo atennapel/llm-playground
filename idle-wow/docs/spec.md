@@ -1,7 +1,7 @@
 # Idle WoW — Prototype Specification
 
-**Status:** Draft v1
-**Date:** 2026-02-05
+**Status:** Draft v2 (classes, skills, character creation, tick combat)
+**Date:** 2026-12-12
 **Source idea:** [`docs/idea.md`](idea.md)
 
 An idle version of *World of Warcraft Forever*. The prototype contains a single
@@ -18,15 +18,18 @@ it, gaining XP and items. Each location has exits to other locations.
 
 The prototype implements the core loop for Northshire Abbey only:
 
-1. Browse the NPCs and mobs at the location.
-2. Talk to NPCs, accept and turn in quests.
-3. Fight mobs to gain XP, levels, money, and items.
-4. Track quest objectives (kills / collections / talks) and complete the
+1. Create a character on first start: name, gender, and class (Warrior).
+2. Browse the NPCs and mobs at the location.
+3. Talk to NPCs, accept and turn in quests; buy class skills from trainers.
+4. Fight mobs in interactive tick-based combat — spend Rage on skills between
+   blows — to gain XP, levels, money, and items.
+5. Track quest objectives (kills / collections / talks) and complete the
    Northshire quest chain.
-5. Progress persists in `localStorage`.
+6. Progress persists in `localStorage`.
 
-The game is text- and button-based. Combat uses a brief overlay with animated
-HP bars and a staged hit feed (added 2026-12-12; respects `prefers-reduced-motion`).
+The game is text- and button-based. Combat is a live overlay session with
+animated HP/rage bars and a hit feed (respects `prefers-reduced-motion` for
+CSS animations; ticks still run).
 
 ## 2. Goals and non-goals
 
@@ -48,11 +51,13 @@ HP bars and a staged hit feed (added 2026-12-12; respects `prefers-reduced-motio
   timers). The prototype is click-driven; the data model and architecture leave
   room for these later.
 - Other locations/zones (exits are shown but locked).
-- Vendors/shops, trainers, repair, spirit healing services (NPCs exist in data
-  and are talkable, but their services are not implemented).
-- Animations, sound, art assets (text only).
+- Vendors/shops, repair, spirit healing services (NPCs exist in data and are
+  talkable, but their services are not implemented). Class trainers are
+  implemented for the player's own class only (§5.10).
+- Sound and raster art (one hand-crafted SVG location picture; class/skill
+  icons are emoji).
 - Accounts, servers, multiplayer, analytics.
-- Class system (the player is classless; class-letter quests are data-only).
+- More than one class, talent trees, equipment, higher skill ranks.
 
 ## 3. Data source: Wowhead Forever
 
@@ -89,10 +94,10 @@ One location, `northshire-abbey`, containing:
 - **8 quest givers** (Marshal McBride, Deputy Willem, Eagan Peltskinner,
   Brother Paxton, Priestess Anetta, Drusilla La Salle, Milly Osworth, Tordrin
   Sternblade),
-- **trainers** (Khelden Bremen, Llane Beshere, Jorik Kerridan, Brother Sammuel,
-  Riley Peltskinner, Nancy Songflower) and **vendors/repairers** (Janos
-  Hammerknuckle, Brother Danil, Dermot Johns, Godric Rothgar, Dane Winslow) —
-  talkable, services not implemented,
+- **trainers** (Khelden Bremen — warrior trainer, implemented; Llane Beshere,
+  Jorik Kerridan, Brother Sammuel, Riley Peltskinner, Nancy Songflower) and
+  **vendors/repairers** (Janos Hammerknuckle, Brother Danil, Dermot Johns,
+  Godric Rothgar, Dane Winslow) — talkable; other services not implemented,
 - **mobs** of the Northshire valley: kobolds (Vermin, Worker, Laborer, Miner),
   Timber Wolves, Forest Spiders, Defias Thugs, and the quest-target elite
   Garrick Padfoot,
@@ -154,20 +159,27 @@ Quest lifecycle: `available → active → ready → completed`.
   to Goldshire") are included in data but flagged `implemented: false` and not
   offered.
 
-### 5.4 Combat
+### 5.4 Combat (tick-based session)
 
-Clicking `[Fight]` on a mob resolves combat **instantly** (no animations) and
-appends a round-by-round text log:
+Clicking `[Fight]` on a mob opens an **interactive combat overlay**. Combat
+advances one tick at a time (default 700 ms, `combatTickMs`) so the player can
+spend Rage on skills between blows:
 
-1. Player strikes first. Each round: player deals
-   `dmg = (6 + 2×playerLevel) + rand(0..4)`; then the mob deals
-   `dmg = mobDamage + rand(0..2)`.
-2. Combat ends when a combatant reaches 0 HP, or after 12 rounds (player
-   withdraws = defeat).
-3. **Victory:** gain XP and loot (see 5.5); mob is "defeated" (mobs are
+1. Each tick: the player auto-attacks (`dmg = (6 + 2×playerLevel) + rand(0..4)`,
+   + Rage buff if active), gains `ragePerHit` (10) Rage, then the mob acts
+   (`dmg = mobDamage + rand(0..2)`, subject to stun/miss/slow debuffs).
+2. End-of-tick effects: Rend bleeds the mob, buff/debuff durations tick down.
+3. Combat ends when a combatant reaches 0 HP, or after 12 rounds (withdraw).
+4. **Victory:** gain XP and loot (see 5.5); mob is "defeated" (mobs are
    infinitely available in the prototype — no respawn timers).
-4. **Defeat:** player retreats; HP is set to 25% of max. Log: "You are badly
-   wounded and retreat…"
+5. **Defeat:** player retreats; HP is set to 25% of max.
+6. **Withdraw** (button): keeps whatever HP the session left the player with.
+
+Overlay controls: skill buttons (gated by `canUseSkill` — rage cost, once-per-
+fight limits), `[Fast ⏩]` speed toggle (90 ms ticks), `[Withdraw]`, and
+`[Continue]` once the session ends. Rage resets to 0 at the start of every
+fight and caps at `rageMax` (100). All outcomes are applied to persistent
+state (XP, loot, quest progress, HP) exactly once when the session ends.
 
 Initial formulas (tunable constants in one config block):
 
@@ -178,6 +190,7 @@ Initial formulas (tunable constants in one config block):
 | Mob health | from data where known (Kobold Vermin = 55); else `25 + 15×maxLevel` | Kobold Worker (lv3) ≈ 70 |
 | Mob damage | `2 + maxLevel + rand(0..2)` | Vermin = 4–6 |
 | Mob XP | `15 × maxLevel`; ×0.25 (gray) if `playerLevel > maxLevel + 3` | Vermin = 30 |
+| Rage per auto-attack | `ragePerHit` = 10, cap 100 | — |
 
 Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 (flavor only — same combat rules).
@@ -212,6 +225,45 @@ Exits are data-driven (`{ to, name, unlocked }`). In the prototype all exits
 are `unlocked: false` and render as disabled buttons. Future milestones add
 locations by unlocking exits and adding location data.
 
+### 5.9 Character creation
+
+On first start (fresh save, or a migrated save without a class), a creation
+overlay asks for:
+
+- **Name** (free text, required).
+- **Gender** (male / female radio, required).
+- **Class** (card buttons; Warrior only for now, required).
+
+`[Begin Adventure]` is disabled until all three are filled. On confirm, the
+player gets the class's `startingSkills` and the header shows
+`<class icon> Name (Class)`. The overlay cannot be dismissed without choosing.
+
+### 5.10 Classes and skills
+
+- **Classes** (data-driven): id, name, icon (emoji), resource, description,
+  `startingSkills`. Warrior: resource **Rage**, starts with Heroic Strike.
+- **Skills** belong to a class and have: `reqLevel`, `rageCost`,
+  `priceCopper` (trainer price), icon, and an effect understood by
+  `mechanics.useSkill`. Eight Warrior skills are implemented (values scaled
+  from Wowhead Forever rank-1 abilities):
+
+| Skill | Lv | Rage | Price | Effect |
+|---|---|---|---|---|
+| 💥 Heroic Strike | 1 | 15 | free (starting) | +damage on next hit |
+| 📢 Battle Shout | 1 | 10 | 80c | +3 damage per hit, buff |
+| 🩸 Rend | 4 | 10 | 25c | bleed 5/tick for 3 ticks |
+| 🛡️ Charge | 4 | 0 | 40c | stun mob 1 tick + damage, once per fight |
+| ⚡ Thunder Clap | 6 | 20 | 60c | damage + slow mob (−50% dmg, capped) |
+| 🦵 Hamstring | 8 | 10 | 60c | damage + slow mob |
+| ⛏️ Sunder Armor | 10 | 15 | 100c | +2 persistent damage on mob (stacks 3×) |
+| 😱 Demoralizing Shout | 14 | 10 | 150c | −3 mob damage, debuff |
+
+- **Trainers:** an NPC with `trainsClass` matching the player's class shows a
+  skill shop in its dialog: icon, name, level requirement, rage cost, price,
+  and description per skill. Buttons are disabled (or replaced by "✓ Learned" /
+  "Requires level N") based on state. Buying deducts copper and adds the skill
+  to the player.
+
 ## 6. Data model
 
 All static data lives in `data/northshire-abbey.json` (one file per location;
@@ -219,7 +271,7 @@ future locations add files). Loaded once at startup via `fetch`.
 
 ```jsonc
 {
-  "version": 1,
+  "version": 3,
   "source": "https://www.wowhead.com/forever",
   "location": {
     "id": "northshire-abbey",
@@ -227,11 +279,14 @@ future locations add files). Loaded once at startup via `fetch`.
     "zone": "Elwynn Forest",
     "wowheadZoneId": 12,
     "description": "The abbey of Northshire stands quiet above the valley, while kobolds raid the fields below.",
+    "picture": "assets/northshire-abbey.svg",
     "exits": [
       { "to": "northshire-valley", "name": "Northshire Valley", "unlocked": false },
       { "to": "goldshire", "name": "Goldshire", "unlocked": false }
     ]
   },
+  "classes": [ /* see 6.5 */ ],
+  "skills": [ /* see 6.5 */ ],
   "npcs": [ /* see 6.1 */ ],
   "mobs": [ /* see 6.2 */ ],
   "quests": [ /* see 6.3 */ ],
@@ -247,6 +302,7 @@ future locations add files). Loaded once at startup via `fetch`.
   "name": "Marshal McBride",
   "title": null,                 // e.g. "Weaponsmith"
   "type": "questgiver",          // questgiver | trainer | vendor | repairer | spirithealer | neutral
+  "trainsClass": null,           // e.g. "warrior" => shows skill shop for warriors
   "coords": [48.8, 41.6],        // Wowhead map coords (flavor/reference only)
   "dialogue": "The kobolds grow bolder by the day…",  // static flavor
   "questIds": [7, 15, 21, 54, 91758, 96627],
@@ -313,7 +369,39 @@ known; quest items whose Wowhead ids are not yet resolved use their slug only
 }
 ```
 
-### 6.5 Save game (`localStorage`)
+### 6.5 Class and skill
+
+```jsonc
+// classes[]
+{
+  "id": "warrior",
+  "name": "Warrior",
+  "icon": "⚔️",
+  "resource": "Rage",
+  "description": "A master of arms…",
+  "startingSkills": ["heroic-strike"]
+}
+
+// skills[]  (values scaled from Wowhead Forever rank-1 abilities)
+{
+  "id": "rend",
+  "name": "Rend",
+  "icon": "🩸",
+  "wowheadId": 772,              // spell id on wowhead.com/forever
+  "class": "warrior",
+  "reqLevel": 4,
+  "rageCost": 10,
+  "priceCopper": 25,             // trainer price; 0 = starting skill
+  "desc": "Wounds the target…",
+  "effect": { "type": "rend", "damage": 5, "ticks": 3 }
+}
+```
+
+Effect types understood by `mechanics.useSkill`: `heroic-strike`, `buff`
+(battle-shout), `rend`, `charge` (stun), `thunderclap` (slow), `hamstring`
+(slow), `sunder` (armor reduce), `demoralizing` (mob damage down).
+
+### 6.6 Save game (`localStorage`)
 
 Key: `idlewow.save.v1`. Value (JSON):
 
@@ -322,6 +410,10 @@ Key: `idlewow.save.v1`. Value (JSON):
   "version": 1,
   "savedAt": 1770000000000,
   "player": {
+    "name": "Albert",
+    "gender": "male",
+    "class": "warrior",          // null => creation overlay on next load
+    "skills": ["heroic-strike"],
     "level": 1,
     "xp": 0,
     "hp": 100,
@@ -338,21 +430,33 @@ Key: `idlewow.save.v1`. Value (JSON):
 }
 ```
 
-- Saved after every state-changing action (fight, accept, turn in, rest, loot).
+- Saved after every state-changing action (fight, accept, turn in, rest, loot,
+  skill purchase, creation).
 - Loaded at startup; a `[Reset]` button (with confirm) clears the key.
+- Older saves missing `name`/`gender`/`class`/`skills` are migrated (fields
+  filled in); unclassed saves re-open the creation overlay.
 - Max HP and damage are derived from level (not saved).
 
 ## 7. UI specification
 
-Single-page app, no frameworks. Text and buttons only; no animations.
+Single-page app, no frameworks. Text and buttons; emoji icons; one SVG
+location picture. Overlays (combat, character creation) are the only modals.
+
+### 7.0 Character creation overlay
+
+Shown on first start (and after Reset). Fields: name input, gender radios,
+class cards (icon + name + resource + description). `[Begin Adventure]` stays
+disabled until valid; invalid submits show an inline error. The overlay covers
+the whole screen and blocks the game behind it.
 
 ### 7.1 Layout
 
 ```
 +---------------------------------------------------------------------+
-| IDLE WOW — Northshire Abbey                  Lv 1   HP 100/100      |
+| IDLE WOW — Northshire Abbey   ⚔️ Albert (Warrior)  Lv 1  HP 100/100|
 | XP 0/200   Money 0c                          [Quest Log] [Inventory]|
 +---------------------------------------------------------------------+
+| [picture: assets/northshire-abbey.svg — abbey at dusk]              |
 | The abbey of Northshire stands quiet above the valley…              |
 |                                                                     |
 | People                                              Creatures        |
@@ -373,7 +477,9 @@ Single-page app, no frameworks. Text and buttons only; no animations.
 +---------------------------------------------------------------------+
 ```
 
-On narrow screens the People/Creatures columns stack vertically.
+The most recent log line is also pinned in a banner at the top of the screen
+(color-matched). On narrow screens the People/Creatures columns stack
+vertically.
 
 ### 7.2 NPC dialog view (replaces location view)
 
@@ -399,6 +505,16 @@ Active quests show progress lines instead of `[Accept]`; ready quests show
 |   After turning in: "Choose a reward:" [Small Boot] [Cloth] …      |
 ```
 
+If the NPC trains the player's class (`trainsClass`), a **skill shop** is
+shown below the quests:
+
+```
+| Training (Warrior):                                                 |
+| • 💥 Heroic Strike (Lv 1 · 15 rage)          ✓ Learned              |
+| • 📢 Battle Shout (Lv 1 · 10 rage) — 80c     [Learn — 80c]          |
+| • 🩸 Rend (Lv 4 · 10 rage) — 25c             Requires level 4       |
+```
+
 ### 7.3 Quest log view
 
 Lists active and ready quests with full objective progress and summaries;
@@ -408,14 +524,34 @@ completed quests are listed separately (collapsed). `[Back]`.
 
 Grid/list of items with quantities; quest items marked `[Quest]`. `[Back]`.
 
-### 7.5 Interaction details
+### 7.5 Combat overlay
+
+```
++---------------------------------------------------------------------+
+| You vs. Kobold Vermin                                               |
+| ⚔️ Albert                     Kobold Vermin                         |
+| HP [██████████----] 84/100   HP [██████------] 33/55                |
+| Rage [████--------] 40/100                                        |
+| [💥 Heroic Strike 15] [📢 Battle Shout 10]  … (disabled if !canUse) |
+| > You strike Kobold Vermin for 11.                                  |
+| > Kobold Vermin strikes you for 4.                                 |
+|                       [Fast ⏩] [Withdraw]                          |
++---------------------------------------------------------------------+
+```
+
+When the session ends, `[Withdraw]`/`[Fast]`/skill buttons hide and
+`[Continue]` appears (focused). HP bars animate (`width` transition);
+`prefers-reduced-motion` disables CSS animations only — ticks still run.
+
+### 7.6 Interaction details
 
 - All interactions are `<button>` elements (keyboard accessible by default).
 - The log area is the last element in the DOM order and auto-scrolls to the
   bottom on append; capped at the last 100 entries.
-- Disabled buttons (`locked` exits, level-req quests) use `disabled` attribute
-  with reduced-contrast styling.
-- No modals: views are swapped in place (location / npc / questlog / inventory).
+- Disabled buttons (`locked` exits, level-req quests, unaffordable skills) use
+  the `disabled` attribute with reduced-contrast styling.
+- Views are swapped in place (location / npc / questlog / inventory); the only
+  overlays are combat and character creation.
 
 ## 8. Technical implementation
 
@@ -429,14 +565,16 @@ Grid/list of items with quantities; quest items marked `[Quest]`. `[Back]`.
 
 ```
 idle-wow/
-  index.html              # entry point (single page, view containers)
+  index.html              # entry point (single page, view containers, overlays)
   css/
-    style.css             # layout, text-based styling, responsive stacking
+    style.css             # layout, dark fantasy styling, responsive stacking
   js/
-    data.js               # loads data/northshire-abbey.json, exposes GAME_DATA
-    state.js              # player state, save/load (localStorage), derived stats
-    mechanics.js          # combat, XP/leveling, loot rolls, quest progress
-    ui.js                 # rendering + event wiring for all views
+    data.js               # loads data/northshire-abbey.json; lookups by id/key
+    state.js              # player state, save/load (localStorage), migration
+    mechanics.js          # tick combat sessions, skills, XP/leveling, loot
+    ui.js                 # rendering + event wiring, creation, trainer shop
+  assets/
+    northshire-abbey.svg  # hand-crafted location picture (abbey at dusk)
   data/
     northshire-abbey.json # extracted static data (see §6)
   docs/
@@ -446,7 +584,7 @@ idle-wow/
 
 ### 8.3 Persistence
 
-- `localStorage` key `idlewow.save.v1` (§6.5).
+- `localStorage` key `idlewow.save.v1` (§6.6).
 - Save on every mutation; load on startup with schema-version check (ignore
   saves from other versions).
 - If `fetch` of the data file fails (e.g. opened via `file://`), show a
@@ -460,10 +598,13 @@ idle-wow/
 
 ### 8.5 Code structure notes
 
-- `mechanics.js` is pure logic (no DOM): `fight(mob, playerState) → result`,
-  `grantXp`, `rollLoot`, `applyQuestProgress`. Unit-testable in isolation.
-- All tunable constants (damage formulas, XP curve, loot chances) live in one
-  `CONFIG` object at the top of `mechanics.js`.
+- `mechanics.js` is pure logic (no DOM, injected RNG):
+  `createCombat(mob, player) → session`, `combatTick(session, mob, player, rng)
+  → lines`, `useSkill(session, skill, mob, player, rng) → lines | null`,
+  `canUseSkill(session, skill)`, plus `maxHp`, `mobHealth`, `mobXp`,
+  `applyXp`, `rollLoot`. Unit-testable in isolation; the UI drives the timers.
+- All tunable constants (damage formulas, XP curve, loot chances, rage rates,
+  tick durations) live in one `CONFIG` object at the top of `mechanics.js`.
 - Rendering is a simple render-per-view function re-drawn from state (no
   virtual DOM needed at this scale).
 
@@ -559,17 +700,23 @@ letters, 345/346 (lv 20+), 91745/92124 (gather-type).
 
 ## 11. Test checklist (prototype acceptance)
 
-- [ ] Location shows all NPCs and mobs from the data file.
-- [ ] Can accept A Threat Within → talk to McBride → quest becomes ready →
+- [x] Location shows all NPCs and mobs from the data file + location picture.
+- [x] First start shows the creation overlay; name/gender/class required;
+      header shows `<icon> Name (Class)` afterwards.
+- [x] Can accept A Threat Within → talk to McBride → quest becomes ready →
       turn in → 40 XP granted, level bar updates.
-- [ ] Fighting Kobold Vermin deals/takes damage per formulas, logs rounds,
-      grants XP + loot; kill progress increments quest 7.
-- [ ] Collecting 8 Tough Wolf Meat from Timber Wolves completes quest 33.
-- [ ] Reward choice presented on turn-in; chosen item enters inventory.
-- [ ] Defeat sets HP to 25%; Rest restores to max.
-- [ ] Level up at 200 XP: full heal, stats increase, log message.
-- [ ] Reload page: level, XP, HP, money, inventory, quest states restored.
-- [ ] Reset clears the save.
+- [x] Fighting Kobold Vermin: tick-based session, rage builds per hit,
+      Heroic Strike / Battle Shout usable mid-fight, grants XP + loot; kill
+      progress increments quest 7.
+- [x] Withdraw keeps session HP; defeat sets HP to 25%; Rest restores to max.
+- [x] Khelden Bremen shows the Warrior skill shop; level/affordability gating;
+      buying deducts copper and adds the skill.
+- [x] Collecting 8 Tough Wolf Meat from Timber Wolves completes quest 33.
+- [x] Reward choice presented on turn-in; chosen item enters inventory.
+- [x] Level up at 200 XP: full heal, stats increase, log message.
+- [x] Reload page: name, class, skills, level, XP, HP, money, inventory, quest
+      states restored; unclassed save re-opens creation.
+- [x] Reset clears the save and re-opens creation.
 - [ ] Locked exits are disabled.
 - [ ] Works on mobile-width viewport (columns stack).
-- [ ] No animations; text/buttons only.
+- [x] No console errors; `prefers-reduced-motion` disables CSS animations.

@@ -10,6 +10,7 @@
   <header id="status-bar">
     <div class="status-left">
       <span id="hdr-title">IDLE WOW</span>
+      <span id="hdr-player" class="hidden"></span>
       <span id="hdr-location"></span>
     </div>
     <div class="status-right">
@@ -25,6 +26,10 @@
 
   <main>
     <section id="view-location" class="view">
+      <figure id="loc-picture">
+        <img src="assets/northshire-abbey.svg" alt="Northshire Abbey at dusk" width="320" height="140">
+        <figcaption>Northshire Abbey, Elwynn Forest</figcaption>
+      </figure>
       <p id="loc-description" class="description"></p>
       <div class="columns">
         <div class="column">
@@ -53,6 +58,10 @@
       </div>
       <p id="npc-title" class="npc-title"></p>
       <p id="npc-dialogue" class="dialogue"></p>
+      <div id="npc-training-wrap" class="hidden">
+        <h3>Training</h3>
+        <ul id="npc-skill-list" class="skill-list"></ul>
+      </div>
       <h3>Quests</h3>
       <ul id="npc-quest-list" class="quest-list"></ul>
     </section>
@@ -91,9 +100,14 @@
       <h2 id="combat-title"></h2>
       <div class="combat-fighters">
         <div class="fighter">
-          <span class="fighter-name">You</span>
+          <span class="fighter-name" id="combat-player-name">You</span>
           <div class="hp-bar"><div class="hp-fill hp-you" id="combat-player-bar"></div></div>
           <span class="fighter-hp" id="combat-player-hp"></span>
+        </div>
+        <div class="fighter hidden" id="combat-rage-row">
+          <span class="fighter-name">Rage</span>
+          <div class="hp-bar"><div class="hp-fill hp-rage" id="combat-rage-bar"></div></div>
+          <span class="fighter-hp" id="combat-rage"></span>
         </div>
         <div class="fighter">
           <span class="fighter-name" id="combat-mob-name"></span>
@@ -101,9 +115,38 @@
           <span class="fighter-hp" id="combat-mob-hp"></span>
         </div>
       </div>
+      <div id="combat-skills" class="hidden"></div>
       <div id="combat-feed"></div>
       <div class="combat-actions">
-        <button id="combat-close" data-action="combatclose">Continue</button>
+        <button id="combat-speed" data-action="combatspeed">Fast ⏩</button>
+        <button id="combat-withdraw" data-action="combatwithdraw">Withdraw</button>
+        <button id="combat-close" data-action="combatclose" class="hidden">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="creation-overlay" class="hidden">
+    <div id="creation-panel">
+      <h2>Create Your Character</h2>
+      <p class="description">The path of the adventurer begins in Northshire Abbey.</p>
+      <div class="create-field">
+        <label for="create-name">Name</label>
+        <input id="create-name" type="text" maxlength="20" placeholder="Your name" autocomplete="off">
+      </div>
+      <div class="create-field">
+        <span class="create-label">Gender</span>
+        <div class="create-gender">
+          <label><input type="radio" name="create-gender" value="male"> Male</label>
+          <label><input type="radio" name="create-gender" value="female"> Female</label>
+        </div>
+      </div>
+      <div class="create-field">
+        <span class="create-label">Class</span>
+        <div id="create-classes"></div>
+      </div>
+      <p id="create-error" class="create-error hidden"></p>
+      <div class="create-actions">
+        <button id="create-begin" data-action="createbegin" disabled>Begin Adventure</button>
       </div>
     </div>
   </div>

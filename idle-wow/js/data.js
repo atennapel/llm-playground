@@ -19,6 +19,9 @@ window.GameData = (function () {
     if (!json || !json.location || !Array.isArray(json.npcs)) {
       throw new Error('Data file failed validation.');
     }
+    if (!Array.isArray(json.classes) || !Array.isArray(json.skills)) {
+      throw new Error('Data file is outdated (missing classes/skills).');
+    }
     data = json;
     return data;
   }
@@ -40,5 +43,26 @@ window.GameData = (function () {
     return data && data.items.find(function (i) { return i.key === key; });
   }
 
-  return { load: load, npcById: npcById, mobById: mobById, questById: questById, itemByKey: itemByKey };
+  function skillById(id) {
+    return data && (data.skills || []).find(function (s) { return s.id === id; });
+  }
+
+  function skillsForClass(classId) {
+    return data ? (data.skills || []).filter(function (s) { return s.class === classId; }) : [];
+  }
+
+  function classById(id) {
+    return data && (data.classes || []).find(function (c) { return c.id === id; });
+  }
+
+  return {
+    load: load,
+    npcById: npcById,
+    mobById: mobById,
+    questById: questById,
+    itemByKey: itemByKey,
+    skillById: skillById,
+    skillsForClass: skillsForClass,
+    classById: classById
+  };
 })();

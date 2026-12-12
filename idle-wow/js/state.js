@@ -10,12 +10,16 @@ window.GameState = (function () {
       version: SAVE_VERSION,
       savedAt: Date.now(),
       player: {
+        name: '', // typed at character creation
+        gender: null, // 'male' | 'female'
         level: 1,
         xp: 0,
         hp: 100, // maxHp(1); kept in sync by mechanics.applyXp / rest
         money: 0, // copper
         inventory: {}, // item key -> count
-        location: 'northshire-abbey'
+        location: 'northshire-abbey',
+        class: null, // 'warrior' — chosen on first play; null = unclassed
+        skills: [] // skill ids (starting skills added when class is chosen)
       },
       quests: {}, // quest id (string) -> { state: 'active'|'ready', progress: { 'kill:6': 3 } }
       completedQuests: [],
@@ -52,7 +56,16 @@ window.GameState = (function () {
       // Save from another version or corrupt — ignore, start fresh.
       return null;
     }
+    migrate(parsed);
     return parsed;
+  }
+
+  // Fill in fields added after a save was first created (older saves stay v1).
+  function migrate(s) {
+    if (typeof s.player.class === 'undefined') s.player.class = null;
+    if (!Array.isArray(s.player.skills)) s.player.skills = [];
+    if (typeof s.player.name === 'undefined') s.player.name = '';
+    if (typeof s.player.gender === 'undefined') s.player.gender = null;
   }
 
   function isValid(s) {
