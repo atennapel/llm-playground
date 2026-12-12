@@ -27,7 +27,7 @@
   <main>
     <section id="view-location" class="view">
       <figure id="loc-picture">
-        <img src="assets/northshire-abbey.svg" alt="Northshire Abbey at dusk" width="320" height="140">
+        <img src="assets/northshire-abbey.jpg" alt="Northshire Abbey, Elwynn Forest" width="1280" height="720">
         <figcaption>Northshire Abbey, Elwynn Forest</figcaption>
       </figure>
       <p id="loc-description" class="description"></p>
@@ -58,6 +58,9 @@
       </div>
       <p id="npc-title" class="npc-title"></p>
       <p id="npc-dialogue" class="dialogue"></p>
+      <div id="npc-shop-wrap" class="hidden">
+        <button data-action="openshop" data-id="">Browse wares</button>
+      </div>
       <div id="npc-training-wrap" class="hidden">
         <h3>Training</h3>
         <ul id="npc-skill-list" class="skill-list"></ul>
@@ -86,7 +89,24 @@
         <h2>Inventory</h2>
         <button data-action="back">Back</button>
       </div>
+      <h3>Equipped</h3>
+      <ul id="inventory-equipped" class="entity-list"></ul>
+      <h3>Pack</h3>
       <ul id="inventory-list" class="entity-list"></ul>
+    </section>
+
+    <section id="view-shop" class="view hidden">
+      <div class="view-header">
+        <h2 id="shop-title"></h2>
+        <button data-action="backtonpc">Back</button>
+      </div>
+      <div id="shop-repair-wrap" class="hidden">
+        <button data-action="repairall" id="shop-repair-btn"></button>
+      </div>
+      <h3>Buy</h3>
+      <ul id="shop-buy-list" class="entity-list"></ul>
+      <h3>Sell</h3>
+      <ul id="shop-sell-list" class="entity-list"></ul>
     </section>
   </main>
 

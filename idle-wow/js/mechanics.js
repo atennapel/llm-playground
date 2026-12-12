@@ -27,7 +27,12 @@ window.Mechanics = (function () {
     xpPerLevel: 200,      // XP needed for L→L+1 is 200×L
     // Gray XP penalty
     grayDelta: 3,         // playerLevel > mob.maxLevel + 3
-    grayXpFactor: 0.25
+    grayXpFactor: 0.25,
+    // Equipment & vendors
+    duraLossChance: 0.1,     // per hit taken: chance each equipped dura item loses 1 point
+    repairCostPerPoint: 1,   // copper per missing durability point
+    armorMitPerPoint: 0.004, // each armor point mitigates 0.4% of damage taken…
+    maxArmorMitigation: 0.3  // …capped at 30%
   };
 
   function randInt(rng, min, max) {
@@ -64,7 +69,7 @@ window.Mechanics = (function () {
   // advances one round; useSkill() applies an immediate skill. The UI drives
   // the loop (see ui.js) — these functions stay pure/DOM-free.
 
-  function createCombat(mob, player) {
+  function createCombat(mob, player, itemOf) {
     return {
       mobHp: mobHealth(mob),
       playerHp: player.hp,
@@ -72,6 +77,8 @@ window.Mechanics = (function () {
       tick: 0,
       over: false,
       result: null, // 'victory' | 'defeat' | 'withdraw'
+      // Gear snapshot (recomputed per tick from equipped items)
+      itemOf: itemOf || null,
       // debuffs on the mob
       rendTicks: 0, rendDmg: 0,
       stunTicks: 0,
@@ -85,16 +92,73 @@ window.Mechanics = (function () {
     };
   }
 
+  // ----- Gear helpers (pure; itemOf is an injected key→item lookup) -----
+
+  // Weapon DPS only counts while the weapon has durability > 0.
+  function weaponDps(player, itemOf) {
+    const key = player.equipment && player.equipment.weapon;
+    if (!key || !itemOf) return 0;
+    const w = itemOf(key);
+    if (!w || !w.dps) return 0;
+    const cur = player.durability ? player.durability[key] : undefined;
+    if (cur !== undefined && cur <= 0) return 0;
+    return w.dps;
+  }
+
+  // Sum of armor on equipped items still above 0 durability.
+  function totalArmor(player, itemOf) {
+    if (!player.equipment || !itemOf) return 0;
+    let armor = 0;
+    Object.keys(player.equipment).forEach(function (slot) {
+      const key = player.equipment[slot];
+      if (!key) return;
+      const it = itemOf(key);
+      if (!it || !it.armor) return;
+      const cur = player.durability ? player.durability[key] : undefined;
+      if (cur !== undefined && cur <= 0) return;
+      armor += it.armor;
+    });
+    return armor;
+  }
+
+  // Armor mitigation fraction (0..maxArmorMitigation).
+  function armorMitigation(armor) {
+    return Math.min(CONFIG.maxArmorMitigation, armor * CONFIG.armorMitPerPoint);
+  }
+
+  // Each equipped item with durability has duraLossChance to lose 1 point
+  // when the player takes a hit. Mutates player.durability; returns
+  // [{ key, item, current }] for items that lost a point.
+  function wearEquipped(player, rng, itemOf) {
+    const worn = [];
+    if (!player.equipment || !player.durability || !itemOf) return worn;
+    Object.keys(player.equipment).forEach(function (slot) {
+      const key = player.equipment[slot];
+      if (!key) return;
+      const it = itemOf(key);
+      if (!it || !it.dura) return;
+      const cur = player.durability[key];
+      if (typeof cur !== 'number' || cur <= 0) return;
+      if (rng() < CONFIG.duraLossChance) {
+        player.durability[key] = cur - 1;
+        worn.push({ key: key, item: it, current: cur - 1 });
+      }
+    });
+    return worn;
+  }
+
   function playerDamage(session, player, rng, mult) {
     let d = CONFIG.dmgBase + CONFIG.dmgPerLevel * player.level + randInt(rng, 0, CONFIG.dmgRoll);
+    d += Math.round(weaponDps(player, session.itemOf));
     d = d * (1 + session.shoutPct) * (1 + session.sunderPct) * (mult || 1);
     return Math.max(1, Math.round(d));
   }
 
-  function mobDamage(session, mob, rng) {
+  function mobDamage(session, mob, player, rng) {
     let d = CONFIG.mobDmgBase + mob.maxLevel + randInt(rng, 0, CONFIG.mobDmgRoll);
     const reduction = Math.min(CONFIG.maxSlowReduction, session.slowPct + session.demoralPct);
     d = d * (1 - reduction);
+    d = d * (1 - armorMitigation(totalArmor(player, session.itemOf)));
     return Math.max(1, Math.round(d));
   }
 
@@ -131,9 +195,21 @@ window.Mechanics = (function () {
     } else if (session.missTicks > 0 && rng() < session.missPct) {
       lines.push({ text: mob.name + ' attacks wildly and misses!' });
     } else {
-      const md = mobDamage(session, mob, rng);
+      const md = mobDamage(session, mob, player, rng);
       session.playerHp -= md;
       lines.push({ text: mob.name + ' strikes you for ' + md + '.', cls: 'log-bad' });
+      // Equipped items may wear down from the blow.
+      const worn = wearEquipped(player, rng, session.itemOf);
+      worn.forEach(function (w) {
+        if (w.current === 0 || w.current <= Math.ceil(w.item.dura / 3)) {
+          lines.push({
+            text: w.current === 0
+              ? 'Your ' + w.item.name + ' breaks!'
+              : 'Your ' + w.item.name + ' is worn down (' + w.current + '/' + w.item.dura + ').',
+            cls: 'log-bad'
+          });
+        }
+      });
       if (session.playerHp <= 0) {
         session.over = true;
         session.result = 'defeat';
@@ -285,6 +361,150 @@ window.Mechanics = (function () {
     });
   }
 
+  // ----- Equipment & vendors -----
+  // These mutate player { money, inventory, equipment, durability }.
+  // itemOf is an injected key→item lookup (see docs/spec.md §5).
+
+  function stackLimit(item) {
+    return item && item.maxcount ? item.maxcount : 99;
+  }
+
+  // Add items to the inventory (initializing durability for new gear).
+  // Returns the number actually added (stack caps apply).
+  function grantItems(player, key, count, itemOf) {
+    const item = itemOf ? itemOf(key) : null;
+    const limit = stackLimit(item);
+    const have = player.inventory[key] || 0;
+    const added = Math.min(count, Math.max(0, limit - have));
+    if (added > 0) player.inventory[key] = have + added;
+    if (item && item.dura && player.durability[key] === undefined) {
+      player.durability[key] = item.dura;
+    }
+    return added;
+  }
+
+  // Remove `count` of an item from the inventory. Returns how many removed.
+  function removeItems(player, key, count) {
+    const have = player.inventory[key] || 0;
+    const removed = Math.min(count, have);
+    if (removed > 0) {
+      if (have - removed <= 0) delete player.inventory[key];
+      else player.inventory[key] = have - removed;
+    }
+    return removed;
+  }
+
+  // Buy one of `item` from a vendor. Returns { ok, reason?, cost? }.
+  function buyItem(player, item, itemOf) {
+    if (!item || typeof item.cost !== 'number') return { ok: false, reason: 'not for sale' };
+    if (player.money < item.cost) return { ok: false, reason: 'not enough money' };
+    const limit = stackLimit(item);
+    if ((player.inventory[item.key] || 0) >= limit) {
+      return { ok: false, reason: 'your pack is full of these' };
+    }
+    player.money -= item.cost;
+    grantItems(player, item.key, 1, itemOf || function () { return item; });
+    return { ok: true, cost: item.cost };
+  }
+
+  // Sell one of an inventory item back to a vendor. Equipped items must be
+  // unequipped first. Returns { ok, reason?, proceeds? }.
+  function sellItem(player, key, itemOf) {
+    if ((player.inventory[key] || 0) <= 0) return { ok: false, reason: 'you have none' };
+    const item = itemOf ? itemOf(key) : null;
+    if (!item || typeof item.sellprice !== 'number') {
+      return { ok: false, reason: 'vendors do not buy that' };
+    }
+    // Unequip if currently worn, so we don't sell equipped gear.
+    if (player.equipment) {
+      Object.keys(player.equipment).forEach(function (slot) {
+        if (player.equipment[slot] === key) player.equipment[slot] = null;
+      });
+    }
+    removeItems(player, key, 1);
+    if (player.durability[key] !== undefined && !isWorn(player, key)) {
+      delete player.durability[key];
+    }
+    player.money += item.sellprice;
+    return { ok: true, proceeds: item.sellprice };
+  }
+
+  // Is this item key still equipped somewhere?
+  function isWorn(player, key) {
+    if (!player.equipment) return false;
+    return Object.keys(player.equipment).some(function (slot) {
+      return player.equipment[slot] === key;
+    });
+  }
+
+  // Equip an inventory item. Swaps out whatever occupies the slot.
+  // Returns { ok, reason?, replaced? (old item key) }.
+  function equipItem(player, key, itemOf) {
+    const item = itemOf ? itemOf(key) : null;
+    if (!item || !item.slot) return { ok: false, reason: 'that cannot be worn' };
+    if ((player.inventory[key] || 0) <= 0) return { ok: false, reason: 'you have none' };
+    const req = item.reqLevel || 1;
+    if (player.level < req) {
+      return { ok: false, reason: 'requires level ' + req };
+    }
+    let replaced = null;
+    const oldKey = player.equipment[item.slot];
+    if (oldKey && oldKey !== key) {
+      // Old item goes back to the pack; new item leaves it for the slot.
+      player.inventory[oldKey] = (player.inventory[oldKey] || 0) + 1;
+      replaced = oldKey;
+    }
+    removeItems(player, key, 1);
+    player.equipment[item.slot] = key;
+    if (item.dura && player.durability[key] === undefined) {
+      player.durability[key] = item.dura;
+    }
+    return { ok: true, replaced: replaced };
+  }
+
+  // Unequip a slot back into the inventory.
+  function unequipItem(player, slot) {
+    const key = player.equipment && player.equipment[slot];
+    if (!key) return { ok: false, reason: 'nothing equipped' };
+    player.equipment[slot] = null;
+    player.inventory[key] = (player.inventory[key] || 0) + 1;
+    return { ok: true, key: key };
+  }
+
+  // Total copper to repair everything damaged (owned items only).
+  function repairCost(player, itemOf) {
+    let cost = 0;
+    Object.keys(player.durability || {}).forEach(function (key) {
+      const item = itemOf ? itemOf(key) : null;
+      if (!item || !item.dura) return;
+      const worn = isWorn(player, key);
+      const inPack = (player.inventory[key] || 0) > 0;
+      if (!worn && !inPack) return; // durability of items we no longer own
+      const cur = player.durability[key];
+      if (cur < item.dura) cost += (item.dura - cur) * CONFIG.repairCostPerPoint;
+    });
+    return cost;
+  }
+
+  // Repair all owned damaged items. Returns { ok, reason?, cost?, repaired? }.
+  function repairAll(player, itemOf) {
+    const cost = repairCost(player, itemOf);
+    if (cost === 0) return { ok: false, reason: 'nothing to repair' };
+    if (player.money < cost) return { ok: false, reason: 'not enough money' };
+    player.money -= cost;
+    const repaired = [];
+    Object.keys(player.durability || {}).forEach(function (key) {
+      const item = itemOf ? itemOf(key) : null;
+      if (!item || !item.dura) return;
+      if (!isWorn(player, key) && (player.inventory[key] || 0) <= 0) return;
+      if (player.durability[key] < item.dura) {
+        player.durability[key] = item.dura;
+        repaired.push(key);
+      }
+    });
+    return { ok: true, cost: cost, repaired: repaired };
+  }
+
   return {
     CONFIG: CONFIG,
     randInt: randInt,
@@ -299,6 +519,19 @@ window.Mechanics = (function () {
     rollLoot: rollLoot,
     applyXp: applyXp,
     questKey: questKey,
-    isQuestReady: isQuestReady
+    isQuestReady: isQuestReady,
+    weaponDps: weaponDps,
+    totalArmor: totalArmor,
+    armorMitigation: armorMitigation,
+    wearEquipped: wearEquipped,
+    grantItems: grantItems,
+    removeItems: removeItems,
+    buyItem: buyItem,
+    sellItem: sellItem,
+    equipItem: equipItem,
+    unequipItem: unequipItem,
+    isWorn: isWorn,
+    repairCost: repairCost,
+    repairAll: repairAll
   };
 })();

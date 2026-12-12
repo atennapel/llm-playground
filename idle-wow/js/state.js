@@ -3,7 +3,16 @@
 // stores and persists raw values. See docs/spec.md §6.5.
 window.GameState = (function () {
   const SAVE_KEY = 'idlewow.save.v1';
-  const SAVE_VERSION = 1;
+  const SAVE_VERSION = 2;
+
+  // Equipment slots (items in data/northshire-abbey.json map into these).
+  const EQUIP_SLOTS = ['weapon', 'shield', 'chest', 'waist', 'legs', 'feet', 'wrists', 'hands', 'back'];
+
+  function newEquipment() {
+    const eq = {};
+    EQUIP_SLOTS.forEach(function (s) { eq[s] = null; });
+    return eq;
+  }
 
   function newState() {
     return {
@@ -16,7 +25,9 @@ window.GameState = (function () {
         xp: 0,
         hp: 100, // maxHp(1); kept in sync by mechanics.applyXp / rest
         money: 0, // copper
-        inventory: {}, // item key -> count
+        inventory: {}, // item key -> count (unequipped items only)
+        equipment: newEquipment(), // slot -> item key | null
+        durability: {}, // item key -> current durability (items with dura only)
         location: 'northshire-abbey',
         class: null, // 'warrior' — chosen on first play; null = unclassed
         skills: [] // skill ids (starting skills added when class is chosen)
@@ -60,18 +71,31 @@ window.GameState = (function () {
     return parsed;
   }
 
-  // Fill in fields added after a save was first created (older saves stay v1).
+  // Fill in fields added after a save was first created. Older saves stay on
+  // disk until the next save() stamps the current SAVE_VERSION.
   function migrate(s) {
     if (typeof s.player.class === 'undefined') s.player.class = null;
     if (!Array.isArray(s.player.skills)) s.player.skills = [];
     if (typeof s.player.name === 'undefined') s.player.name = '';
     if (typeof s.player.gender === 'undefined') s.player.gender = null;
+    // v2: equipment + durability.
+    if (!s.player.equipment || typeof s.player.equipment !== 'object') {
+      s.player.equipment = newEquipment();
+    }
+    EQUIP_SLOTS.forEach(function (slot) {
+      if (typeof s.player.equipment[slot] === 'undefined') s.player.equipment[slot] = null;
+    });
+    if (!s.player.durability || typeof s.player.durability !== 'object') {
+      s.player.durability = {};
+    }
+    s.version = SAVE_VERSION;
   }
 
   function isValid(s) {
     return (
       s &&
-      s.version === SAVE_VERSION &&
+      s.version >= 1 &&
+      s.version <= SAVE_VERSION &&
       s.player &&
       typeof s.player.level === 'number' &&
       typeof s.player.hp === 'number' &&

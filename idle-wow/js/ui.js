@@ -7,8 +7,9 @@
 
   let DATA = null;
   let state = null;
-  let view = 'location';        // location | npc | questlog | inventory
+  let view = 'location';        // location | npc | questlog | inventory | shop
   let currentNpcId = null;
+  let currentShopId = null;     // vendor whose wares we're browsing
   let pendingTurnIn = null;     // quest id awaiting a reward choice
   let logEntries = [];          // { text, cls }
 
@@ -39,6 +40,31 @@
     return parts.join(' ');
   }
 
+  // Wowhead icon as an <img> (paths are local assets, see data JSON).
+  function iconImg(path, alt, cls) {
+    if (!path) return '';
+    return '<img class="icon' + (cls ? ' ' + cls : '') + '" src="' + esc(path) +
+      '" alt="' + esc(alt || '') + '" loading="lazy">';
+  }
+
+  // Compact stat line for equipment rows: "5–8 dmg · 2.17 dps · 30/30 dura"
+  function itemStatsLine(item, duraCur) {
+    const bits = [];
+    if (item.dmgMin != null && item.dmgMax != null) {
+      bits.push(item.dmgMin + '–' + item.dmgMax + ' dmg');
+    }
+    if (item.dps != null) bits.push(item.dps.toFixed(2) + ' dps');
+    if (item.armor != null) bits.push(item.armor + ' armor');
+    if (item.speed != null) bits.push(item.speed.toFixed(1) + ' spd');
+    if (item.dura != null) {
+      const cur = duraCur == null ? item.dura : duraCur;
+      bits.push('<span class="' + (cur <= 0 ? 'dura-broken' : cur <= item.dura / 3 ? 'dura-low' : '') +
+        '">' + cur + '/' + item.dura + '</span>');
+    }
+    if (item.reqLevel) bits.push('Lv ' + item.reqLevel);
+    return bits.join(' · ');
+  }
+
   function log(text, cls) {
     logEntries.push({ text: text, cls: cls || '' });
     if (logEntries.length > 100) logEntries = logEntries.slice(-100);
@@ -53,7 +79,8 @@
     const cls = p.class ? GameData.classById(p.class) : null;
     const playerEl = $('#hdr-player');
     if (cls && p.name) {
-      playerEl.textContent = (cls.icon || '') + ' ' + p.name + ' (' + cls.name + ')';
+      playerEl.innerHTML = iconImg(cls.icon, cls.name) + ' ' +
+        esc(p.name) + ' (' + esc(cls.name) + ')';
       playerEl.classList.remove('hidden');
     } else {
       playerEl.classList.add('hidden');
@@ -68,7 +95,7 @@
   function showView(name) {
     view = name;
     pendingTurnIn = null;
-    ['location', 'npc', 'questlog', 'inventory'].forEach(function (v) {
+    ['location', 'npc', 'questlog', 'inventory', 'shop'].forEach(function (v) {
       $('#view-' + v).classList.toggle('hidden', v !== name);
     });
     render();
@@ -80,6 +107,7 @@
     else if (view === 'npc') renderNpc();
     else if (view === 'questlog') renderQuestLog();
     else if (view === 'inventory') renderInventory();
+    else if (view === 'shop') renderShop();
     renderLog();
   }
 
@@ -146,6 +174,15 @@
     $('#npc-name').textContent = npc.name;
     $('#npc-title').textContent = npc.title ? '<' + npc.title + '>' : '';
     $('#npc-dialogue').textContent = '“' + npc.dialogue + '”';
+
+    // Vendors get a "Browse wares" button.
+    const shopWrap = $('#npc-shop-wrap');
+    if (npc.shop && npc.shop.length) {
+      shopWrap.classList.remove('hidden');
+      shopWrap.querySelector('button').dataset.id = npc.wowheadId;
+    } else {
+      shopWrap.classList.add('hidden');
+    }
 
     renderTraining(npc);
 
@@ -230,7 +267,7 @@
           (afford ? '' : ' disabled') + '>Learn — ' + cost + '</button>';
       }
       return '<li>' +
-        '<span class="skill-icon">' + (s.icon || '') + '</span> ' +
+        iconImg(s.icon, s.name, 'icon-skill') + ' ' +
         '<span class="quest-name">' + esc(s.name) + '</span> ' +
         '<span class="quest-level">(Lv ' + s.reqLevel + ' · ' + s.rageCost + ' rage)</span><br>' +
         '<span class="quest-summary">' + esc(s.desc) + '</span><br>' +
@@ -285,20 +322,202 @@
   }
 
   function renderInventory() {
-    const entries = Object.keys(state.player.inventory).filter(function (k) {
-      return state.player.inventory[k] > 0;
+    const p = state.player;
+
+    // Equipped: one row per worn slot, with durability + unequip.
+    const eqList = $('#inventory-equipped');
+    const wornRows = [];
+    if (p.equipment) {
+      Object.keys(p.equipment).forEach(function (slot) {
+        const key = p.equipment[slot];
+        if (!key) return;
+        const item = GameData.itemByKey(key);
+        if (!item) return;
+        const dura = p.durability[key];
+        wornRows.push('<li>' +
+          iconImg(item.icon, item.name) + ' ' +
+          '<span class="entity-name">' + esc(item.name) + '</span> ' +
+          '<span class="entity-meta">[' + esc(slot) + ']</span><br>' +
+          '<span class="entity-meta">' + itemStatsLine(item, dura) + '</span> ' +
+          '<button data-action="unequip" data-slot="' + esc(slot) + '">Unequip</button>' +
+          '</li>');
+      });
+    }
+    eqList.innerHTML = wornRows.length
+      ? wornRows.join('')
+      : '<li class="quest-locked">Nothing equipped. Buy or loot gear, then equip it here.</li>';
+
+    // Pack: sellable gear/junk/goods get actions; quest items are read-only.
+    const entries = Object.keys(p.inventory).filter(function (k) {
+      return p.inventory[k] > 0;
     });
     const list = $('#inventory-list');
     list.innerHTML = entries.length
       ? entries.map(function (key) {
           const item = GameData.itemByKey(key);
           const name = item ? item.name : key;
-          const tag = item && item.type === 'quest' ? ' <span class="entity-meta">[Quest]</span>' : '';
-          const n = state.player.inventory[key];
-          return '<li><span class="entity-name">' + esc(name) + tag + '</span>' +
-            '<span class="entity-meta">×' + n + '</span></li>';
+          const n = p.inventory[key];
+          let meta = '';
+          let actions = '';
+          if (item && item.type === 'quest') {
+            meta = ' <span class="entity-meta">[Quest]</span>';
+          } else if (item) {
+            const bits = [];
+            if (item.slot) bits.push(itemStatsLine(item, p.durability[key]));
+            if (typeof item.sellprice === 'number') bits.push('sells for ' + fmtMoney(item.sellprice));
+            meta = bits.length ? ' <span class="entity-meta">' + bits.join(' · ') + '</span>' : '';
+            if (item.slot) {
+              const req = item.reqLevel || 1;
+              const okLevel = p.level >= req;
+              actions += '<button data-action="equip" data-key="' + esc(key) + '"' +
+                (okLevel ? '' : ' disabled title="Requires level ' + req + '"') +
+                '>Equip</button> ';
+            }
+            if (typeof item.sellprice === 'number') {
+              actions += '<button data-action="sellsimple" data-key="' + esc(key) + '">Sell — ' +
+                fmtMoney(item.sellprice) + '</button>';
+            }
+          }
+          return '<li>' +
+            (item ? iconImg(item.icon, item.name) + ' ' : '') +
+            '<span class="entity-name">' + esc(name) + meta + '</span>' +
+            '<span class="entity-meta">×' + n + '</span> ' + actions +
+            '</li>';
         }).join('')
       : '<li class="quest-locked">Your pack is empty.</li>';
+  }
+
+  function renderShop() {
+    const npc = GameData.npcById(currentShopId);
+    if (!npc) { showView('location'); return; }
+    const p = state.player;
+    $('#shop-title').textContent = npc.name + ' — Wares';
+
+    // Repair (weaponmasters / armor vendors).
+    const repairWrap = $('#shop-repair-wrap');
+    if (npc.repairs) {
+      repairWrap.classList.remove('hidden');
+      const cost = Mechanics.repairCost(p, GameData.itemByKey);
+      const btn = $('#shop-repair-btn');
+      btn.textContent = cost > 0
+        ? 'Repair all — ' + fmtMoney(cost)
+        : 'Repair all — nothing to repair';
+      btn.disabled = cost === 0 || p.money < cost;
+    } else {
+      repairWrap.classList.add('hidden');
+    }
+
+    // Buy list — vendor inventory.
+    $('#shop-buy-list').innerHTML = npc.shop.map(function (key) {
+      const item = GameData.itemByKey(key);
+      if (!item) return '';
+      const stats = itemStatsLine(item, p.durability[key]);
+      const afford = p.money >= item.cost;
+      const full = (p.inventory[key] || 0) >= (item.maxcount || 99);
+      let action;
+      if (full) action = '<span class="quest-locked">Pack full</span>';
+      else action = '<button data-action="buyitem" data-key="' + esc(key) + '"' +
+        (afford ? '' : ' disabled') + '>Buy — ' + fmtMoney(item.cost) + '</button>';
+      return '<li>' +
+        iconImg(item.icon, item.name) + ' ' +
+        '<span class="entity-name">' + esc(item.name) + '</span>' +
+        (stats ? ' <span class="entity-meta">' + stats + '</span>' : '') + '<br>' +
+        action +
+        '</li>';
+    }).join('');
+
+    // Sell list — pack items this vendor buys (anything with a sell price,
+    // excluding quest items which never have one).
+    const sellable = Object.keys(p.inventory).filter(function (k) {
+      if (p.inventory[k] <= 0) return false;
+      const item = GameData.itemByKey(k);
+      return item && item.type !== 'quest' && typeof item.sellprice === 'number';
+    });
+    $('#shop-sell-list').innerHTML = sellable.length
+      ? sellable.map(function (key) {
+          const item = GameData.itemByKey(key);
+          const n = p.inventory[key];
+          return '<li>' +
+            iconImg(item.icon, item.name) + ' ' +
+            '<span class="entity-name">' + esc(item.name) + '</span> ' +
+            '<span class="entity-meta">×' + n + '</span><br>' +
+            '<button data-action="sellitem" data-key="' + esc(key) + '">Sell — ' +
+            fmtMoney(item.sellprice) + '</button>' +
+            '</li>';
+        }).join('')
+      : '<li class="quest-locked">Nothing in your pack for ' + esc(npc.name) + ' to buy.</li>';
+  }
+
+  // ---------- Vendor & equipment actions ----------
+
+  function openShop(npcId) {
+    currentShopId = npcId;
+    showView('shop');
+  }
+
+  function buyFromVendor(key) {
+    const item = GameData.itemByKey(key);
+    if (!item) return;
+    const r = Mechanics.buyItem(state.player, item, GameData.itemByKey);
+    if (!r.ok) {
+      log('Cannot buy ' + item.name + ': ' + r.reason + '.', 'log-bad');
+      return;
+    }
+    log('Bought ' + item.name + ' (−' + fmtMoney(r.cost) + ').', 'log-item');
+    save();
+    render();
+  }
+
+  function sellToVendor(key) {
+    const item = GameData.itemByKey(key);
+    if (!item) return;
+    const r = Mechanics.sellItem(state.player, key, GameData.itemByKey);
+    if (!r.ok) {
+      log('Cannot sell ' + item.name + ': ' + r.reason + '.', 'log-bad');
+      return;
+    }
+    log('Sold ' + item.name + ' (+' + fmtMoney(r.proceeds) + ').', 'log-item');
+    save();
+    render();
+  }
+
+  function repairEverything() {
+    const r = Mechanics.repairAll(state.player, GameData.itemByKey);
+    if (!r.ok) {
+      log('Cannot repair: ' + r.reason + '.', 'log-bad');
+      return;
+    }
+    log('Repaired ' + r.repaired.length + ' item' + (r.repaired.length === 1 ? '' : 's') +
+      ' (−' + fmtMoney(r.cost) + ').', 'log-item');
+    save();
+    render();
+  }
+
+  function equipFromPack(key) {
+    const item = GameData.itemByKey(key);
+    if (!item) return;
+    const r = Mechanics.equipItem(state.player, key, GameData.itemByKey);
+    if (!r.ok) {
+      log('Cannot equip ' + item.name + ': ' + r.reason + '.', 'log-bad');
+      return;
+    }
+    let msg = 'Equipped ' + item.name + '.';
+    if (r.replaced) {
+      const old = GameData.itemByKey(r.replaced);
+      msg += ' ' + (old ? old.name : r.replaced) + ' goes back in your pack.';
+    }
+    log(msg, 'log-item');
+    save();
+    render();
+  }
+
+  function unequipToPack(slot) {
+    const r = Mechanics.unequipItem(state.player, slot);
+    if (!r.ok) return;
+    const item = GameData.itemByKey(r.key);
+    log('Unequipped ' + (item ? item.name : r.key) + '.', 'log-item');
+    save();
+    render();
   }
 
   function renderLog() {
@@ -359,7 +578,9 @@
     const p = state.player;
     combat = {
       mob: mob,
-      session: Mechanics.createCombat(mob, { level: p.level, hp: p.hp }),
+      // Real player object: mechanics reads level/equipment/durability and
+      // wears equipped items in place; itemOf keeps mechanics DOM/data-free.
+      session: Mechanics.createCombat(mob, p, GameData.itemByKey),
       timer: null,
       fast: false,
       finished: false
@@ -370,8 +591,8 @@
   }
 
   function combatPlayerRef() {
-    // mechanics only reads level (and hp is tracked on the session)
-    return { level: state.player.level, hp: combat.session.playerHp };
+    // The live player object — wearEquipped() mutates durability in place.
+    return state.player;
   }
 
   function scheduleCombatTick() {
@@ -431,8 +652,8 @@
     const p = state.player;
     const cls = p.class ? GameData.classById(p.class) : null;
     $('#combat-title').textContent = 'You vs. ' + mob.name;
-    $('#combat-player-name').textContent =
-      (cls ? cls.icon + ' ' : '') + (p.name || 'You');
+    $('#combat-player-name').innerHTML =
+      iconImg(cls ? cls.icon : '', p.name || 'You') + ' ' + esc(p.name || 'You');
     $('#combat-mob-name').textContent = mob.name;
     $('#combat-feed').innerHTML = '';
 
@@ -457,7 +678,7 @@
         const s = GameData.skillById(id);
         if (!s) return '';
         return '<button data-action="useskill" data-skill="' + esc(s.id) + '" title="' +
-          esc(s.desc) + '">' + (s.icon || '') + ' ' + esc(s.name) +
+          esc(s.desc) + '">' + iconImg(s.icon, s.name) + ' ' + esc(s.name) +
           ' <span class="skill-rage">' + s.rageCost + '</span></button>';
       }).join('');
     } else {
@@ -519,9 +740,9 @@
         log('You pick up ' + fmtMoney(loot.money) + '.', 'log-item');
       }
       for (const drop of loot.items) {
-        p.inventory[drop.key] = (p.inventory[drop.key] || 0) + drop.count;
+        const added = Mechanics.grantItems(p, drop.key, drop.count, GameData.itemByKey);
         const item = GameData.itemByKey(drop.key);
-        log('Loot: ' + (item ? item.name : drop.key) + ' ×' + drop.count + '.', 'log-item');
+        log('Loot: ' + (item ? item.name : drop.key) + ' ×' + added + '.', 'log-item');
         progressCollect(drop.key, drop.count);
       }
       progressKill(mob.wowheadId);
@@ -619,7 +840,7 @@
       log('Reward: ' + fmtMoney(q.money) + '.', 'log-item');
     }
     if (choiceKey) {
-      p.inventory[choiceKey] = (p.inventory[choiceKey] || 0) + 1;
+      Mechanics.grantItems(p, choiceKey, 1, GameData.itemByKey);
       const item = GameData.itemByKey(choiceKey);
       log('Reward: ' + (item ? item.name : choiceKey) + '.', 'log-item');
     }
@@ -655,6 +876,7 @@
     state = GameState.newState();
     logEntries = [];
     currentNpcId = null;
+    currentShopId = null;
     pendingTurnIn = null;
     if (combat) {
       if (combat.timer) clearTimeout(combat.timer);
@@ -673,7 +895,7 @@
       const sel = pickedClass === c.id;
       return '<button type="button" class="class-card' + (sel ? ' selected' : '') +
         '" data-action="pickclass" data-class="' + esc(c.id) + '">' +
-        '<span class="class-icon">' + (c.icon || '') + '</span> ' +
+        iconImg(c.icon, c.name, 'icon-class') + ' ' +
         '<span class="quest-name">' + esc(c.name) + '</span> ' +
         '<span class="quest-level">(Resource: ' + esc(c.resource) + ')</span><br>' +
         '<span class="quest-summary">' + esc(c.description) + '</span>' +
@@ -736,12 +958,19 @@
     else if (action === 'talk') openNpc(Number(btn.dataset.id));
     else if (action === 'fight') doFight(Number(btn.dataset.id));
     else if (action === 'back') showView('location');
+    else if (action === 'backtonpc') showView(currentNpcId ? 'npc' : 'location');
     else if (action === 'questlog') showView('questlog');
     else if (action === 'inventory') showView('inventory');
     else if (action === 'rest') rest();
     else if (action === 'accept') acceptQuest(Number(btn.dataset.quest));
     else if (action === 'turnin') turnInQuest(Number(btn.dataset.quest));
     else if (action === 'buyskill') buySkill(btn.dataset.skill);
+    else if (action === 'openshop') openShop(Number(btn.dataset.id));
+    else if (action === 'buyitem') buyFromVendor(btn.dataset.key);
+    else if (action === 'sellitem' || action === 'sellsimple') sellToVendor(btn.dataset.key);
+    else if (action === 'repairall') repairEverything();
+    else if (action === 'equip') equipFromPack(btn.dataset.key);
+    else if (action === 'unequip') unequipToPack(btn.dataset.slot);
     else if (action === 'pickclass') {
       pickedClass = btn.dataset.class;
       renderCreation();

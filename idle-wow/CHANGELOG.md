@@ -10,6 +10,32 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
+### Added
+
+- **Vendors**: Janos Hammerknuckle (weapons), Brother Danil (supplies), and
+  two more Northshire shopkeepers with real inventories from Wowhead Forever
+  (buy prices verbatim from the Forever "Cost" column). NPC pages show a
+  "Browse wares" button for shopkeepers.
+- **Buying & selling**: shop view with buy/sell lists, affordability and stack
+  limits; sell prices from real item `sellprice` data. Quick-sell from the
+  inventory too.
+- **Equipment**: equip/unequip weapons, shields, and armor from the inventory
+  (slot-based, level-gated). Weapon damage adds to combat hits; shield/armor
+  points mitigate mob damage (capped at 30%).
+- **Durability & repair**: equipped items can wear down when hit in combat
+  (items at 0 durability give no bonuses); weaponmasters and armor vendors
+  repair all gear for copper per point.
+- **Real icons**: Wowhead item, skill, and class icons (`wow.zamimg.com`)
+  downloaded to `assets/icons/` — shown in the header, combat overlay, shop,
+  inventory, and trainer lists. No hotlinking, no runtime calls to Wowhead.
+- **Real location picture**: photo of Northshire Abbey replaces the hand-crafted
+  SVG.
+- Data file bumped to version 4 (54 items with icon/cost/slot/durability data,
+  vendor shop lists, `repairs` flags); saves migrate to schema v2
+  (`equipment` + `durability` fields) — existing characters keep progress.
+
 ## [0.4.0] - 2026-12-12
 
 ### Added

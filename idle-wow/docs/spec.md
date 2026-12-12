@@ -1,6 +1,6 @@
 # Idle WoW — Prototype Specification
 
-**Status:** Draft v2 (classes, skills, character creation, tick combat)
+**Status:** Draft v3 (vendors, equipment, durability, real icons)
 **Date:** 2026-12-12
 **Source idea:** [`docs/idea.md`](idea.md)
 
@@ -20,12 +20,14 @@ The prototype implements the core loop for Northshire Abbey only:
 
 1. Create a character on first start: name, gender, and class (Warrior).
 2. Browse the NPCs and mobs at the location.
-3. Talk to NPCs, accept and turn in quests; buy class skills from trainers.
+3. Talk to NPCs, accept and turn in quests; buy class skills from trainers;
+   buy/sell gear at vendors.
 4. Fight mobs in interactive tick-based combat — spend Rage on skills between
    blows — to gain XP, levels, money, and items.
-5. Track quest objectives (kills / collections / talks) and complete the
+5. Equip weapons/armor; gear wears down when hit and can be repaired.
+6. Track quest objectives (kills / collections / talks) and complete the
    Northshire quest chain.
-6. Progress persists in `localStorage`.
+7. Progress persists in `localStorage`.
 
 The game is text- and button-based. Combat is a live overlay session with
 animated HP/rage bars and a hit feed (respects `prefers-reduced-motion` for
@@ -37,11 +39,16 @@ CSS animations; ticks still run).
 
 - One playable location: Northshire Abbey.
 - Real data from Wowhead Forever: NPCs (with quests), mobs (levels, health),
-  quests (objectives, XP, money, item rewards), items.
+  quests (objectives, XP, money, item rewards), items (stats, vendor costs,
+  sell prices, slots, durability).
 - Core loop: talk → accept quest → fight mobs → complete objectives → turn in.
-- Player progression: XP, levels, health, money, inventory.
+- Player progression: XP, levels, health, money, inventory, equipment.
+- Vendors with buy/sell and repair (§5.11); slot-based equipment with
+  durability wear.
 - Quest tracking with live objective progress.
 - Save/load via `localStorage`.
+- Real Wowhead icons (items, skills, classes) and a real location picture,
+  downloaded to `assets/` — no hotlinking, no runtime calls to Wowhead.
 - Static site: HTML + CSS + vanilla JS, hosted on GitHub Pages from `main`,
   entry point `idle-wow/index.html`.
 
@@ -51,13 +58,13 @@ CSS animations; ticks still run).
   timers). The prototype is click-driven; the data model and architecture leave
   room for these later.
 - Other locations/zones (exits are shown but locked).
-- Vendors/shops, repair, spirit healing services (NPCs exist in data and are
-  talkable, but their services are not implemented). Class trainers are
-  implemented for the player's own class only (§5.10).
-- Sound and raster art (one hand-crafted SVG location picture; class/skill
-  icons are emoji).
+- Spirit healing services, item "use" effects (profession books are sellable
+  goods for now), auction house, bag slots, item quality tiers, set bonuses,
+  enchantments. Class trainers are implemented for the player's own class only
+  (§5.10).
+- Sound; animated art.
 - Accounts, servers, multiplayer, analytics.
-- More than one class, talent trees, equipment, higher skill ranks.
+- More than one class, talent trees, higher skill ranks.
 
 ## 3. Data source: Wowhead Forever
 
@@ -80,10 +87,13 @@ server-rendered HTML and can be extracted from a browser session:
 | Creature health | Creature NPC page | Injected line `Health: <n>` (e.g. Kobold Vermin = 55) |
 | Quest objectives/rewards summary | Quest page `…/forever/quest=<id>` | `<meta name="description">` (e.g. "Kill 10 Kobold Vermin, then return to Marshal McBride… +100 reputation with Stormwind") and `Listview` blocks |
 | Item names/qualities | Any page with items | `WH.Gatherer.addData(3, 16, {...})` blocks (id → `name_enus`, `quality`, `icon`, …) |
+| Item combat/vendor data | Item tooltip JSON (`jsonequip`) | `slotbak` (slot ids → mapped to game slots), `sellprice` (copper); vendor buy costs come verbatim from the Forever shop "Cost" column |
+| Icons & pictures | `wow.zamimg.com` (not behind the WAF) | `https://wow.zamimg.com/images/wow/icons/large/<iconName>.jpg`; downloaded once to `assets/icons/` (no hotlinking) |
 
 **Extraction is a one-time, offline process.** The game never calls Wowhead at
-runtime (WAF + CORS). Extracted data is committed to the repo as static JSON.
-Beware of WAF rate-limiting: space out requests and prefer direct page loads.
+runtime (WAF + CORS). Extracted data is committed to the repo as static JSON
+(icons committed as local jpgs). Beware of WAF rate-limiting: space out
+requests and prefer direct page loads.
 
 > Data is © Blizzard Entertainment via Wowhead. Fan project, non-commercial.
 
@@ -202,9 +212,9 @@ Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 - Quest-item drops are tuned so the expected kills per objective are reasonable
   (~1.5–2× the required count; e.g. 40–60% chance per kill for quest mobs).
 - Loot goes directly to the inventory; `collect` objectives progress
-  automatically.
-- Inventory view lists items with quantities. Quest items are marked. (No
-  equipment/use in the prototype.)
+  automatically. New items get a fresh durability entry (§5.11).
+- Inventory view lists items with quantities, icons, and stats; equip/sell
+  actions; quest items are marked.
 - Money is accumulated; shown in copper/silver/gold (100c = 1s, 100s = 1g).
 
 ### 5.6 Leveling
@@ -240,29 +250,63 @@ player gets the class's `startingSkills` and the header shows
 
 ### 5.10 Classes and skills
 
-- **Classes** (data-driven): id, name, icon (emoji), resource, description,
-  `startingSkills`. Warrior: resource **Rage**, starts with Heroic Strike.
+- **Classes** (data-driven): id, name, icon (local Wowhead class-icon image),
+  resource, description, `startingSkills`. Warrior: resource **Rage**, starts
+  with Heroic Strike.
 - **Skills** belong to a class and have: `reqLevel`, `rageCost`,
-  `priceCopper` (trainer price), icon, and an effect understood by
-  `mechanics.useSkill`. Eight Warrior skills are implemented (values scaled
-  from Wowhead Forever rank-1 abilities):
+  `priceCopper` (trainer price), icon (local Wowhead spell-icon image), and an
+  effect understood by `mechanics.useSkill`. Eight Warrior skills are
+  implemented (values scaled from Wowhead Forever rank-1 abilities):
 
 | Skill | Lv | Rage | Price | Effect |
 |---|---|---|---|---|
-| 💥 Heroic Strike | 1 | 15 | free (starting) | +damage on next hit |
-| 📢 Battle Shout | 1 | 10 | 80c | +3 damage per hit, buff |
-| 🩸 Rend | 4 | 10 | 25c | bleed 5/tick for 3 ticks |
-| 🛡️ Charge | 4 | 0 | 40c | stun mob 1 tick + damage, once per fight |
-| ⚡ Thunder Clap | 6 | 20 | 60c | damage + slow mob (−50% dmg, capped) |
-| 🦵 Hamstring | 8 | 10 | 60c | damage + slow mob |
-| ⛏️ Sunder Armor | 10 | 15 | 100c | +2 persistent damage on mob (stacks 3×) |
-| 😱 Demoralizing Shout | 14 | 10 | 150c | −3 mob damage, debuff |
+| Heroic Strike | 1 | 15 | free (starting) | +damage on next hit |
+| Battle Shout | 1 | 10 | 80c | +3 damage per hit, buff |
+| Rend | 4 | 10 | 25c | bleed 5/tick for 3 ticks |
+| Charge | 4 | 0 | 40c | stun mob 1 tick + damage, once per fight |
+| Thunder Clap | 6 | 20 | 60c | damage + slow mob (−50% dmg, capped) |
+| Hamstring | 8 | 10 | 60c | damage + slow mob |
+| Sunder Armor | 10 | 15 | 100c | +2 persistent damage on mob (stacks 3×) |
+| Demoralizing Shout | 14 | 10 | 150c | −3 mob damage, debuff |
 
 - **Trainers:** an NPC with `trainsClass` matching the player's class shows a
   skill shop in its dialog: icon, name, level requirement, rage cost, price,
   and description per skill. Buttons are disabled (or replaced by "✓ Learned" /
   "Requires level N") based on state. Buying deducts copper and adds the skill
   to the player.
+
+### 5.11 Vendors, equipment, and durability
+
+- **Vendors:** NPCs with a `shop` array (item keys) open a shop view from their
+  dialog ("Browse wares"). Buy prices are the verbatim Wowhead Forever "Cost"
+  column (copper, `cost`); sell prices come from real item `sellprice` data.
+  Northshire has four shopkeepers (e.g. Janos Hammerknuckle — weapons and
+  repairs; Brother Danil — supplies). NPCs flagged `repairs: true` also offer
+  "Repair all".
+- **Buying:** copper is deducted; the item goes to the inventory and gets a
+  fresh durability entry. Stack limits: `maxcount` (default 99); the buy button
+  disables with "Pack full" at the cap and when unaffordable.
+- **Selling:** any pack item with a `sellprice` (quest items never have one)
+  can be sold from the shop's Sell list or directly from the inventory.
+  Equipped items are *not* in the pack, so they cannot be sold until unequipped
+  (unique-ownership model — mobs drop no equipment, so each piece is unique).
+- **Equipment:** slot-based (`weapon`, `shield`, `chest`, `legs`, …from the
+  real `slotbak` mapping). Equipping a filled slot swaps the old item back into
+  the pack. Items have a `reqLevel` (default 1); the Equip button disables
+  below it. Gear affects combat:
+  - weapon `dps` adds flat damage to every player hit (rounded);
+  - `armor` points mitigate mob damage at 0.4%/point, capped at 30%.
+- **Durability:** every equippable item has `dura` (max points). When the
+  player takes a mob hit, each equipped item with durability above 0 has a 10%
+  chance to lose 1 point. Items at 0 durability give **no** combat bonuses
+  until repaired. Wear/breakage is logged when an item crosses the 1/3
+  threshold or breaks.
+- **Repair:** `repairCostPerPoint` = 1 copper; "Repair all" restores every
+  equipped item to full for the total cost (button disabled when nothing to
+  repair or unaffordable).
+- Mechanics stay pure: vendor/equipment functions take the player object and
+  an injected `itemOf` lookup; all mutations happen in place on
+  `state.player` (`equipment`, `durability`, `inventory`, `money`).
 
 ## 6. Data model
 
@@ -271,7 +315,7 @@ future locations add files). Loaded once at startup via `fetch`.
 
 ```jsonc
 {
-  "version": 3,
+  "version": 4,
   "source": "https://www.wowhead.com/forever",
   "location": {
     "id": "northshire-abbey",
@@ -279,7 +323,7 @@ future locations add files). Loaded once at startup via `fetch`.
     "zone": "Elwynn Forest",
     "wowheadZoneId": 12,
     "description": "The abbey of Northshire stands quiet above the valley, while kobolds raid the fields below.",
-    "picture": "assets/northshire-abbey.svg",
+    "picture": "assets/northshire-abbey.jpg",
     "exits": [
       { "to": "northshire-valley", "name": "Northshire Valley", "unlocked": false },
       { "to": "goldshire", "name": "Goldshire", "unlocked": false }
@@ -303,6 +347,8 @@ future locations add files). Loaded once at startup via `fetch`.
   "title": null,                 // e.g. "Weaponsmith"
   "type": "questgiver",          // questgiver | trainer | vendor | repairer | spirithealer | neutral
   "trainsClass": null,           // e.g. "warrior" => shows skill shop for warriors
+  "shop": null,                  // vendor: array of item keys (buy list)
+  "repairs": false,              // vendor: offers "Repair all"
   "coords": [48.8, 41.6],        // Wowhead map coords (flavor/reference only)
   "dialogue": "The kobolds grow bolder by the day…",  // static flavor
   "questIds": [7, 15, 21, 54, 91758, 96627],
@@ -355,19 +401,33 @@ future locations add files). Loaded once at startup via `fetch`.
 ### 6.4 Item
 
 Item keys are **string slugs** used consistently across loot tables,
-`itemChoices`, and the inventory. Wowhead numeric ids are kept as metadata when
-known; quest items whose Wowhead ids are not yet resolved use their slug only
-(TODO in extraction milestone — see §10).
+`itemChoices`, vendor `shop` lists, and the inventory. Wowhead numeric ids are
+kept as metadata. Icons are local paths under `assets/icons/` (downloaded from
+`wow.zamimg.com` — see §3).
 
 ```jsonc
 {
-  "key": "tough-wolf-meat",      // unique slug
-  "wowheadId": null,             // numeric id when resolved
-  "name": "Tough Wolf Meat",
+  "key": "bastard-sword",
+  "wowheadId": 1194,
+  "name": "Bastard Sword",
   "quality": 1,                  // 1 common … 5 epic (Wowhead quality scale)
-  "type": "quest"                // quest | junk | token | reward
+  "type": "equipment",           // equipment | goods | quest | junk | token | reward
+  "icon": "assets/icons/inv_sword_12.jpg",
+  "cost": 109,                   // vendor buy price (copper); absent = not sold
+  "sellprice": 20,               // vendor sell value (copper); absent = unsellable
+  "slot": "weapon",              // weapon | shield | chest | waist | legs | feet | wrists | hands | back
+  "dmgMin": 5, "dmgMax": 8,      // weapon damage roll
+  "speed": 3.0,                  // weapon speed (seconds)
+  "dps": 2.17,                   // (dmgMin+dmgMax)/2 / speed — added to player hits
+  "armor": null,                 // shields/armor: mitigation points (§5.11)
+  "dura": 30,                    // max durability points (absent = no wear)
+  "maxcount": null,              // stack limit (default 99; 1 = unique)
+  "reqLevel": 1                  // equip/use level requirement
 }
 ```
+
+Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
+(e.g. profession books).
 
 ### 6.5 Class and skill
 
@@ -376,7 +436,7 @@ known; quest items whose Wowhead ids are not yet resolved use their slug only
 {
   "id": "warrior",
   "name": "Warrior",
-  "icon": "⚔️",
+  "icon": "assets/icons/classicon_warrior.jpg",
   "resource": "Rage",
   "description": "A master of arms…",
   "startingSkills": ["heroic-strike"]
@@ -386,7 +446,7 @@ known; quest items whose Wowhead ids are not yet resolved use their slug only
 {
   "id": "rend",
   "name": "Rend",
-  "icon": "🩸",
+  "icon": "assets/icons/ability_gouge.jpg",
   "wowheadId": 772,              // spell id on wowhead.com/forever
   "class": "warrior",
   "reqLevel": 4,
@@ -403,11 +463,12 @@ Effect types understood by `mechanics.useSkill`: `heroic-strike`, `buff`
 
 ### 6.6 Save game (`localStorage`)
 
-Key: `idlewow.save.v1`. Value (JSON):
+Key: `idlewow.save.v1` (the save *contents* carry a `version` field, now 2).
+Value (JSON):
 
 ```jsonc
 {
-  "version": 1,
+  "version": 2,
   "savedAt": 1770000000000,
   "player": {
     "name": "Albert",
@@ -419,6 +480,8 @@ Key: `idlewow.save.v1`. Value (JSON):
     "hp": 100,
     "money": 0,                  // copper
     "inventory": { "melted-candle": 2 },
+    "equipment": { "weapon": "bastard-sword" },  // slot => item key
+    "durability": { "bastard-sword": 30 },       // item key => current points
     "location": "northshire-abbey"
   },
   "quests": {
@@ -431,16 +494,19 @@ Key: `idlewow.save.v1`. Value (JSON):
 ```
 
 - Saved after every state-changing action (fight, accept, turn in, rest, loot,
-  skill purchase, creation).
+  skill purchase, creation, buy/sell, equip/unequip, repair).
 - Loaded at startup; a `[Reset]` button (with confirm) clears the key.
-- Older saves missing `name`/`gender`/`class`/`skills` are migrated (fields
-  filled in); unclassed saves re-open the creation overlay.
+- Older saves are **migrated in place**, never dropped: v1 → v2 adds
+  `equipment`/`durability` (existing characters keep class, skills, money, and
+  inventory); saves missing `name`/`gender`/`class`/`skills` get those filled
+  in, and unclassed saves re-open the creation overlay.
 - Max HP and damage are derived from level (not saved).
 
 ## 7. UI specification
 
-Single-page app, no frameworks. Text and buttons; emoji icons; one SVG
-location picture. Overlays (combat, character creation) are the only modals.
+Single-page app, no frameworks. Text and buttons; real Wowhead icons (items,
+skills, classes) as small `<img>` elements; a real photograph for the location
+picture. Overlays (combat, character creation) are the only modals.
 
 ### 7.0 Character creation overlay
 
@@ -453,10 +519,10 @@ the whole screen and blocks the game behind it.
 
 ```
 +---------------------------------------------------------------------+
-| IDLE WOW — Northshire Abbey   ⚔️ Albert (Warrior)  Lv 1  HP 100/100|
+| IDLE WOW — Northshire Abbey   [icon] Albert (Warrior)  Lv 1  HP 100/100|
 | XP 0/200   Money 0c                          [Quest Log] [Inventory]|
 +---------------------------------------------------------------------+
-| [picture: assets/northshire-abbey.svg — abbey at dusk]              |
+| [picture: assets/northshire-abbey.jpg — Northshire Abbey]            |
 | The abbey of Northshire stands quiet above the valley…              |
 |                                                                     |
 | People                                              Creatures        |
@@ -510,10 +576,34 @@ shown below the quests:
 
 ```
 | Training (Warrior):                                                 |
-| • 💥 Heroic Strike (Lv 1 · 15 rage)          ✓ Learned              |
-| • 📢 Battle Shout (Lv 1 · 10 rage) — 80c     [Learn — 80c]          |
-| • 🩸 Rend (Lv 4 · 10 rage) — 25c             Requires level 4       |
+| • [icon] Heroic Strike (Lv 1 · 15 rage)         ✓ Learned           |
+| • [icon] Battle Shout (Lv 1 · 10 rage) — 80c    [Learn — 80c]       |
+| • [icon] Rend (Lv 4 · 10 rage) — 25c            Requires level 4    |
 ```
+
+If the NPC is a vendor (`shop` list), a **[Browse wares]** button appears
+below the quests and opens the **shop view** (replaces the NPC view, with a
+`[Back]` that returns to the NPC):
+
+```
++---------------------------------------------------------------------+
+| Janos Hammerknuckle                                  [Back]          |
+| Weapons and repairs.                                               |
+|                                                                     |
+| Buy:                                                               |
+| • [icon] Bastard Sword — 5g 98s 91c          [Buy — 5g 98s 91c]    |
+| • [icon] Rough Arrow ×20 — 2c ea.            [Buy — 10c]           |
+|                                                                     |
+| Sell:                                                              |
+| • [icon] Melted Candle ×1 — 1c               [Sell — 1c]           |
+|                                                                     |
+| [Repair all — 3c]     (vendors with repairs: true)                 |
++---------------------------------------------------------------------+
+```
+
+Buy rows show price and disable when unaffordable or at the stack cap
+("Pack full"). Sell rows list every pack item with a sell price (equipped
+items are excluded — see §5.11).
 
 ### 7.3 Quest log view
 
@@ -522,17 +612,21 @@ completed quests are listed separately (collapsed). `[Back]`.
 
 ### 7.4 Inventory view
 
-Grid/list of items with quantities; quest items marked `[Quest]`. `[Back]`.
+Two sections: **Equipped** (slot → item with icon, name, and a durability readout
+e.g. `29/30`; broken items styled red; `[Unequip]`) and **Pack** (item with
+icon, name, ×quantity, stats line, `[Quest]` marker; `[Equip]` for equippable
+items — disabled below `reqLevel` — and `[Sell — Nc]` for sellable goods).
+`[Back]`.
 
 ### 7.5 Combat overlay
 
 ```
 +---------------------------------------------------------------------+
 | You vs. Kobold Vermin                                               |
-| ⚔️ Albert                     Kobold Vermin                         |
+| [icon] Albert                [icon] Kobold Vermin                  |
 | HP [██████████----] 84/100   HP [██████------] 33/55                |
-| Rage [████--------] 40/100                                        |
-| [💥 Heroic Strike 15] [📢 Battle Shout 10]  … (disabled if !canUse) |
+| Rage [████--------] 40/100                                          |
+| [icon Heroic Strike 15] [icon Battle Shout 10]  … (disabled if !canUse)|
 | > You strike Kobold Vermin for 11.                                  |
 | > Kobold Vermin strikes you for 4.                                 |
 |                       [Fast ⏩] [Withdraw]                          |
@@ -550,8 +644,8 @@ When the session ends, `[Withdraw]`/`[Fast]`/skill buttons hide and
   bottom on append; capped at the last 100 entries.
 - Disabled buttons (`locked` exits, level-req quests, unaffordable skills) use
   the `disabled` attribute with reduced-contrast styling.
-- Views are swapped in place (location / npc / questlog / inventory); the only
-  overlays are combat and character creation.
+- Views are swapped in place (location / npc / shop / questlog / inventory);
+  the only overlays are combat and character creation.
 
 ## 8. Technical implementation
 
@@ -573,10 +667,12 @@ idle-wow/
     version.js            # game version (single source of truth; shown in footer)
     data.js               # loads data/northshire-abbey.json; lookups by id/key
     state.js              # player state, save/load (localStorage), migration
-    mechanics.js          # tick combat sessions, skills, XP/leveling, loot
-    ui.js                 # rendering + event wiring, creation, trainer shop
+    mechanics.js          # tick combat sessions, skills, XP/leveling, loot,
+                          #   vendor/equipment/durability (pure, RNG & itemOf injected)
+    ui.js                 # rendering + event wiring, creation, trainer & shop views
   assets/
-    northshire-abbey.svg  # hand-crafted location picture (abbey at dusk)
+    northshire-abbey.jpg  # location picture (Wowhead/Blizzard art, 1280×720)
+    icons/                # real item/skill/class icons (wow.zamimg.com, local copies)
   data/
     northshire-abbey.json # extracted static data (see §6)
   docs/
@@ -591,8 +687,9 @@ changelog.
 ### 8.3 Persistence
 
 - `localStorage` key `idlewow.save.v1` (§6.6).
-- Save on every mutation; load on startup with schema-version check (ignore
-  saves from other versions).
+- Save on every mutation; load on startup and **migrate older schema versions
+  in place** (v1 → v2 adds equipment/durability; missing character fields are
+  filled in). Only saves from an incompatible major version are ignored.
 - If `fetch` of the data file fails (e.g. opened via `file://`), show a
   message: "Serve this directory over HTTP (e.g. `python3 -m http.server`)."
 

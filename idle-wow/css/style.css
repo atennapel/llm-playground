@@ -448,7 +448,34 @@ button:disabled {
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.class-icon { font-size: 18px; margin-right: 4px; }
+/* ---------- Icons (Wowhead .jpg assets) ---------- */
+
+.icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  border-radius: 3px;
+}
+
+.icon-skill { width: 22px; height: 22px; }
+.icon-class { width: 28px; height: 28px; vertical-align: -8px; margin-right: 4px; }
+
+#hdr-player .icon { width: 16px; height: 16px; }
+
+/* ---------- Durability ---------- */
+
+.dura-low { color: #d08a3a; }
+.dura-broken { color: var(--danger); font-weight: bold; }
+
+/* ---------- Vendors ---------- */
+
+#npc-shop-wrap { margin: 8px 0; }
+
+#shop-repair-wrap { margin: 8px 0; }
+
+#shop-repair-btn:enabled { border-color: var(--accent); color: var(--accent); }
+
+#view-shop h3 { margin-top: 16px; }
 
 .create-error { color: var(--danger); font-size: 13px; margin: 4px 0; }
 
