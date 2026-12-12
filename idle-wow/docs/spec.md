@@ -60,9 +60,9 @@ CSS animations; ticks still run).
   timers). The prototype is click-driven; the data model and architecture leave
   room for these later.
 - Other locations/zones (exits are shown but locked).
-- Spirit healing services, item "use" effects (profession books are sellable
-  goods for now), auction house, bag slots, item quality tiers, set bonuses,
-  enchantments. Class trainers are implemented for the player's own class only
+- Spirit healing services, auction house, bag slots, item quality tiers, set
+  bonuses, enchantments. Item "use" effects exist only for profession books
+  (§5.12). Class trainers are implemented for the player's own class only
   (§5.10).
 - Sound; animated art.
 - Accounts, servers, multiplayer, analytics.
@@ -340,6 +340,16 @@ player gets the class's `startingSkills` and the header shows
   readyAt }`) persists in the save.
 - **Mining skill:** depleting a node grants +1 mining skill (once per
   depletion, capped at `miningSkillCap` = 15). Skill gates higher-tier nodes.
+- **Profession books** (unique, `maxcount: 1`, from the quest 91743 reward
+  choice): *Mining for Dummies* (247840), *Wild Harvest* (247841), *Pelt
+  Collecting for Beginners* (247846). Real Wowhead tooltip: "Use: Increases
+  your Mining skill by 2. Cannot raise Mining skill over 15. You will learn
+  Mining if it is not already trained…". Implemented via `Mechanics.useProfessionBook`
+  → the book is consumed, teaches the profession if untrained, then +2 skill
+  capped at the profession's `skillCap`. Only Mining is implemented in the
+  prototype; the Skinning/Herbalism books render a disabled `[Use]` button.
+  The "cannot know two other professions" learning gate is unreachable here
+  (one profession exists) — see `docs/TODO.md`.
 - Ores are sellable goods (`type: "goods"`, `maxcount: 20`, real `sellprice`,
   no vendor `cost`): Copper Ore 5c, Rough Stone 2c, Pyrite 1c, Malachite 15c,
   Tigerseye 1s, Shadowgem 2s 50c.
@@ -353,7 +363,7 @@ future locations add files). Loaded once at startup via `fetch`.
 
 ```jsonc
 {
-  "version": 5,
+  "version": 6,
   "source": "https://www.wowhead.com/forever",
   "location": {
     "id": "northshire-abbey",
@@ -463,12 +473,13 @@ kept as metadata. Icons are local paths under `assets/icons/` (downloaded from
   "armor": null,                 // shields/armor: mitigation points (§5.11)
   "dura": 30,                    // max durability points (absent = no wear)
   "maxcount": null,              // stack limit (default 99; 1 = unique)
-  "reqLevel": 1                  // equip/use level requirement
+  "reqLevel": 1,                 // equip/use level requirement
+  "use": { "prof": "mining", "skillGain": 2 }  // profession-book effect (§5.12)
 }
 ```
 
 Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
-(e.g. profession books).
+(e.g. profession books, which additionally carry a `use` effect).
 
 ### 6.5 Class and skill
 
@@ -511,6 +522,7 @@ Effect types understood by `mechanics.useSkill`: `heroic-strike`, `buff`
   "name": "Mining",
   "icon": "assets/icons/inv_pick_02.jpg",
   "learnCost": 0,                // copper; 0 = free
+  "skillCap": 15,                // max skill (books and node depletion respect it)
   "desc": "Extract ore from deposits around Northshire. …"
 }
 
@@ -709,8 +721,9 @@ completed quests are listed separately (collapsed). `[Back]`.
 Two sections: **Equipped** (slot → item with icon, name, and a durability readout
 e.g. `29/30`; broken items styled red; `[Unequip]`) and **Pack** (item with
 icon, name, ×quantity, stats line, `[Quest]` marker; `[Equip]` for equippable
-items — disabled below `reqLevel` — and `[Sell — Nc]` for sellable goods).
-`[Back]`.
+items — disabled below `reqLevel` — `[Use]` for profession books (disabled
+with a tooltip when the taught profession is unavailable), and `[Sell — Nc]`
+for sellable goods). `[Back]`.
 
 ### 7.5 Combat overlay
 
@@ -928,6 +941,9 @@ Picture (mine in Northshire Valley, out of scope).
       vein (cap 15); ore loot rolls per swing; ores sellable at vendors.
 - [x] Mining Consultant (91745): accept from Brother Paxton → talk to Kelsey
       Fargo completes the objective → turn in at Kelsey Fargo → 30 XP.
+- [x] Profession books: reading consumes the book, teaches an untrained
+      profession, +2 skill capped at 15; refused (book kept) at cap or for
+      unavailable professions (Skinning/Herbalism books show disabled `[Use]`).
 - [ ] Locked exits are disabled.
 - [ ] Works on mobile-width viewport (columns stack).
 - [x] No console errors; `prefers-reduced-motion` disables CSS animations.

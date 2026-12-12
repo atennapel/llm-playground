@@ -12,8 +12,9 @@ comes from wowhead.com/forever pages extracted 2026-12-11/12.)
 - [ ] **Node charges = 3 swings per node** — invented for pacing (each swing
   = one "Mine" click; node depletes after 3). Real game likely has a cast bar
   / different charge model. Verify.
-- [ ] **Mining skill cap = 15** — design decision for the prototype (matches
-  the "+2 books cap at 15" note). Verify the real Apprentice-rank cap.
+- [x] **Mining skill cap = 15** — RESOLVED: all three profession books state
+  verbatim "Cannot raise [Mining] skill over 15" (Wowhead Forever item pages),
+  confirming the prototype cap.
 - [ ] **Kelsey Fargo teaching cost = Free** — his Wowhead page lists the cost
   as "(??)" (undocumented). Defaulted to free. Verify the real fee.
 - [x] **Gem sell prices** — RESOLVED via embedded `sellprice` JSON (copper):
@@ -53,10 +54,26 @@ comes from wowhead.com/forever pages extracted 2026-12-11/12.)
 - [x] Ore/gem sell prices for Copper Ore (5c), Rough Stone (2c), Pyrite (1c)
   — real, from item pages.
 
+## Profession books (v0.7.0)
+
+- [x] **Book effects** — RESOLVED via Wowhead Forever item pages. All three
+  read: "Use: Increases your [Mining/Herbalism/Skinning] skill by 2. Cannot
+  raise [Mining/Herbalism/Skinning] skill over 15. You will learn [Mining/
+  Herbalism/Skinning] if it is not already trained and you do not already know
+  two other professions." Implemented as `Mechanics.useProfessionBook`
+  (consume → teach if untrained → +2, cap 15).
+- [ ] **Learn-then-gain interpretation** — when untrained, the book teaches
+  the profession at 0 and then applies +2 (Mining = 2). The exact real-game
+  order/interaction is undocumented; verify.
+- [ ] **"Two other professions" gate** — the real tooltip refuses to teach if
+  the player already knows two professions. Unreachable in the prototype
+  (only Mining exists in the data), so not implemented.
+- [ ] **Skinning/Herbalism books** — `use` effects are recorded in the data
+  (real tooltip values), but those professions are not implemented; the
+  inventory shows a disabled [Use] with an explanatory tooltip.
+
 ## Known scope exclusions (decided, not bugs)
 
-- Books ("Mining for Dummies" etc.): sellable/reward goods only; their
-  "Use: teaches +2" effect is NOT implemented.
 - Rockslicer (item 872) throwing axe: ignored (out of scope).
 - Only Northshire Abbey; Elwynn nodes Copper Vein + Poor Copper Vein only.
 - Quest 91752 "The Big Picture": contents known (see above) but the kobold

@@ -591,6 +591,39 @@ window.Mechanics = (function () {
     return { ok: true, cost: cost };
   }
 
+  // Read a profession book (e.g. "Mining for Dummies"). Consumes one copy;
+  // teaches the profession if not yet learned, then raises the skill by
+  // item.use.skillGain, capped at the profession's skillCap (default: the
+  // mining cap). `profOf` resolves a profession id to its data entry.
+  // Returns { ok, reason?, taught?, skillGained?, capped? }.
+  function useProfessionBook(player, item, profOf) {
+    const use = item && item.use;
+    if (!use || !use.prof) return { ok: false, reason: 'not usable' };
+    const prof = profOf ? profOf(use.prof) : null;
+    if (!prof) return { ok: false, reason: use.prof + ' is not available' };
+    if ((player.inventory[item.key] || 0) <= 0) {
+      return { ok: false, reason: 'you do not have one' };
+    }
+    if (!player.professions) player.professions = {};
+    const learned = typeof player.professions[use.prof] === 'number';
+    const cap = typeof prof.skillCap === 'number' ? prof.skillCap : CONFIG.miningSkillCap;
+    const cur = learned ? player.professions[use.prof] : 0;
+    if (cur >= cap) {
+      return { ok: false, reason: prof.name + ' skill is already at its maximum' };
+    }
+    removeItems(player, item.key, 1);
+    if (!learned) player.professions[use.prof] = 0;
+    const before = player.professions[use.prof];
+    player.professions[use.prof] = Math.min(cap, before + (use.skillGain || 0));
+    const gained = player.professions[use.prof] - before;
+    return {
+      ok: true,
+      taught: !learned,
+      skillGained: gained,
+      capped: before + (use.skillGain || 0) > cap
+    };
+  }
+
   return {
     CONFIG: CONFIG,
     randInt: randInt,
@@ -622,6 +655,7 @@ window.Mechanics = (function () {
     refreshNode: refreshNode,
     canMine: canMine,
     mineNode: mineNode,
-    learnProfession: learnProfession
+    learnProfession: learnProfession,
+    useProfessionBook: useProfessionBook
   };
 })();

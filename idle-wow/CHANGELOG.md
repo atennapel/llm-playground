@@ -10,6 +10,25 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
+### Added
+
+- **Profession books are now usable.** The three unique books obtainable from
+  the "Rascally Rodents" reward choice — *Mining for Dummies*, *Wild Harvest*,
+  *Pelt Collecting for Beginners* — carry their real Wowhead Forever "Use"
+  effect: reading a book consumes it, teaches the corresponding profession if
+  not yet trained, then raises the skill by 2 (capped at 15, confirmed by the
+  book tooltips). Books are not consumed when the skill is already at the cap
+  or the profession is unavailable — the prototype only implements Mining, so
+  the Skinning/Herbalism books show a disabled **Use** button with an
+  explanatory tooltip.
+- Professions data carries a `skillCap` field (Mining: 15).
+
+### Changed
+
+- Data file schema bumped to v6 (`use` on items, `skillCap` on professions).
+
 ## [0.6.1] - 2026-12-12
 
 ### Added

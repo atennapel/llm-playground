@@ -464,9 +464,15 @@
           if (item && item.type === 'quest') {
             meta = ' <span class="entity-meta">[Quest]</span>';
           } else if (item) {
+            const uprof = item.use ? GameData.professionById(item.use.prof) : null;
             const bits = [];
             if (item.slot) bits.push(itemStatsLine(item, p.durability[key]));
             if (typeof item.sellprice === 'number') bits.push('sells for ' + fmtMoney(item.sellprice));
+            if (item.use) {
+              bits.push(uprof
+                ? 'use: +' + item.use.skillGain + ' ' + uprof.name
+                : 'use: teaches ' + item.use.prof + ' (not available)');
+            }
             meta = bits.length ? ' <span class="entity-meta">' + bits.join(' · ') + '</span>' : '';
             if (item.slot) {
               const req = item.reqLevel || 1;
@@ -474,6 +480,12 @@
               actions += '<button data-action="equip" data-key="' + esc(key) + '"' +
                 (okLevel ? '' : ' disabled title="Requires level ' + req + '"') +
                 '>Equip</button> ';
+            }
+            if (item.use) {
+              actions += '<button data-action="useitem" data-key="' + esc(key) + '"' +
+                (uprof ? '' : ' disabled title="' + esc(item.use.prof) +
+                  ' is not available in this prototype"') +
+                '>Use</button> ';
             }
             if (typeof item.sellprice === 'number') {
               actions += '<button data-action="sellsimple" data-key="' + esc(key) + '">Sell — ' +
@@ -635,6 +647,7 @@
     const r = Mechanics.mineNode(p, node, st, RNG, Date.now());
     if (!r.ok) {
       log('Cannot mine the ' + node.name + ': ' + r.reason + '.', 'log-bad');
+      renderLog();
       return;
     }
     log('You mine the ' + node.name + '.');
@@ -667,10 +680,29 @@
     const r = Mechanics.learnProfession(state.player, prof);
     if (!r.ok) {
       log('Cannot learn ' + prof.name + ': ' + r.reason + '.', 'log-bad');
+      renderLog();
       return;
     }
     log('You learn ' + prof.name + '!' +
       (r.cost > 0 ? ' (−' + fmtMoney(r.cost) + ')' : ''), 'log-item');
+    save();
+    render();
+  }
+
+  function useItemFromPack(key) {
+    const p = state.player;
+    const item = GameData.itemByKey(key);
+    if (!item) return;
+    const r = Mechanics.useProfessionBook(p, item, GameData.professionById);
+    if (!r.ok) {
+      log('Cannot use ' + item.name + ': ' + r.reason + '.', 'log-bad');
+      renderLog();
+      return;
+    }
+    const prof = GameData.professionById(item.use.prof);
+    if (r.taught) log('You learn ' + prof.name + '!', 'log-item');
+    log(prof.name + ' skill increases to ' + p.professions[item.use.prof] +
+      (r.capped ? ' (the maximum).' : '!'), 'log-level');
     save();
     render();
   }
@@ -1119,6 +1151,7 @@
     else if (action === 'rest') rest();
     else if (action === 'mine') doMine(btn.dataset.node);
     else if (action === 'learnprof') learnProfession(btn.dataset.prof);
+    else if (action === 'useitem') useItemFromPack(btn.dataset.key);
     else if (action === 'accept') acceptQuest(Number(btn.dataset.quest));
     else if (action === 'turnin') turnInQuest(Number(btn.dataset.quest));
     else if (action === 'buyskill') buySkill(btn.dataset.skill);

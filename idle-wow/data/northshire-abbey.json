@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "source": "https://www.wowhead.com/forever",
   "location": {
     "id": "northshire-abbey",
@@ -703,7 +703,11 @@
       "quality": 1,
       "type": "reward",
       "icon": "assets/icons/inv_10_specialization_professionbook_skinning_color1.jpg",
-      "maxcount": 1
+      "maxcount": 1,
+      "use": {
+        "prof": "skinning",
+        "skillGain": 2
+      }
     },
     {
       "key": "wild-harvest",
@@ -712,7 +716,11 @@
       "quality": 1,
       "type": "reward",
       "icon": "assets/icons/inv_10_specialization_professionbook_herbalism_color1.jpg",
-      "maxcount": 1
+      "maxcount": 1,
+      "use": {
+        "prof": "herbalism",
+        "skillGain": 2
+      }
     },
     {
       "key": "mining-for-dummies",
@@ -721,7 +729,11 @@
       "quality": 1,
       "type": "reward",
       "icon": "assets/icons/inv_10_specialization_professionbook_mining_orig.jpg",
-      "maxcount": 1
+      "maxcount": 1,
+      "use": {
+        "prof": "mining",
+        "skillGain": 2
+      }
     },
     {
       "key": "bastard-sword",
@@ -1891,6 +1903,7 @@
       "name": "Mining",
       "icon": "assets/icons/inv_pick_02.jpg",
       "learnCost": 0,
+      "skillCap": 15,
       "desc": "Extract ore from deposits around Northshire. Each depleted vein raises your mining skill."
     }
   ],
