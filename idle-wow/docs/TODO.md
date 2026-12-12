@@ -30,10 +30,20 @@ comes from wowhead.com/forever pages extracted 2026-12-11/12.)
   Apprentice's Mining Pack (his "Sells (3)" tab) — NOT implemented as a
   vendor (Danil already sells the pick + pack; hammer prices unextracted).
   He is implemented as the Mining trainer only.
-- [ ] **Quest 91752 "The Big Picture"** — started by Kelsey Fargo per
-  Wowhead; not added to data (out of scope, contents unknown).
+- [ ] **Quest 91752 "The Big Picture"** — RESOLVED contents (Wowhead, still
+  out of scope): elite Lv 3, Kelsey Fargo → Marshal McBride; kill Shinyfinder
+  Narf (head kobold, back of the mine) for a Sack of "Picture" Books;
+  320 XP + 100 Stormwind rep. The mine is in Northshire Valley (not in the
+  prototype), so it stays unimplemented.
 - [x] **Quest 91745 "Mining Consultant" turnIn** — Wowhead shows Kelsey Fargo
   (247226) ENDS it; data previously said Brother Paxton (951). Fixed to 247226.
+- [x] **Quest 91745 "Mining Consultant" implemented (v0.6.1)** — real values
+  from the Wowhead Forever quest page: Lv 3 (req 1), talk objective → Kelsey
+  Fargo, 30 XP + 10 Stormwind rep. **Location deviation:** Wowhead text says
+  "Talk to Kelsey Fargo outside the Echo Ridge Mine in Northshire Valley",
+  but the prototype only has Northshire Abbey, where Kelsey Fargo stands —
+  the talk objective completes there instead. In-game summary adjusted
+  accordingly (not verbatim).
 - [ ] **Copper Vein skill requirement = 1** (Poor Copper Vein = 0, see above)
   — sourced from a third-party Forever mining guide (node colors 1/25/50/100),
   not from Wowhead itself. Likely correct; verify.
@@ -47,6 +57,7 @@ comes from wowhead.com/forever pages extracted 2026-12-11/12.)
 
 - Books ("Mining for Dummies" etc.): sellable/reward goods only; their
   "Use: teaches +2" effect is NOT implemented.
-- Quest 91745 "Mining Consultant": kept in data with `implemented: false`.
 - Rockslicer (item 872) throwing axe: ignored (out of scope).
 - Only Northshire Abbey; Elwynn nodes Copper Vein + Poor Copper Vein only.
+- Quest 91752 "The Big Picture": contents known (see above) but the kobold
+  mine is in Northshire Valley — out of prototype scope.

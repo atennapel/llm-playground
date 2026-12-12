@@ -863,6 +863,7 @@ Spirit Healer: 6491 (49.4, 43.4).
 | 33 | Wolves Across the Border | 2 (1) | Peltskinner → Peltskinner | Collect 8 Tough Wolf Meat | 170 XP, choice: item 80 / 6070 |
 | 91743 | Rascally Rodents | 2 (1) | Paxton → Paxton | Collect 8 Stolen Books (from kobolds) | 170 XP, 17c, choice: 247846 / 247841 / 247840 |
 | 15 | Investigate Echo Ridge | 3 (1) | McBride → McBride | Kill 10 Kobold Workers | 250 XP |
+| 91745 | Mining Consultant | 3 (1) | Paxton → Kelsey Fargo | Talk to Kelsey Fargo | 30 XP |
 | 91758 | Follow That Kobold! | 4 (1) | McBride → Sternblade | Talk to Tordrin Sternblade | 35 XP |
 | 21 | Skirmish at Echo Ridge | 5 (1) | McBride → McBride | Kill 12 Kobold Laborers | 450 XP, choice: 2186 / 2691 / 11192 |
 | 6 | Bounty on Garrick Padfoot | 5 (2) | Willem → Willem | Kill Garrick Padfoot (bring his head) | 335 XP, choice: 6076 / 60 / 3070 |
@@ -871,7 +872,8 @@ Data-only (not offered in prototype): 54 Report to Goldshire (requires
 Goldshire), 18 Brotherhood of Thieves (Defias camp out of area), 1598 The
 Stolen Tome, 3904/3905 Milly's quests, 5623 In Favor of the Light, 91772 Shhh!
 We're Hunting Kobolds (requires Goldshire), 96627 The Adventurer, class
-letters, 345/346 (lv 20+), 91745/92124 (gather-type).
+letters, 345/346 (lv 20+), 92124 Book Inventory (gather-type), 91752 The Big
+Picture (mine in Northshire Valley, out of scope).
 
 ### 9.4 Open data TODOs (for extraction milestone)
 
@@ -924,6 +926,8 @@ letters, 345/346 (lv 20+), 91745/92124 (gather-type).
       node skill gating (Copper Vein at Mining 1+); 3 charges per vein;
       depletion → 120 s respawn countdown → recharge; +1 skill per depleted
       vein (cap 15); ore loot rolls per swing; ores sellable at vendors.
+- [x] Mining Consultant (91745): accept from Brother Paxton → talk to Kelsey
+      Fargo completes the objective → turn in at Kelsey Fargo → 30 XP.
 - [ ] Locked exits are disabled.
 - [ ] Works on mobile-width viewport (columns stack).
 - [x] No console errors; `prefers-reduced-motion` disables CSS animations.

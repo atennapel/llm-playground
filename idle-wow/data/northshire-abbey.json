@@ -1600,17 +1600,24 @@
     {
       "id": 91745,
       "name": "Mining Consultant",
-      "level": 0,
-      "reqLevel": 0,
+      "level": 3,
+      "reqLevel": 1,
       "giver": 951,
       "turnIn": 247226,
-      "xp": 0,
+      "xp": 30,
       "money": 0,
-      "reputation": null,
+      "reputation": {
+        "stormwind": 10
+      },
       "itemChoices": null,
-      "objectives": [],
-      "summary": "Gather-type quest, not implemented in prototype.",
-      "implemented": false
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 247226
+        }
+      ],
+      "summary": "Talk to Kelsey Fargo, the junior mining trainer at Northshire Abbey.",
+      "implemented": true
     },
     {
       "id": 92124,

@@ -10,6 +10,24 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-12
+
+### Added
+
+- **Quest 91745 "Mining Consultant"** is now implemented, with real Wowhead
+  Forever values: level 3 (requires 1), offered by Brother Paxton, objective
+  "Speak with Kelsey Fargo", reward 30 XP (+10 Stormwind reputation, recorded
+  in data only — no reputation system yet). Wowhead places Kelsey Fargo
+  outside the Echo Ridge Mine in Northshire Valley; the prototype keeps him
+  at Northshire Abbey, where the talk objective completes (noted in
+  `docs/TODO.md`).
+
+### Changed
+
+- `docs/TODO.md`: quest 91752 "The Big Picture" contents resolved from
+  Wowhead (elite kill/collection inside the kobold mine) — still out of
+  prototype scope, now documented instead of "unknown".
+
 ## [0.6.0] - 2026-12-12
 
 ### Added
