@@ -10,6 +10,17 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-12
+
+### Changed
+
+- **Cache-busting**: CSS, JS, the data JSON, icons, and the location picture
+  are requested with `?v=<version>` so browsers pick up new releases
+  immediately instead of serving stale cached assets. Release checklist
+  updated: bump the `?v=` strings in `index.html` together with
+  `js/version.js` (icon/data/picture busters read `GAME_VERSION` at runtime
+  and need no manual edit).
+
 ## [0.5.0] - 2026-12-12
 
 ### Added

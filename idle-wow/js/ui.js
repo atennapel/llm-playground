@@ -41,9 +41,11 @@
   }
 
   // Wowhead icon as an <img> (paths are local assets, see data JSON).
+  // ?v= cache-buster keeps icons fresh across releases (bump with version).
   function iconImg(path, alt, cls) {
     if (!path) return '';
-    return '<img class="icon' + (cls ? ' ' + cls : '') + '" src="' + esc(path) +
+    return '<img class="icon' + (cls ? ' ' + cls : '') + '" src="' +
+      esc(path) + '?v=' + encodeURIComponent(window.GAME_VERSION || 'dev') +
       '" alt="' + esc(alt || '') + '" loading="lazy">';
   }
 

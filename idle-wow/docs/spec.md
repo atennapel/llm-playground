@@ -680,9 +680,12 @@ idle-wow/
     spec.md               # this document
 ```
 
-Releases are versioned (semantic): bump `js/version.js` and add a
-`CHANGELOG.md` entry. The footer shows `Idle WoW vX.Y.Z` with a link to the
-changelog.
+Releases are versioned (semantic): bump `js/version.js` **and** the `?v=`
+cache-busting strings in `index.html` (CSS, scripts, location picture), then
+add a `CHANGELOG.md` entry. The data JSON, icons, and any future assets get
+their `?v=` token from `GAME_VERSION` at runtime (`data.js`, `iconImg`), so
+they need no manual edit. The footer shows `Idle WoW vX.Y.Z` with a link to
+the changelog.
 
 ### 8.3 Persistence
 

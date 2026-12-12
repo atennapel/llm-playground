@@ -7,7 +7,9 @@ window.GameData = (function () {
     if (data) return data;
     let resp;
     try {
-      resp = await fetch('data/northshire-abbey.json');
+      // ?v= cache-buster so a new release is picked up immediately.
+      resp = await fetch('data/northshire-abbey.json?v=' +
+        encodeURIComponent(window.GAME_VERSION || 'dev'));
     } catch (e) {
       throw new Error(
         'Could not load data/northshire-abbey.json (opened via file://?). ' +
