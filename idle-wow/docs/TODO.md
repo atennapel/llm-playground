@@ -3,7 +3,8 @@
 Data points in the game that are **not** verbatim Wowhead Forever data:
 invented values, guesses, or design decisions. Correct these against the real
 game / source when possible. (Everything else in `data/northshire-abbey.json`
-comes from wowhead.com/forever pages extracted 2026-12-11/12.)
+and `data/goldshire.json` comes from wowhead.com/forever pages extracted
+2026-12-11/12.)
 
 ## Mining (v0.6.0)
 
@@ -72,9 +73,69 @@ comes from wowhead.com/forever pages extracted 2026-12-11/12.)
   (real tooltip values), but those professions are not implemented; the
   inventory shows a disabled [Use] with an explanatory tooltip.
 
+## Goldshire (v0.8.0)
+
+- [ ] **Mob loot chances are invented** — Wowhead Forever NPC pages contain no
+  drop tables. The `loot` entries for the five Goldshire mobs reuse existing
+  Northshire items with invented chances (Copper Ore 30%/25%, Rough Stone 20%,
+  Pyrite 10%, Melted Candle 8–10%, Stolen Books 25%). Verify against the real
+  game.
+- [ ] **Mob money brackets are invented spreads** — Wowhead lists a single
+  "Worth" average per mob (Kobold Tunneler 5c, Geomancer 6c, Defias Cutpurse
+  4c, Bandit 7c, Rogue Wizard 8c — taken verbatim); the min–max
+  `moneyDrop` brackets around those averages are invented for variance.
+- [ ] **Mob XP = 15 × maxLevel convention** — Goldshire mob XP (90/120/90/
+  135/150) is derived from that convention, not extracted; Wowhead Forever
+  mob pages don't list XP. Verify.
+- [ ] **Vendor inventories are curated, not verbatim** — design decision: each
+  Goldshire vendor sells only the complement of Northshire's wares (Farley:
+  drinks/food; Tharynn: trade supplies + tools; Nordun: ranged weapons +
+  ammo). Real vendors carry much broader inventories. Several Goldshire
+  vendors (151, 3935, 3937, 844, 465, 6374, 14860) were skipped entirely —
+  their inventories were not captured (844 and 3937 returned 403).
+- [ ] **Quivers / shot pouches skipped** — Nordun also sells quivers and shot
+  pouches; `EQUIP_SLOTS` has no quiver slot, so they were left out. Ammo
+  (Sharp Arrow / Heavy Shot, reqLevel 10) is flavor goods with dmg stats —
+  not consumed in combat (reqLevel isn't enforced on buy, only on equip, so
+  the Lv 10 ammo is harmless flavor).
+- [ ] **Bows / blunderbusses use the `weapon` slot** — no ranged slot exists
+  in `EQUIP_SLOTS`; ranged weapons equip like melee ones.
+- [ ] **Fishing Pole dura skipped** — its `jsonequip` carries `dura: 16`, but
+  goods-type weapons (Mining Pick precedent) have no durability in the
+  prototype; dropped it.
+- [ ] **Quest 91772 "Shhh! We're Hunting Kobolds" is data-only** — the real
+  objective "Followed Kobold Tracks (6)" is a click-to-follow-tracks mechanic
+  the engine doesn't support. Placeholder values: Lv 4 (req 1), Tordrin
+  Sternblade → Marshal Dughan, 360 XP + 55 money (**money unit unconfirmed —
+  assumed copper**; Wowhead shows a bare "55"). The Wowhead quest blob also
+  carries `reqclass`/`reqrace` restrictions (Dwarf/Gnome/Night Elf) that the
+  prototype can't enforce.
+- [ ] **Quest reputation is data-only** — Q54 records `{stormwind: 50}` and
+  other quests record rep, but the engine ignores `reputation` entirely.
+- [ ] **Rares skipped** — Elwynn/Goldshire rares (Thuros Lightfingers 61,
+  Morgaine the Sly 99, Teremus the Devourer 7846, Wandering Swordsman 203079)
+  are not in the roster; the prototype has no elite/rare flag.
+- [ ] **Other-class trainers skipped** — Goldshire has trainers for classes
+  beyond warrior; only warrior data exists, so Lyria Du Lac is the only
+  trainable trainer. (Tordrin Sternblade 248415 stays a questgiver, per his
+  Northshire implementation.)
+- [ ] **Spirit Healer 6491 excluded from Goldshire** — wowheadId already used
+  by the Northshire spirit healer; flat lookups would be ambiguous. Revisit
+  if per-location spirit healers matter.
+- [ ] **Travel is free and unlimited** — design decision; the real game gates
+  travel (flight paths, etc.). The Goldshire → Northshire Valley exit stays
+  locked (no data yet).
+- [ ] **Rest is Northshire-abbey-only** — design decision (hearth); the real
+  game has inns in every town. The Rest button is disabled elsewhere.
+- [ ] **Goldshire picture is a generic zone screenshot** — `assets/
+  elwynn-forest.jpg` is Wowhead screenshot 1307575 (Elwynn Forest zone), not
+  a Goldshire-specific shot. Replace with a real Goldshire picture later.
+
 ## Known scope exclusions (decided, not bugs)
 
 - Rockslicer (item 872) throwing axe: ignored (out of scope).
-- Only Northshire Abbey; Elwynn nodes Copper Vein + Poor Copper Vein only.
+- Two locations: Northshire Abbey + Goldshire. Northshire Valley stays a
+  locked exit (no data). Elwynn nodes: Copper Vein + Poor Copper Vein (abbey)
+  and Copper Vein (Goldshire) only.
 - Quest 91752 "The Big Picture": contents known (see above) but the kobold
   mine is in Northshire Valley — out of prototype scope.

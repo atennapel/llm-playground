@@ -1,0 +1,583 @@
+{
+  "version": 6,
+  "source": "https://www.wowhead.com/forever",
+  "location": {
+    "id": "goldshire",
+    "name": "Goldshire",
+    "zone": "Elwynn Forest",
+    "wowheadZoneId": 12,
+    "description": "The town of Goldshire bustles at the crossroads of Elwynn, though Defias and kobolds prowl the roads around it.",
+    "picture": "assets/elwynn-forest.jpg",
+    "pictureCaption": "Elwynn Forest \u2014 zone screenshot (Wowhead)",
+    "exits": [
+      {
+        "to": "northshire-abbey",
+        "name": "Northshire Abbey",
+        "unlocked": true
+      },
+      {
+        "to": "northshire-valley",
+        "name": "Northshire Valley",
+        "unlocked": false
+      }
+    ]
+  },
+  "npcs": [
+    {
+      "wowheadId": 240,
+      "name": "Marshal Dughan",
+      "title": "Quest Giver",
+      "type": "questgiver",
+      "coords": [
+        42.2,
+        65.8
+      ],
+      "dialogue": "Goldshire is safe thanks to adventurers like you. Report in anytime.",
+      "questIds": [
+        54
+      ],
+      "implemented": true
+    },
+    {
+      "wowheadId": 913,
+      "name": "Lyria Du Lac",
+      "title": "Warrior Trainer",
+      "type": "trainer",
+      "coords": [
+        41,
+        65.8
+      ],
+      "dialogue": "Strength honors those who wield it. Let me train you, warrior.",
+      "questIds": [],
+      "implemented": true,
+      "trainsClass": "warrior"
+    },
+    {
+      "wowheadId": 295,
+      "name": "Innkeeper Farley",
+      "title": "Innkeeper",
+      "type": "vendor",
+      "coords": [
+        43.8,
+        65.8
+      ],
+      "dialogue": "Refreshments for the road, traveler. And a warm hearth, if you're staying.",
+      "questIds": [],
+      "implemented": true,
+      "shop": [
+        "refreshing-spring-water",
+        "dalaran-sharp",
+        "ice-cold-milk"
+      ]
+    },
+    {
+      "wowheadId": 66,
+      "name": "Tharynn Bouden",
+      "title": "Trade Supplies",
+      "type": "vendor",
+      "coords": [
+        41.8,
+        67
+      ],
+      "dialogue": "Threads, reagents, and tools \u2014 the finest a trader can carry.",
+      "questIds": [],
+      "implemented": true,
+      "shop": [
+        "coarse-thread",
+        "bleach",
+        "mild-spices",
+        "weak-flux",
+        "shiny-red-apple",
+        "blacksmith-hammer",
+        "fishing-pole",
+        "mining-pick",
+        "skinning-knife",
+        "apprentices-herb-pouch",
+        "apprentices-skinning-satchel",
+        "apprentices-mining-pack"
+      ]
+    },
+    {
+      "wowheadId": 268238,
+      "name": "Nordun Steadysight",
+      "title": "Traveling Ranged Weapon Salesman",
+      "type": "vendor",
+      "coords": [
+        42,
+        66.6
+      ],
+      "dialogue": "Bows and guns, shot and arrow \u2014 and I'll mend your gear while I'm at it.",
+      "questIds": [],
+      "implemented": true,
+      "shop": [
+        "worn-shortbow",
+        "polished-shortbow",
+        "hornwood-recurve-bow",
+        "ornate-blunderbuss",
+        "solid-blunderbuss",
+        "sharp-arrow",
+        "heavy-shot",
+        "rough-arrow",
+        "light-shot"
+      ],
+      "repairs": true
+    },
+    {
+      "wowheadId": 54,
+      "name": "Corina Steele",
+      "title": "Weaponsmith",
+      "type": "repairer",
+      "coords": [
+        41.6,
+        65.8
+      ],
+      "dialogue": "Bring me your battered weapons and I will make them whole again.",
+      "questIds": [],
+      "implemented": true,
+      "repairs": true
+    },
+    {
+      "wowheadId": 74,
+      "name": "Kurran Steele",
+      "title": "Cloth & Leather Armor Merchant",
+      "type": "repairer",
+      "coords": [
+        41.4,
+        65.6
+      ],
+      "dialogue": "Cloth and leather, kept true and sharp. I repair armor as well.",
+      "questIds": [],
+      "implemented": true,
+      "repairs": true
+    },
+    {
+      "wowheadId": 2046,
+      "name": "Andrew Krighton",
+      "title": "Armorer & Shieldcrafter",
+      "type": "repairer",
+      "coords": [
+        41.6,
+        65.6
+      ],
+      "dialogue": "Armor and shields for the brave. Let me mend yours.",
+      "questIds": [],
+      "implemented": true,
+      "repairs": true
+    }
+  ],
+  "mobs": [
+    {
+      "wowheadId": 475,
+      "name": "Kobold Tunneler",
+      "minLevel": 5,
+      "maxLevel": 6,
+      "react": "hostile",
+      "health": 120,
+      "xp": 90,
+      "moneyDrop": [
+        2,
+        6
+      ],
+      "loot": [
+        {
+          "item": "copper-ore",
+          "chance": 0.3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "rough-stone",
+          "chance": 0.2,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "melted-candle",
+          "chance": 0.1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 476,
+      "name": "Kobold Geomancer",
+      "minLevel": 7,
+      "maxLevel": 8,
+      "react": "hostile",
+      "health": 143,
+      "xp": 120,
+      "moneyDrop": [
+        3,
+        8
+      ],
+      "loot": [
+        {
+          "item": "copper-ore",
+          "chance": 0.25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "pyrite",
+          "chance": 0.1,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "melted-candle",
+          "chance": 0.1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 94,
+      "name": "Defias Cutpurse",
+      "minLevel": 5,
+      "maxLevel": 6,
+      "react": "hostile",
+      "health": 120,
+      "xp": 90,
+      "moneyDrop": [
+        2,
+        6
+      ],
+      "loot": [
+        {
+          "item": "melted-candle",
+          "chance": 0.1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 116,
+      "name": "Defias Bandit",
+      "minLevel": 8,
+      "maxLevel": 9,
+      "react": "hostile",
+      "health": 176,
+      "xp": 135,
+      "moneyDrop": [
+        4,
+        10
+      ],
+      "loot": [
+        {
+          "item": "melted-candle",
+          "chance": 0.1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 474,
+      "name": "Defias Rogue Wizard",
+      "minLevel": 9,
+      "maxLevel": 10,
+      "react": "hostile",
+      "health": 178,
+      "xp": 150,
+      "moneyDrop": [
+        5,
+        11
+      ],
+      "loot": [
+        {
+          "item": "stolen-books",
+          "chance": 0.25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "melted-candle",
+          "chance": 0.08,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "key": "pikeman-shield",
+      "wowheadId": 6078,
+      "name": "Pikeman Shield",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/inv_shield_03.jpg",
+      "slot": "shield",
+      "armor": 55,
+      "sellprice": 15,
+      "dura": 35
+    },
+    {
+      "key": "dalaran-sharp",
+      "wowheadId": 414,
+      "name": "Dalaran Sharp",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/inv_misc_food_39.jpg",
+      "cost": 132,
+      "sellprice": 6,
+      "reqLevel": 5
+    },
+    {
+      "key": "ice-cold-milk",
+      "wowheadId": 1179,
+      "name": "Ice Cold Milk",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/inv_drink_milk_01.jpg",
+      "cost": 132,
+      "sellprice": 6,
+      "reqLevel": 5
+    },
+    {
+      "key": "coarse-thread",
+      "wowheadId": 2320,
+      "name": "Coarse Thread",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_fabric_linen_03.jpg",
+      "cost": 10,
+      "sellprice": 2
+    },
+    {
+      "key": "bleach",
+      "wowheadId": 2324,
+      "name": "Bleach",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_drink_12.jpg",
+      "cost": 25,
+      "sellprice": 6
+    },
+    {
+      "key": "mild-spices",
+      "wowheadId": 2678,
+      "name": "Mild Spices",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_misc_food_wheat_02.jpg",
+      "cost": 10,
+      "sellprice": 1
+    },
+    {
+      "key": "weak-flux",
+      "wowheadId": 2880,
+      "name": "Weak Flux",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_misc_ammo_gunpowder_02.jpg",
+      "cost": 1,
+      "sellprice": 25
+    },
+    {
+      "key": "shiny-red-apple",
+      "wowheadId": 4536,
+      "name": "Shiny Red Apple",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_misc_food_19.jpg",
+      "cost": 26,
+      "sellprice": 1,
+      "reqLevel": 1
+    },
+    {
+      "key": "blacksmith-hammer",
+      "wowheadId": 5956,
+      "name": "Blacksmith Hammer",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_hammer_20.jpg",
+      "cost": 18,
+      "dmgMin": 1,
+      "dmgMax": 2,
+      "speed": 2,
+      "dps": 0.75,
+      "sellprice": 3,
+      "reqLevel": 1
+    },
+    {
+      "key": "fishing-pole",
+      "wowheadId": 6256,
+      "name": "Fishing Pole",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_fishingpole_02.jpg",
+      "cost": 23,
+      "dmgMin": 2,
+      "dmgMax": 4,
+      "speed": 3,
+      "dps": 1,
+      "sellprice": 4
+    },
+    {
+      "key": "worn-shortbow",
+      "wowheadId": 2504,
+      "name": "Worn Shortbow",
+      "quality": 1,
+      "type": "equipment",
+      "icon": "assets/icons/inv_weapon_bow_05.jpg",
+      "cost": 27,
+      "slot": "weapon",
+      "dmgMin": 2,
+      "dmgMax": 5,
+      "speed": 2.3,
+      "dps": 1.52,
+      "sellprice": 5,
+      "dura": 20,
+      "reqLevel": 1
+    },
+    {
+      "key": "polished-shortbow",
+      "wowheadId": 2505,
+      "name": "Polished Shortbow",
+      "quality": 1,
+      "type": "equipment",
+      "icon": "assets/icons/inv_weapon_bow_02.jpg",
+      "cost": 57,
+      "slot": "weapon",
+      "dmgMin": 2,
+      "dmgMax": 5,
+      "speed": 2,
+      "dps": 1.75,
+      "sellprice": 12,
+      "dura": 20,
+      "reqLevel": 1
+    },
+    {
+      "key": "hornwood-recurve-bow",
+      "wowheadId": 2506,
+      "name": "Hornwood Recurve Bow",
+      "quality": 1,
+      "type": "equipment",
+      "icon": "assets/icons/inv_weapon_bow_11.jpg",
+      "cost": 271,
+      "slot": "weapon",
+      "dmgMin": 3,
+      "dmgMax": 7,
+      "speed": 2.1,
+      "dps": 2.38,
+      "sellprice": 57,
+      "dura": 30,
+      "reqLevel": 3
+    },
+    {
+      "key": "ornate-blunderbuss",
+      "wowheadId": 2509,
+      "name": "Ornate Blunderbuss",
+      "quality": 1,
+      "type": "equipment",
+      "icon": "assets/icons/inv_weapon_rifle_02.jpg",
+      "cost": 393,
+      "slot": "weapon",
+      "dmgMin": 4,
+      "dmgMax": 9,
+      "speed": 2.2,
+      "dps": 2.95,
+      "sellprice": 82,
+      "dura": 30,
+      "reqLevel": 4
+    },
+    {
+      "key": "solid-blunderbuss",
+      "wowheadId": 2510,
+      "name": "Solid Blunderbuss",
+      "quality": 1,
+      "type": "equipment",
+      "icon": "assets/icons/inv_weapon_rifle_07.jpg",
+      "cost": 40,
+      "slot": "weapon",
+      "dmgMin": 3,
+      "dmgMax": 6,
+      "speed": 2.2,
+      "dps": 2.05,
+      "sellprice": 8,
+      "dura": 20,
+      "reqLevel": 1
+    },
+    {
+      "key": "sharp-arrow",
+      "wowheadId": 2515,
+      "name": "Sharp Arrow",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_ammo_arrow_02.jpg",
+      "cost": 47,
+      "dmgMin": 3,
+      "dmgMax": 4,
+      "speed": 3,
+      "dps": 3.5,
+      "reqLevel": 10
+    },
+    {
+      "key": "heavy-shot",
+      "wowheadId": 2519,
+      "name": "Heavy Shot",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/inv_ammo_bullet_02.jpg",
+      "cost": 47,
+      "dmgMin": 3,
+      "dmgMax": 4,
+      "speed": 3,
+      "dps": 3.5,
+      "reqLevel": 10
+    }
+  ],
+  "quests": [],
+  "nodes": [
+    {
+      "key": "goldshire-copper-vein",
+      "wowheadId": 1731,
+      "name": "Copper Vein",
+      "skillReq": 1,
+      "charges": 3,
+      "respawnSec": 120,
+      "loot": [
+        {
+          "item": "copper-ore",
+          "chance": 0.96,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "rough-stone",
+          "chance": 0.43,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "pyrite",
+          "chance": 0.03,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "malachite",
+          "chance": 0.011,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "shadowgem",
+          "chance": 0.011,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "tigerseye",
+          "chance": 0.011,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  ]
+}

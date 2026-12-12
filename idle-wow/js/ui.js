@@ -86,6 +86,11 @@
 
   function save() { GameState.save(state); }
 
+  // The location object the player currently stands in (multi-location data).
+  function currentLocation() {
+    return GameData.locationById(state.player.location) || DATA.locations[0];
+  }
+
   // ---------- Rendering ----------
 
   function renderHeader() {
@@ -99,7 +104,7 @@
     } else {
       playerEl.classList.add('hidden');
     }
-    $('#hdr-location').textContent = '— ' + DATA.location.name;
+    $('#hdr-location').textContent = '— ' + currentLocation().name;
     $('#hdr-level').textContent = 'Lv ' + p.level;
     $('#hdr-hp').textContent = 'HP ' + p.hp + '/' + Mechanics.maxHp(p.level);
     $('#hdr-xp').textContent = 'XP ' + p.xp + '/' + Mechanics.xpNeeded(p.level);
@@ -126,11 +131,27 @@
   }
 
   function renderLocation() {
-    $('#loc-description').textContent = DATA.location.description;
+    const loc = currentLocation();
+    $('#loc-description').textContent = loc.description;
+
+    // Location picture (data-driven; hidden when a location has none).
+    const fig = $('#loc-picture');
+    if (fig) {
+      const img = fig.querySelector('img');
+      const cap = fig.querySelector('figcaption');
+      if (loc.picture) {
+        img.src = loc.picture + '?v=' + encodeURIComponent(window.GAME_VERSION || 'dev');
+        img.alt = loc.name + ', ' + loc.zone;
+        if (cap) cap.textContent = loc.pictureCaption || (loc.name + ', ' + loc.zone);
+        fig.classList.remove('hidden');
+      } else {
+        fig.classList.add('hidden');
+      }
+    }
 
     // People
     const npcList = $('#npc-list');
-    npcList.innerHTML = DATA.npcs.map(function (n) {
+    npcList.innerHTML = GameData.npcsAt(loc.id).map(function (n) {
       const title = n.title ? ' <span class="entity-meta">&lt;' + esc(n.title) + '&gt;</span>' : '';
       return '<li><span class="entity-name">' + esc(n.name) + title + '</span>' +
         '<button data-action="talk" data-id="' + n.wowheadId + '">Talk</button></li>';
@@ -138,7 +159,7 @@
 
     // Creatures (sorted by level; names colored by difficulty vs. the player)
     const mobList = $('#mob-list');
-    mobList.innerHTML = DATA.mobs.slice().sort(function (a, b) {
+    mobList.innerHTML = GameData.mobsAt(loc.id).slice().sort(function (a, b) {
       return (a.minLevel - b.minLevel) || (a.maxLevel - b.maxLevel) ||
         a.name.localeCompare(b.name);
     }).map(function (m) {
@@ -156,11 +177,18 @@
     // every second by the init ticker so respawn countdowns stay live.
     renderNodes();
 
-    // Exits
+    // Exits — unlocked exits are Travel buttons; locked ones stay disabled.
     const exits = $('#exits');
-    exits.innerHTML = 'Exits: ' + DATA.location.exits.map(function (x) {
+    exits.innerHTML = 'Exits: ' + loc.exits.map(function (x) {
+      if (x.unlocked) {
+        return '<button data-action="travel" data-id="' + esc(x.to) + '">' + esc(x.name) + '</button>';
+      }
       return '<button disabled>' + esc(x.name) + ' (locked)</button>';
     }).join(' ');
+
+    // Rest is a hearth thing: only available back at Northshire Abbey.
+    const restBtn = document.querySelector('[data-action="rest"]');
+    if (restBtn) restBtn.disabled = loc.id !== 'northshire-abbey';
   }
 
   // One row per mining node: charges left (or respawn countdown), skill
@@ -168,7 +196,7 @@
   function renderNodes() {
     const list = $('#node-list');
     if (!list) return;
-    const nodes = DATA.nodes || [];
+    const nodes = GameData.nodesAt(state.player.location);
     if (!nodes.length) {
       list.innerHTML = '<li class="quest-locked">No ore deposits here. (Yet.)</li>';
       return;
@@ -295,6 +323,13 @@
       }
 
       // Available
+      if (q.reqQuest && state.completedQuests.indexOf(q.reqQuest) === -1) {
+        const pre = GameData.questById(q.reqQuest);
+        return '<li><span class="quest-name">' + esc(q.name) + '</span> ' +
+          '<span class="quest-level">(Lv ' + q.level + ')</span><br>' +
+          '<span class="quest-summary">' + esc(q.summary) + '</span><br>' +
+          '<span class="quest-locked">Requires: ' + esc(pre ? pre.name : '???') + '</span></li>';
+      }
       if (q.reqLevel > state.player.level) {
         return '<li><span class="quest-name">' + esc(q.name) + '</span> ' +
           '<span class="quest-level">(Lv ' + q.level + ')</span><br>' +
@@ -411,7 +446,7 @@
             '<span class="quest-progress">' + esc(questStatusLine(q)) + '</span>' +
             '</li>';
         }).join('')
-      : '<li class="quest-locked">No quests in progress. Talk to the people of Northshire Abbey.</li>';
+      : '<li class="quest-locked">No quests in progress. Talk to the people of Elwynn Forest.</li>';
 
     const done = state.completedQuests;
     const wrap = $('#questlog-completed-wrap');
@@ -1000,6 +1035,7 @@
     const q = GameData.questById(questId);
     if (!q || !q.implemented || state.quests[questId]) return;
     if (q.reqLevel > state.player.level) return;
+    if (q.reqQuest && state.completedQuests.indexOf(q.reqQuest) === -1) return;
     state.quests[questId] = { state: 'active', progress: {} };
     log('Quest accepted: ' + q.name + '.', 'log-item');
     save();
@@ -1045,6 +1081,10 @@
   }
 
   function rest() {
+    if (state.player.location !== 'northshire-abbey') {
+      log('You can only rest at the hearth in Northshire Abbey.');
+      return;
+    }
     const p = state.player;
     const max = Mechanics.maxHp(p.level);
     if (p.hp >= max) {
@@ -1055,6 +1095,17 @@
     log('You rest at the abbey. HP restored to ' + max + '.');
     save();
     render();
+  }
+
+  // Travel to another location (exits are data-driven; see docs/spec.md §5.8).
+  function travelTo(locId) {
+    if (combat) return; // safety net — the combat overlay blocks input anyway
+    const loc = GameData.locationById(locId);
+    if (!loc) return;
+    state.player.location = locId;
+    log('You travel to ' + loc.name + ', ' + loc.zone + '.');
+    save();
+    showView('location');
   }
 
   function resetGame() {
@@ -1070,7 +1121,7 @@
       combat = null;
     }
     $('#combat-overlay').classList.add('hidden');
-    log('A new adventure begins in Northshire Abbey.');
+    log('A new adventure begins in Elwynn Forest.');
     showView('location');
     openCreation();
   }
@@ -1149,6 +1200,7 @@
     else if (action === 'questlog') showView('questlog');
     else if (action === 'inventory') showView('inventory');
     else if (action === 'rest') rest();
+    else if (action === 'travel') travelTo(btn.dataset.id);
     else if (action === 'mine') doMine(btn.dataset.node);
     else if (action === 'learnprof') learnProfession(btn.dataset.prof);
     else if (action === 'useitem') useItemFromPack(btn.dataset.key);
@@ -1213,7 +1265,8 @@
     }
     state = GameState.load();
     if (state) {
-      log('Welcome back to Northshire Abbey.');
+      const loc = GameData.locationById(state.player.location);
+      log('Welcome back to ' + (loc ? loc.name : 'Elwynn Forest') + '.');
     } else {
       state = GameState.newState();
       log('You stand in Northshire Abbey, Elwynn Forest.');

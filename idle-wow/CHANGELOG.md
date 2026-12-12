@@ -10,6 +10,51 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
+### Added
+
+- **Goldshire — the second location.** Exits are now data-driven with an
+  `unlocked` flag: travel between Northshire Abbey and Goldshire is free and
+  unlimited (locked exits, e.g. Northshire Valley, stay disabled). The
+  player's location persists in the save; pre-v0.8.0 saves are migrated back
+  to the abbey (no SAVE_VERSION bump).
+- **Goldshire content** from Wowhead Forever (extracted 2026-12-12):
+  - 8 NPCs — Marshal Dughan (quest giver), Lyria Du Lac (warrior trainer),
+    vendors Innkeeper Farley (food/drink), Tharynn Bouden (trade supplies +
+    tools), Nordun Steadysight (bows/blunderbusses/ammo + repairs), and
+    repairers Corina Steele, Kurran Steele, Andrew Krighton.
+  - 5 mobs — Kobold Tunneler, Kobold Geomancer, Defias Cutpurse, Defias
+    Bandit, Defias Rogue Wizard (Lv 5–10, hostile). Money brackets around
+    the verbatim Wowhead "Worth" averages; loot reuses Northshire items
+    (invented chances — see `docs/TODO.md`).
+  - 17 items — shortbows + Hornwood Recurve Bow, blunderbusses, ammo
+    (flavor goods), trade supplies, tools, food/drink, and the Pikeman
+    Shield (quest 54 reward). Ranged weapons use the `weapon` slot (no
+    ranged slot in the prototype).
+  - A Copper Vein mining node (same loot table as the abbey's).
+- **Quest chain completion**: optional `reqQuest` field chains 15 → 21 → 54.
+  "Report to Goldshire" (54) is accepted at the abbey and turned in at Marshal
+  Dughan in Goldshire — the first cross-location turn-in — rewarding the
+  Pikeman Shield (+50 Stormwind rep, data only).
+- Quest 91772 "Shhh! We're Hunting Kobolds" is data-only (the real
+  click-to-follow-tracks objective is unsupported; race/class limits
+  unenforceable — noted in `docs/TODO.md`).
+- Location pictures are data-driven per location (`picture` +
+  `pictureCaption`); Goldshire shows a real Elwynn Forest zone screenshot
+  (generic — TODO: replace with a Goldshire-specific shot).
+
+### Changed
+
+- **Multi-location data layout**: `data/goldshire.json` is a location-only
+  file; `data/northshire-abbey.json` remains the base (globals + its own
+  content). `js/data.js` fetches all files, tags entries with their location,
+  and merges them; the UI filters NPCs/mobs/nodes per location.
+- Rest is now Northshire-abbey-only (the hearth); the Rest button is disabled
+  elsewhere.
+- Page title → "Idle WoW — Elwynn Forest"; welcome/quest-log/reset strings
+  updated for the two-location world.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added

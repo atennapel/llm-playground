@@ -16,7 +16,8 @@ The player stands in a location and sees a list of the NPCs and mobs present.
 They click an NPC to talk to them and accept quests. They click a mob to fight
 it, gaining XP and items. Each location has exits to other locations.
 
-The prototype implements the core loop for Northshire Abbey only:
+The prototype implements the core loop for two locations — Northshire Abbey and
+Goldshire:
 
 1. Create a character on first start: name, gender, and class (Warrior).
 2. Browse the NPCs and mobs at the location.
@@ -28,8 +29,9 @@ The prototype implements the core loop for Northshire Abbey only:
 6. Mine ore deposits with a Mining Pick; depleted veins respawn and raise
    your mining skill.
 7. Track quest objectives (kills / collections / talks) and complete the
-   Northshire quest chain.
-8. Progress persists in `localStorage`.
+   Northshire quest chain (ending with Report to Goldshire).
+8. Travel between unlocked locations (Northshire Abbey ↔ Goldshire).
+9. Progress persists in `localStorage`.
 
 The game is text- and button-based. Combat is a live overlay session with
 animated HP/rage bars and a hit feed (respects `prefers-reduced-motion` for
@@ -39,7 +41,8 @@ CSS animations; ticks still run).
 
 ### Goals (prototype)
 
-- One playable location: Northshire Abbey.
+- Two playable locations: Northshire Abbey and Goldshire, with free travel
+  between them (§5.8).
 - Real data from Wowhead Forever: NPCs (with quests), mobs (levels, health),
   quests (objectives, XP, money, item rewards), items (stats, vendor costs,
   sell prices, slots, durability).
@@ -49,7 +52,7 @@ CSS animations; ticks still run).
   durability wear.
 - Quest tracking with live objective progress.
 - Save/load via `localStorage`.
-- Real Wowhead icons (items, skills, classes) and a real location picture,
+- Real Wowhead icons (items, skills, classes) and real location pictures,
   downloaded to `assets/` — no hotlinking, no runtime calls to Wowhead.
 - Static site: HTML + CSS + vanilla JS, hosted on GitHub Pages from `main`,
   entry point `idle-wow/index.html`.
@@ -59,7 +62,8 @@ CSS animations; ticks still run).
 - **Idle/offline mechanics** (auto-repeat combat, offline progress, mob respawn
   timers). The prototype is click-driven; the data model and architecture leave
   room for these later.
-- Other locations/zones (exits are shown but locked).
+- Further locations/zones beyond the two (the Northshire Valley exit stays
+  locked; no data for it yet).
 - Spirit healing services, auction house, bag slots, item quality tiers, set
   bonuses, enchantments. Item "use" effects exist only for profession books
   (§5.12). Class trainers are implemented for the player's own class only
@@ -99,9 +103,9 @@ requests and prefer direct page loads.
 
 > Data is © Blizzard Entertainment via Wowhead. Fan project, non-commercial.
 
-## 4. Prototype scope: Northshire Abbey
+## 4. Prototype scope: Elwynn Forest (two locations)
 
-One location, `northshire-abbey`, containing:
+### 4.1 Northshire Abbey (`northshire-abbey`)
 
 - **8 quest givers** (Marshal McBride, Deputy Willem, Eagan Peltskinner,
   Brother Paxton, Priestess Anetta, Drusilla La Salle, Milly Osworth, Tordrin
@@ -113,13 +117,30 @@ One location, `northshire-abbey`, containing:
 - **mobs** of the Northshire valley: kobolds (Vermin, Worker, Laborer, Miner),
   Timber Wolves, Forest Spiders, Defias Thugs, and the quest-target elite
   Garrick Padfoot,
-- **8 implemented quests** forming the Northshire chain (see §9.3),
-- **exits** to future locations (Northshire Valley, Goldshire, …), shown but
-  locked.
+- **10 implemented quests** forming the Northshire chain (see §9.3) — the
+  chain ends with Report to Goldshire (54), turned in at Goldshire,
+- **exits**: Northshire Valley (locked), Goldshire (unlocked — travel).
+
+### 4.2 Goldshire (`goldshire`)
+
+- **NPCs (8)**: Marshal Dughan (quest giver — turn-in for 54), Lyria Du Lac
+  (warrior trainer), Innkeeper Farley and Tharynn Bouden (vendors), Nordun
+  Steadysight (ranged-weapon vendor + repairs), Corina Steele, Kurran Steele,
+  Andrew Krighton (repairers),
+- **mobs (5)**: Kobold Tunneler / Kobold Geomancer, Defias Cutpurse /
+  Defias Bandit / Defias Rogue Wizard (Lv 5–10, hostile),
+- **items (17)**: shortbows + hornwood recurve bow, blunderbusses, ammo
+  (flavor goods), trade supplies (coarse thread, bleach, mild spices, weak
+  flux), tools (blacksmith hammer, fishing pole), food/drink, and the
+  Pikeman Shield (quest 54 reward),
+- **1 mining node**: Copper Vein (same loot table as the Abbey's),
+- its quests live in the base data file (the only one, 54, is accepted at the
+  Abbey), so the location file carries `quests: []`.
 
 Fiction note: the abbey "location" includes the surrounding valley where the
 kobolds and wolves roam, consistent with the quests (given at the abbey,
-completed in the valley).
+completed in the valley). Goldshire is the town south of the Abbey; travel
+between the two is free (§5.8).
 
 ## 5. Game mechanics
 
@@ -233,14 +254,27 @@ Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 
 ### 5.7 Rest and recovery
 
-`[Rest]` at the abbey restores HP to max, free and unlimited (the prototype has
-no death penalty beyond the 25% HP retreat rule).
+`[Rest]` restores HP to max, free and unlimited (the prototype has no death
+penalty beyond the 25% HP retreat rule). It is a hearth thing: only available
+at Northshire Abbey — the button is disabled elsewhere (§5.8 travel makes
+Goldshire a real trip, and inns are future work).
 
-### 5.8 Exits
+### 5.8 Exits and travel
 
-Exits are data-driven (`{ to, name, unlocked }`). In the prototype all exits
-are `unlocked: false` and render as disabled buttons. Future milestones add
-locations by unlocking exits and adding location data.
+Exits are data-driven: each location lists `{ to, name, unlocked }` exits.
+Unlocked exits render as Travel buttons; locked ones stay disabled with a
+"(locked)" hint. Traveling is free and unlimited (design decision — the real
+game gates travel via flight paths etc.), instant, and blocked during combat
+(the overlay blocks input anyway; `travelTo` also guards defensively).
+
+The prototype ships two locations:
+
+- **northshire-abbey** → Goldshire (unlocked), Northshire Valley (locked).
+- **goldshire** → Northshire Abbey (unlocked), Northshire Valley (locked).
+
+The player's current location is persisted (`player.location`); old saves
+without the field are migrated back to the abbey (no SAVE_VERSION bump —
+see §6.7). Future locations add a data file and flip the relevant exit flags.
 
 ### 5.9 Character creation
 
@@ -358,8 +392,22 @@ player gets the class's `startingSkills` and the header shows
 
 ## 6. Data model
 
-All static data lives in `data/northshire-abbey.json` (one file per location;
-future locations add files). Loaded once at startup via `fetch`.
+Static data lives in **one JSON file per location**:
+
+- `data/northshire-abbey.json` — the **base file**: globals (`classes`,
+  `skills`, `professions`) plus the Northshire Abbey location content.
+- `data/goldshire.json` — location content only (`location`, `npcs`, `mobs`,
+  `items`, `quests`, `nodes`); no globals.
+
+`js/data.js` fetches all files at startup, tags every per-location entry with
+its source `location` id, and merges everything into one flat dataset. The UI
+filters NPCs/mobs/nodes per location via `GameData.npcsAt/mobsAt/nodesAt`;
+flat lookups (`npcById`, `itemByKey`, …) stay unambiguous because wowheadIds
+and item keys are globally unique across files. Quest chains may span files
+(e.g. quest 54 is accepted at the abbey, turned in at Goldshire) — all quests
+live in the base file for now.
+
+Base file shape:
 
 ```jsonc
 {
@@ -372,9 +420,10 @@ future locations add files). Loaded once at startup via `fetch`.
     "wowheadZoneId": 12,
     "description": "The abbey of Northshire stands quiet above the valley, while kobolds raid the fields below.",
     "picture": "assets/northshire-abbey.jpg",
+    "pictureCaption": "Northshire Abbey, Elwynn Forest",
     "exits": [
       { "to": "northshire-valley", "name": "Northshire Valley", "unlocked": false },
-      { "to": "goldshire", "name": "Goldshire", "unlocked": false }
+      { "to": "goldshire", "name": "Goldshire", "unlocked": true }
     ]
   },
   "classes": [ /* see 6.5 */ ],
@@ -387,6 +436,10 @@ future locations add files). Loaded once at startup via `fetch`.
   "items": [ /* see 6.4 */ ]
 }
 ```
+
+Location-only files carry the same `location`/`npcs`/`mobs`/`items`/`quests`/
+`nodes` keys but no `classes`/`skills`/`professions` (and no `version`/
+`source` — those come from the base file).
 
 ### 6.1 NPC
 
@@ -590,7 +643,9 @@ Value (JSON):
   `{ mining: null }`) and `nodes` (default `{}`) — existing characters keep
   class, skills, money, and inventory. Saves missing
   `name`/`gender`/`class`/`skills` get those filled in, and unclassed saves
-  re-open the creation overlay.
+  re-open the creation overlay. Saves without `player.location` (pre-v0.8.0
+  multi-location) default to `northshire-abbey` — backfilled in `migrate()`
+  without a SAVE_VERSION bump.
 - Max HP and damage are derived from level (not saved).
 
 ## 7. UI specification
@@ -632,7 +687,7 @@ the whole screen and blocks the game behind it.
 | │ Copper Vein           respawns in 87s              [Depleted]  │ |
 | └────────────────────────────────────────────────────────────────┘ |
 |                                                                     |
-| Exits: [Northshire Valley (locked)] [Goldshire (locked)]   [Rest]   |
+| Exits: [Northshire Valley (locked)] [Goldshire]           [Rest]   |
 +---------------------------------------------------------------------+
 | Log                                                                 |
 | > You attack Kobold Vermin for 10. It attacks you for 5.            |
@@ -878,15 +933,21 @@ Spirit Healer: 6491 (49.4, 43.4).
 | 15 | Investigate Echo Ridge | 3 (1) | McBride → McBride | Kill 10 Kobold Workers | 250 XP |
 | 91745 | Mining Consultant | 3 (1) | Paxton → Kelsey Fargo | Talk to Kelsey Fargo | 30 XP |
 | 91758 | Follow That Kobold! | 4 (1) | McBride → Sternblade | Talk to Tordrin Sternblade | 35 XP |
-| 21 | Skirmish at Echo Ridge | 5 (1) | McBride → McBride | Kill 12 Kobold Laborers | 450 XP, choice: 2186 / 2691 / 11192 |
+| 21 | Skirmish at Echo Ridge † | 5 (1) | McBride → McBride | Kill 12 Kobold Laborers | 450 XP, choice: 2186 / 2691 / 11192 |
 | 6 | Bounty on Garrick Padfoot | 5 (2) | Willem → Willem | Kill Garrick Padfoot (bring his head) | 335 XP, choice: 6076 / 60 / 3070 |
+| 54 | Report to Goldshire † | 5 (1) | McBride → **Dughan (Goldshire)** | Talk to Marshal Dughan | 230 XP, choice: Pikeman Shield |
 
-Data-only (not offered in prototype): 54 Report to Goldshire (requires
-Goldshire), 18 Brotherhood of Thieves (Defias camp out of area), 1598 The
-Stolen Tome, 3904/3905 Milly's quests, 5623 In Favor of the Light, 91772 Shhh!
-We're Hunting Kobolds (requires Goldshire), 96627 The Adventurer, class
-letters, 345/346 (lv 20+), 92124 Book Inventory (gather-type), 91752 The Big
-Picture (mine in Northshire Valley, out of scope).
+† Quest chains via the optional `reqQuest` field: 21 requires 15, and 54
+requires 21 — the Echo Ridge chain ends by sending the player to Goldshire
+(the first cross-location turn-in).
+
+Data-only (not offered in prototype): 18 Brotherhood of Thieves (Defias camp
+out of area), 1598 The Stolen Tome, 3904/3905 Milly's quests, 5623 In Favor of
+the Light, 91772 Shhh! We're Hunting Kobolds (click-to-follow-tracks objective
+unsupported; race/class limits unenforceable — see docs/TODO.md), 96627 The
+Adventurer, class letters, 345/346 (lv 20+), 92124 Book Inventory
+(gather-type), 91752 The Big Picture (mine in Northshire Valley, out of
+scope).
 
 ### 9.4 Open data TODOs (for extraction milestone)
 
@@ -944,6 +1005,16 @@ Picture (mine in Northshire Valley, out of scope).
 - [x] Profession books: reading consumes the book, teaches an untrained
       profession, +2 skill capped at 15; refused (book kept) at cap or for
       unavailable professions (Skinning/Herbalism books show disabled `[Use]`).
-- [ ] Locked exits are disabled.
+- [ ] Locked exits are disabled (Northshire Valley); unlocked exits render
+      Travel buttons that move the player (blocked during combat).
+- [ ] Goldshire shows only its own NPCs/mobs/nodes; the location persists
+      across reloads; the location picture + caption update per location.
+- [ ] Rest is disabled away from Northshire Abbey.
+- [ ] Quest chain 15 → 21 (req 15) → 54 (req 21): 54 is accepted at the
+      abbey, turned in at Marshal Dughan in Goldshire → Pikeman Shield.
+- [ ] Goldshire vendors work: Farley (food/drink), Tharynn (supplies/tools),
+      Nordun (bows/blunderbusses/ammo + repairs); repairers Corina/Kurran/
+      Krighton offer repairs only.
+- [ ] Goldshire mobs fight + drop loot; the Goldshire Copper Vein mines.
 - [ ] Works on mobile-width viewport (columns stack).
 - [x] No console errors; `prefers-reduced-motion` disables CSS animations.

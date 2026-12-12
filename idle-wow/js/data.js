@@ -1,33 +1,87 @@
 // data.js — loads the static game data (extracted from wowhead.com/forever).
 // The game never calls Wowhead at runtime; see docs/spec.md §3.
+//
+// Multi-location layout: the base file (northshire-abbey.json) carries the
+// globals (classes/skills/professions) plus its own location content; each
+// additional location file (e.g. goldshire.json) carries location/npcs/mobs/
+// items/quests/nodes only. Everything is merged into one flat dataset; the
+// entries are tagged with their source location so the UI can filter.
 window.GameData = (function () {
   let data = null;
 
-  async function load() {
-    if (data) return data;
+  // Location files, in load order. The first entry is the base file and the
+  // only one that must carry classes/skills/professions.
+  const FILES = [
+    'data/northshire-abbey.json',
+    'data/goldshire.json'
+  ];
+
+  async function fetchJson(path) {
     let resp;
     try {
       // ?v= cache-buster so a new release is picked up immediately.
-      resp = await fetch('data/northshire-abbey.json?v=' +
+      resp = await fetch(path + '?v=' +
         encodeURIComponent(window.GAME_VERSION || 'dev'));
     } catch (e) {
       throw new Error(
-        'Could not load data/northshire-abbey.json (opened via file://?). ' +
+        'Could not load ' + path + ' (opened via file://?). ' +
         'Serve this directory over HTTP (e.g. `python3 -m http.server`).'
       );
     }
-    if (!resp.ok) throw new Error('Failed to load data file: HTTP ' + resp.status);
-    const json = await resp.json();
+    if (!resp.ok) throw new Error('Failed to load ' + path + ': HTTP ' + resp.status);
+    return resp.json();
+  }
+
+  function validate(json, path, isBase) {
     if (!json || !json.location || !Array.isArray(json.npcs)) {
-      throw new Error('Data file failed validation.');
+      throw new Error(path + ' failed validation.');
     }
-    if (!Array.isArray(json.classes) || !Array.isArray(json.skills)) {
-      throw new Error('Data file is outdated (missing classes/skills).');
+    if (isBase && (!Array.isArray(json.classes) || !Array.isArray(json.skills))) {
+      throw new Error(path + ' is outdated (missing classes/skills).');
     }
     if (json.nodes && !Array.isArray(json.nodes)) {
-      throw new Error('Data file is outdated (invalid nodes).');
+      throw new Error(path + ' is outdated (invalid nodes).');
     }
-    data = json;
+  }
+
+  // Tag every per-location entry with the location it came from. wowheadIds
+  // are globally unique, so the flat lookups below stay unambiguous.
+  function tag(entries, locId) {
+    (entries || []).forEach(function (e) { e.location = locId; });
+    return entries || [];
+  }
+
+  async function load() {
+    if (data) return data;
+    const merged = {
+      version: 0,
+      source: null,
+      locations: [],   // ordered location objects (id/name/zone/...)
+      npcs: [], mobs: [], items: [], quests: [], nodes: [],
+      classes: [], skills: [], professions: []
+    };
+    for (let i = 0; i < FILES.length; i++) {
+      const path = FILES[i];
+      const json = await fetchJson(path);
+      validate(json, path, i === 0);
+      if (i === 0) {
+        merged.version = json.version;
+        merged.source = json.source;
+        merged.classes = json.classes || [];
+        merged.skills = json.skills || [];
+        merged.professions = json.professions || [];
+      }
+      const locId = json.location.id;
+      if (!merged.locations.some(function (l) { return l.id === locId; })) {
+        merged.locations.push(json.location);
+      }
+      tag(json.npcs, locId).forEach(function (n) { merged.npcs.push(n); });
+      tag(json.mobs, locId).forEach(function (m) { merged.mobs.push(m); });
+      tag(json.items, locId).forEach(function (it) { merged.items.push(it); });
+      tag(json.quests, locId).forEach(function (q) { merged.quests.push(q); });
+      tag(json.nodes, locId).forEach(function (n) { merged.nodes.push(n); });
+    }
+    data = merged;
     return data;
   }
 
@@ -68,6 +122,23 @@ window.GameData = (function () {
     return data && (data.classes || []).find(function (c) { return c.id === id; });
   }
 
+  function locationById(id) {
+    return data && data.locations.find(function (l) { return l.id === id; });
+  }
+
+  // Per-location views for the UI.
+  function npcsAt(locId) {
+    return data ? data.npcs.filter(function (n) { return n.location === locId; }) : [];
+  }
+
+  function mobsAt(locId) {
+    return data ? data.mobs.filter(function (m) { return m.location === locId; }) : [];
+  }
+
+  function nodesAt(locId) {
+    return data ? data.nodes.filter(function (n) { return n.location === locId; }) : [];
+  }
+
   return {
     load: load,
     npcById: npcById,
@@ -78,6 +149,10 @@ window.GameData = (function () {
     skillsForClass: skillsForClass,
     classById: classById,
     nodeByKey: nodeByKey,
-    professionById: professionById
+    professionById: professionById,
+    locationById: locationById,
+    npcsAt: npcsAt,
+    mobsAt: mobsAt,
+    nodesAt: nodesAt
   };
 })();

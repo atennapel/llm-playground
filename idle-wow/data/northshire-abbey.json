@@ -7,6 +7,8 @@
     "zone": "Elwynn Forest",
     "wowheadZoneId": 12,
     "description": "The abbey of Northshire stands quiet above the valley, while kobolds raid the fields below.",
+    "picture": "assets/northshire-abbey.jpg",
+    "pictureCaption": "Northshire Abbey, Elwynn Forest",
     "exits": [
       {
         "to": "northshire-valley",
@@ -16,7 +18,7 @@
       {
         "to": "goldshire",
         "name": "Goldshire",
-        "unlocked": false
+        "unlocked": true
       }
     ]
   },
@@ -1485,6 +1487,7 @@
       "name": "Skirmish at Echo Ridge",
       "level": 5,
       "reqLevel": 1,
+      "reqQuest": 15,
       "giver": 197,
       "turnIn": 197,
       "xp": 450,
@@ -1537,17 +1540,27 @@
     {
       "id": 54,
       "name": "Report to Goldshire",
-      "level": 0,
-      "reqLevel": 0,
+      "level": 5,
+      "reqLevel": 1,
+      "reqQuest": 21,
       "giver": 197,
-      "turnIn": 197,
-      "xp": 0,
+      "turnIn": 240,
+      "xp": 230,
       "money": 0,
-      "reputation": null,
-      "itemChoices": null,
-      "objectives": [],
-      "summary": "Requires Goldshire (not in prototype).",
-      "implemented": false
+      "reputation": {
+        "stormwind": 50
+      },
+      "itemChoices": [
+        "pikeman-shield"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 240
+        }
+      ],
+      "summary": "Speak with Marshal Dughan in Goldshire.",
+      "implemented": true
     },
     {
       "id": 96627,
@@ -1739,16 +1752,16 @@
     {
       "id": 91772,
       "name": "Shhh! We're Hunting Kobolds",
-      "level": 0,
-      "reqLevel": 0,
+      "level": 4,
+      "reqLevel": 1,
       "giver": 248415,
-      "turnIn": 248415,
-      "xp": 0,
-      "money": 0,
+      "turnIn": 240,
+      "xp": 360,
+      "money": 55,
       "reputation": null,
       "itemChoices": null,
       "objectives": [],
-      "summary": "Requires Goldshire (not in prototype).",
+      "summary": "Follow the kobold tracks near Goldshire \u2014 not implemented (click-to-follow objective; race/class limits unenforceable).",
       "implemented": false
     }
   ],

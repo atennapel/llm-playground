@@ -98,6 +98,9 @@ window.GameState = (function () {
       s.player.professions.mining = null;
     }
     if (!s.nodes || typeof s.nodes !== 'object') s.nodes = {};
+    // Location field added after v3 saves (multi-location update, v0.8.0):
+    // old saves resume at the abbey. No SAVE_VERSION bump — backfilled here.
+    if (typeof s.player.location === 'undefined') s.player.location = 'northshire-abbey';
     s.version = SAVE_VERSION;
   }
 
