@@ -128,8 +128,9 @@ The main screen shows:
 - Player status bar: level, HP, XP (current/needed), money.
 - Location name + flavor description.
 - **People** list: every friendly NPC with a `[Talk]` button.
-- **Creatures** list: every mob with level range, health, and a `[Fight]`
-  button.
+- **Creatures** list: sorted by level, with level range, health, and a
+  `[Fight]` button; names are colored by difficulty vs. the player
+  (green = mob ≤ player level, yellow = 1–2 levels above, red = 3+).
 - **Exits**: buttons; locked ones are disabled with a "(locked)" hint.
 - Action bar: `[Quest Log]`, `[Inventory]`, `[Rest]`.
 - Log area: scrolling text log of combat results, dialog, and events.

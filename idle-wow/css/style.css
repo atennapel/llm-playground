@@ -111,6 +111,11 @@ h3 { color: var(--accent); font-size: 15px; margin: 14px 0 6px; }
 .entity-name { flex: 1; }
 .entity-meta { color: var(--text-dim); font-size: 13px; white-space: nowrap; }
 
+/* Mob difficulty ("con") colors, relative to the player's level */
+.mob-green { color: #7ec46f; }
+.mob-yellow { color: #e0b95a; }
+.mob-red { color: #d9604f; }
+
 /* ---------- Quest lists ---------- */
 
 .quest-list { list-style: none; margin: 0 0 12px; padding: 0; }

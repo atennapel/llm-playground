@@ -10,6 +10,15 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-12
+
+### Changed
+
+- **Mob list**: creatures are sorted by level (min, then max, then name),
+  and mob names are colored by difficulty relative to the player's level,
+  WoW-style: green (mob ≤ player level), yellow (1–2 levels above), red
+  (3+ levels above), with a tooltip showing Easy/Normal/Dangerous.
+
 ## [0.5.1] - 2026-12-12
 
 ### Changed

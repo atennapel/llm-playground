@@ -67,6 +67,18 @@
     return bits.join(' · ');
   }
 
+  // WoW-style difficulty ("con") of a mob vs. the player, from its max level:
+  // green = mob at or below player level, yellow = 1–2 levels above,
+  // red = 3+ levels above.
+  const DIFF_LABEL = { green: 'Easy', yellow: 'Normal', red: 'Dangerous' };
+
+  function mobDifficulty(mob, playerLevel) {
+    const delta = mob.maxLevel - playerLevel;
+    if (delta >= 3) return 'red';
+    if (delta >= 1) return 'yellow';
+    return 'green';
+  }
+
   function log(text, cls) {
     logEntries.push({ text: text, cls: cls || '' });
     if (logEntries.length > 100) logEntries = logEntries.slice(-100);
@@ -124,12 +136,18 @@
         '<button data-action="talk" data-id="' + n.wowheadId + '">Talk</button></li>';
     }).join('');
 
-    // Creatures
+    // Creatures (sorted by level; names colored by difficulty vs. the player)
     const mobList = $('#mob-list');
-    mobList.innerHTML = DATA.mobs.map(function (m) {
+    mobList.innerHTML = DATA.mobs.slice().sort(function (a, b) {
+      return (a.minLevel - b.minLevel) || (a.maxLevel - b.maxLevel) ||
+        a.name.localeCompare(b.name);
+    }).map(function (m) {
       const lv = m.minLevel === m.maxLevel ? ('Lv ' + m.maxLevel) : ('Lv ' + m.minLevel + '–' + m.maxLevel);
       const react = m.react === 'neutral' ? ' <span class="entity-meta">(neutral)</span>' : '';
-      return '<li><span class="entity-name">' + esc(m.name) + react + '</span>' +
+      const diff = mobDifficulty(m, state.player.level);
+      return '<li><span class="entity-name"><span class="mob-' + diff +
+        '" title="Difficulty: ' + DIFF_LABEL[diff] + '">' + esc(m.name) + '</span>' +
+        react + '</span>' +
         '<span class="entity-meta">' + lv + ' · HP ' + Mechanics.mobHealth(m) + '</span>' +
         '<button data-action="fight" data-id="' + m.wowheadId + '">Fight</button></li>';
     }).join('');
