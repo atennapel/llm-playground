@@ -566,9 +566,11 @@ When the session ends, `[Withdraw]`/`[Fast]`/skill buttons hide and
 ```
 idle-wow/
   index.html              # entry point (single page, view containers, overlays)
+  CHANGELOG.md            # release history (Keep a Changelog format)
   css/
     style.css             # layout, dark fantasy styling, responsive stacking
   js/
+    version.js            # game version (single source of truth; shown in footer)
     data.js               # loads data/northshire-abbey.json; lookups by id/key
     state.js              # player state, save/load (localStorage), migration
     mechanics.js          # tick combat sessions, skills, XP/leveling, loot
@@ -581,6 +583,10 @@ idle-wow/
     idea.md
     spec.md               # this document
 ```
+
+Releases are versioned (semantic): bump `js/version.js` and add a
+`CHANGELOG.md` entry. The footer shows `Idle WoW vX.Y.Z` with a link to the
+changelog.
 
 ### 8.3 Persistence
 

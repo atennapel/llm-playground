@@ -777,6 +777,8 @@
 
   async function init() {
     document.addEventListener('click', onClick);
+    // Footer version (single source: js/version.js).
+    $('#app-version').textContent = 'Idle WoW v' + (window.GAME_VERSION || '?');
     // Keep the Begin button in sync with the creation form.
     document.addEventListener('input', function (e) {
       if (e.target.id === 'create-name' || e.target.name === 'create-gender') {
