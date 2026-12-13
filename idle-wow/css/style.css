@@ -369,6 +369,7 @@ button:disabled {
 /* ---------- Combat additions ---------- */
 
 .hp-rage { background: #b03a2e; }
+.hp-mana { background: #2e6eb0; } /* mage resource bar (v0.11.0) */
 
 #combat-skills {
   display: flex;

@@ -160,21 +160,21 @@
     {
       "wowheadId": 198,
       "name": "Khelden Bremen",
-      "title": "Warrior Trainer",
+      "title": "Mage Trainer",
       "type": "trainer",
       "coords": [
         49.6,
         39.4
       ],
-      "dialogue": "The way of the warrior is forged in battle. Bring me coin, and I will teach you the skills to survive it.",
+      "dialogue": "Steel is for others, friend. The arcane arts are my trade \u2014 bring me coin, and I will open your mind to the spells.",
       "questIds": [],
       "implemented": false,
-      "trainsClass": "warrior"
+      "trainsClass": "mage"
     },
     {
       "wowheadId": 911,
       "name": "Llane Beshere",
-      "title": "Trainer",
+      "title": "Warrior Trainer",
       "type": "trainer",
       "coords": [
         50.2,
@@ -182,7 +182,8 @@
       ],
       "dialogue": "Practice makes perfect. Come back when you are ready to train.",
       "questIds": [],
-      "implemented": false
+      "implemented": false,
+      "trainsClass": "warrior"
     },
     {
       "wowheadId": 915,
@@ -1784,6 +1785,18 @@
         "heroic-strike"
       ],
       "icon": "assets/icons/classicon_warrior.jpg"
+    },
+    {
+      "id": "mage",
+      "name": "Mage",
+      "wowheadClassId": 8,
+      "resource": "Mana",
+      "description": "A scholar of the arcane arts. Spells cost Mana, which does not regenerate in combat \u2014 drink wisely and cast with care.",
+      "startingSkills": [
+        "fireball",
+        "frost-armor"
+      ],
+      "icon": "assets/icons/classicon_mage.jpg"
     }
   ],
   "races": [
@@ -1923,6 +1936,107 @@
         "type": "demoralize",
         "dmgPct": 0.3,
         "ticks": 5
+      }
+    },
+    {
+      "id": "fireball",
+      "name": "Fireball",
+      "icon": "assets/icons/spell_fire_flamebolt.jpg",
+      "wowheadId": 133,
+      "class": "mage",
+      "reqLevel": 1,
+      "manaCost": 30,
+      "priceCopper": 0,
+      "desc": "Hurl a ball of fire at the enemy for 15\u201323 Fire damage. The flames keep burning for 2 damage per round for 5 rounds.",
+      "effect": {
+        "type": "fireball",
+        "dmgMin": 15,
+        "dmgMax": 23,
+        "burnPerTick": 2,
+        "burnTicks": 5
+      }
+    },
+    {
+      "id": "frost-armor",
+      "name": "Frost Armor",
+      "icon": "assets/icons/spell_frost_frostarmor02.jpg",
+      "wowheadId": 168,
+      "class": "mage",
+      "reqLevel": 1,
+      "manaCost": 60,
+      "priceCopper": 0,
+      "desc": "Encase yourself in chilling frost, gaining +30 armor for the duration of the battle.",
+      "effect": {
+        "type": "frostarmor",
+        "armor": 30
+      }
+    },
+    {
+      "id": "frostbolt",
+      "name": "Frostbolt",
+      "icon": "assets/icons/spell_frost_frostbolt02.jpg",
+      "wowheadId": 116,
+      "class": "mage",
+      "reqLevel": 4,
+      "manaCost": 25,
+      "priceCopper": 50,
+      "desc": "Hurl a bolt of frost at the enemy for 18\u201321 Frost damage, slowing their attacks by 40% for 5 rounds.",
+      "effect": {
+        "type": "frostbolt",
+        "dmgMin": 18,
+        "dmgMax": 21,
+        "slowPct": 0.4,
+        "ticks": 5
+      }
+    },
+    {
+      "id": "fire-blast",
+      "name": "Fire Blast",
+      "icon": "assets/icons/spell_fire_fireball.jpg",
+      "wowheadId": 2136,
+      "class": "mage",
+      "reqLevel": 6,
+      "manaCost": 40,
+      "priceCopper": 100,
+      "desc": "A sudden blast of flame that deals 27\u201335 Fire damage instantly.",
+      "effect": {
+        "type": "fireblast",
+        "dmgMin": 27,
+        "dmgMax": 35
+      }
+    },
+    {
+      "id": "arcane-missiles",
+      "name": "Arcane Missiles",
+      "icon": "assets/icons/spell_nature_starfall.jpg",
+      "wowheadId": 5143,
+      "class": "mage",
+      "reqLevel": 8,
+      "manaCost": 85,
+      "priceCopper": 200,
+      "desc": "Launch a volley of arcane missiles that strike for 22\u201328 Arcane damage per round for 3 rounds.",
+      "effect": {
+        "type": "arcane-missiles",
+        "dmgMin": 22,
+        "dmgMax": 28,
+        "ticks": 3
+      }
+    },
+    {
+      "id": "frost-nova",
+      "name": "Frost Nova",
+      "icon": "assets/icons/spell_frost_frostnova.jpg",
+      "wowheadId": 122,
+      "class": "mage",
+      "reqLevel": 10,
+      "manaCost": 55,
+      "priceCopper": 300,
+      "desc": "Burst frost in all directions, dealing 21\u201324 Frost damage and rooting the enemy in place for 5 rounds.",
+      "effect": {
+        "type": "frostnova",
+        "dmgMin": 21,
+        "dmgMax": 24,
+        "rootTicks": 5
       }
     }
   ],

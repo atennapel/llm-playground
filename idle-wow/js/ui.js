@@ -112,6 +112,16 @@
     let hpText = 'HP ' + p.hp + '/' + maxHp;
     if (p.feed) hpText += ' (+' + (Math.round(p.feed.perSec * 10) / 10) + '/s)';
     $('#hdr-hp').textContent = hpText;
+    // Mana readout (v0.11.0): mages only.
+    const manaEl = $('#hdr-mana');
+    if (Mechanics.manaMax(p) > 0) {
+      let manaText = 'Mana ' + (p.mana || 0) + '/' + Mechanics.manaMax(p);
+      if (p.drink) manaText += ' (+' + (Math.round(p.drink.perSec * 10) / 10) + '/s)';
+      manaEl.textContent = manaText;
+      manaEl.classList.remove('hidden');
+    } else {
+      manaEl.classList.add('hidden');
+    }
     $('#hdr-xp').textContent = 'XP ' + p.xp + '/' + Mechanics.xpNeeded(p.level);
     $('#hdr-money').textContent = fmtMoney(p.money);
   }
@@ -362,6 +372,8 @@
     $('#npc-skill-list').innerHTML = skills.map(function (s) {
       const learned = p.skills.indexOf(s.id) !== -1;
       const cost = s.priceCopper > 0 ? fmtMoney(s.priceCopper) : 'Free';
+      // Spells (v0.11.0) cost mana; warrior skills cost rage.
+      const resCost = s.manaCost ? s.manaCost + ' mana' : s.rageCost + ' rage';
       let action;
       if (learned) {
         action = '<span class="quest-done">✓ Learned</span>';
@@ -375,7 +387,7 @@
       return '<li>' +
         iconImg(s.icon, s.name, 'icon-skill') + ' ' +
         '<span class="quest-name">' + esc(s.name) + '</span> ' +
-        '<span class="quest-level">(Lv ' + s.reqLevel + ' · ' + s.rageCost + ' rage)</span><br>' +
+        '<span class="quest-level">(Lv ' + s.reqLevel + ' · ' + resCost + ')</span><br>' +
         '<span class="quest-summary">' + esc(s.desc) + '</span><br>' +
         action +
         '</li>';
@@ -511,7 +523,7 @@
               if (isFood) {
                 bits.push('use: +' + item.use.hp + ' HP over ' + item.use.sec + 's');
               } else if (isMana) {
-                bits.push('use: +' + item.use.mana + ' mana over ' + item.use.sec + 's — not yet');
+                bits.push('use: +' + item.use.mana + ' mana over ' + item.use.sec + 's');
               } else {
                 bits.push(uprof
                   ? 'use: +' + item.use.skillGain + ' ' + uprof.name
@@ -527,13 +539,11 @@
                 '>Equip</button> ';
             }
             if (item.use) {
-              // Usable now: profession books (trained prof) and food. Mana
-              // drinks and unknown-prof books stay disabled with a tooltip.
-              const useOk = uprof || isFood;
+              // Usable now: profession books (trained prof), food, and mana
+              // drinks (v0.11.0). Unknown-prof books stay disabled.
+              const useOk = uprof || isFood || isMana;
               const useTitle = useOk ? '' : ' disabled title="' + esc(
-                isMana
-                  ? 'mana is not implemented yet'
-                  : item.use.prof + ' is not available in this prototype'
+                item.use.prof + ' is not available in this prototype'
               ) + '"';
               actions += '<button data-action="useitem" data-key="' + esc(key) + '"' +
                 useTitle + '>Use</button> ';
@@ -759,6 +769,21 @@
       render();
       return;
     }
+    // Mana drink (v0.11.0): start the mana-over-time buff (mages only).
+    if (item.use && typeof item.use.mana === 'number') {
+      const d = Mechanics.useDrink(p, item);
+      if (!d.ok) {
+        log('Cannot use ' + item.name + ': ' + d.reason + '.', 'log-bad');
+        renderLog();
+        return;
+      }
+      if (d.replaced) log('You set down what you were drinking.');
+      log('You drink a ' + item.name + '. (+' + item.use.mana + ' mana over ' +
+        item.use.sec + 's)', 'log-item');
+      save();
+      render();
+      return;
+    }
     const r = Mechanics.useProfessionBook(p, item, GameData.professionById);
     if (!r.ok) {
       log('Cannot use ' + item.name + ': ' + r.reason + '.', 'log-bad');
@@ -921,18 +946,23 @@
       mBar.style.transition = 'width 250ms linear';
     });
 
-    // Rage row + skill buttons (class features).
-    const hasRage = !!p.class;
-    $('#combat-rage-row').classList.toggle('hidden', !hasRage);
+    // Resource row (Rage for warriors, Mana for mages) + skill buttons.
+    const hasResource = !!p.class;
+    $('#combat-resource-row').classList.toggle('hidden', !hasResource);
+    const isMage = p.class === 'mage';
+    $('#combat-resource-label').textContent = isMage ? 'Mana' : 'Rage';
+    $('#combat-resource-bar').classList.toggle('hp-mana', isMage);
+    $('#combat-resource-bar').classList.toggle('hp-rage', !isMage);
     const skillWrap = $('#combat-skills');
-    if (hasRage && p.skills.length) {
+    if (hasResource && p.skills.length) {
       skillWrap.classList.remove('hidden');
       skillWrap.innerHTML = p.skills.map(function (id) {
         const s = GameData.skillById(id);
         if (!s) return '';
+        const cost = s.manaCost ? s.manaCost + ' mana' : s.rageCost;
         return '<button data-action="useskill" data-skill="' + esc(s.id) + '" title="' +
           esc(s.desc) + '">' + iconImg(s.icon, s.name) + ' ' + esc(s.name) +
-          ' <span class="skill-rage">' + s.rageCost + '</span></button>';
+          ' <span class="skill-rage">' + cost + '</span></button>';
       }).join('');
     } else {
       skillWrap.classList.add('hidden');
@@ -958,12 +988,19 @@
     $('#combat-player-bar').style.width = Math.max(0, s.playerHp / pMax * 100) + '%';
     $('#combat-mob-bar').style.width = Math.max(0, s.mobHp / mobMax * 100) + '%';
 
+    if (p.class === 'mage') {
+      const mMax = Mechanics.manaMax(p);
+      $('#combat-resource-text').textContent = (p.mana || 0) + '/' + mMax;
+      $('#combat-resource-bar').style.width =
+        Math.max(0, Math.min(100, (p.mana || 0) / mMax * 100)) + '%';
+    } else if (p.class) {
+      $('#combat-resource-text').textContent = s.rage + '/' + Mechanics.CONFIG.rageMax;
+      $('#combat-resource-bar').style.width = (s.rage / Mechanics.CONFIG.rageMax * 100) + '%';
+    }
     if (p.class) {
-      $('#combat-rage').textContent = s.rage + '/' + Mechanics.CONFIG.rageMax;
-      $('#combat-rage-bar').style.width = (s.rage / Mechanics.CONFIG.rageMax * 100) + '%';
       document.querySelectorAll('#combat-skills button[data-action="useskill"]').forEach(function (btn) {
         const skill = GameData.skillById(btn.dataset.skill);
-        btn.disabled = !skill || !Mechanics.canUseSkill(s, skill);
+        btn.disabled = !skill || !Mechanics.canUseSkill(s, skill, p);
       });
     }
   }
@@ -1206,6 +1243,9 @@
     const cls = GameData.classById(pickedClass);
     const race = GameData.raceById(pickedRace);
     p.skills = (cls.startingSkills || []).slice();
+    // Mages begin with a full mana pool (v0.11.0); others carry none.
+    p.mana = pickedClass === 'mage' ? Mechanics.manaMax(p) : 0;
+    p.drink = null;
     save();
     $('#creation-overlay').classList.add('hidden');
     log('Welcome, ' + p.name + ' the ' + (race ? race.name + ' ' : '') + cls.name + '!',
@@ -1311,9 +1351,10 @@
       log('Talk to the people below, or fight the creatures of the valley.');
     }
     showView('location');
-    // One-second idle tick: passive out-of-combat regen (v0.10.0) plus ore
-    // node respawn countdowns (location view only). Regen runs on every
-    // non-combat view; the feed buff's absolute `until` survives reloads.
+    // One-second idle tick: passive out-of-combat regen (v0.10.0; mana for
+    // mages in v0.11.0) plus ore node respawn countdowns (location view
+    // only). Regen runs on every non-combat view; buff `until` timestamps
+    // survive reloads.
     setInterval(function () {
       if (combat) return;
       const r = Mechanics.regenTick(state.player);
@@ -1321,7 +1362,11 @@
         log('You finish your meal.');
         renderLog();
       }
-      if (r.healed > 0 || r.feedDone) {
+      if (r.drinkDone) {
+        log('You finish your drink.');
+        renderLog();
+      }
+      if (r.healed > 0 || r.manaRestored > 0 || r.feedDone || r.drinkDone) {
         save();
         renderHeader();
       }

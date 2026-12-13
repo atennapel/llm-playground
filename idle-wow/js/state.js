@@ -25,6 +25,8 @@ window.GameState = (function () {
         xp: 0,
         hp: 100, // maxHp(1); kept in sync by mechanics.applyXp / regenTick
         feed: null, // active food buff { perSec, hpLeft, frac, until } | null (v0.10.0)
+        mana: 0, // mages only (v0.11.0); kept in sync by applyXp / regenTick / useSkill
+        drink: null, // active drink buff { perSec, manaLeft, frac, until } | null (v0.11.0)
         money: 0, // copper
         inventory: {}, // item key -> count (unequipped items only)
         equipment: newEquipment(), // slot -> item key | null
@@ -109,6 +111,10 @@ window.GameState = (function () {
     // Feed buff added in v0.10.0 (passive regen + food). No SAVE_VERSION
     // bump — old saves simply start without an active buff.
     if (typeof s.player.feed === 'undefined') s.player.feed = null;
+    // Mana + drink buff added in v0.11.0 (Mage class). No SAVE_VERSION bump —
+    // existing (warrior) characters simply carry an empty mana pool.
+    if (typeof s.player.mana !== 'number') s.player.mana = 0;
+    if (typeof s.player.drink === 'undefined') s.player.drink = null;
     s.version = SAVE_VERSION;
   }
 

@@ -66,12 +66,13 @@ CSS animations; ticks still run).
 - Further locations/zones beyond the two (the Northshire Valley exit stays
   locked; no data for it yet).
 - Spirit healing services, auction house, bag slots, item quality tiers, set
-  bonuses, enchantments. Item "use" effects exist only for profession books
-  (§5.12). Class trainers are implemented for the player's own class only
-  (§5.10).
+  bonuses, enchantments. Item "use" effects exist for profession books
+  (§5.12), food, and mana drinks (§5.7). Class trainers are implemented for
+  Warrior and Mage only (§5.10).
 - Sound; animated art.
 - Accounts, servers, multiplayer, analytics.
-- More than one class, talent trees, higher skill ranks.
+- Talent trees, higher skill/spell ranks, and classes beyond Warrior and
+  Mage (v0.11.0).
 
 ## 3. Data source: Wowhead Forever
 
@@ -111,8 +112,9 @@ requests and prefer direct page loads.
 - **8 quest givers** (Marshal McBride, Deputy Willem, Eagan Peltskinner,
   Brother Paxton, Priestess Anetta, Drusilla La Salle, Milly Osworth, Tordrin
   Sternblade),
-- **trainers** (Khelden Bremen — warrior trainer, implemented; Llane Beshere,
-  Jorik Kerridan, Brother Sammuel, Riley Peltskinner, Nancy Songflower) and
+- **trainers** (Khelden Bremen — mage trainer, implemented; Llane Beshere —
+  warrior trainer, implemented; Jorik Kerridan, Brother Sammuel, Riley Peltskinner,
+  Nancy Songflower) and
   **vendors/repairers** (Janos Hammerknuckle, Brother Danil, Dermot Johns,
   Godric Rothgar, Dane Winslow) — talkable; other services not implemented,
 - **mobs** of the Northshire valley: kobolds (Vermin, Worker, Laborer, Miner),
@@ -203,11 +205,14 @@ Quest lifecycle: `available → active → ready → completed`.
 
 Clicking `[Fight]` on a mob opens an **interactive combat overlay**. Combat
 advances one tick at a time (default 700 ms, `combatTickMs`) so the player can
-spend Rage on skills between blows:
+spend their class resource (Rage / Mana) on skills between blows:
 
 1. Each tick: the player auto-attacks (`dmg = (6 + 2×playerLevel) + rand(0..4)`,
-   + Rage buff if active), gains `ragePerHit` (10) Rage, then the mob acts
-   (`dmg = mobDamage + rand(0..2)`, subject to stun/miss/slow debuffs).
+   + Rage buff if active; mages deal the same base damage and may fight with
+   the shared `weapon` slot or unarmed), warriors gain `ragePerHit` (10) Rage,
+   then end-of-tick effects run (Rend bleed, Fireball burn, Arcane Missiles
+   channel), and finally the mob acts (`dmg = mobDamage + rand(0..2)`, subject
+   to stun/miss/slow debuffs — **rooted mobs skip their attack**).
 2. End-of-tick effects: Rend bleeds the mob, buff/debuff durations tick down.
 3. Combat ends when a combatant reaches 0 HP, or after 12 rounds (withdraw).
 4. **Victory:** gain XP and loot (see 5.5); mob is "defeated" (mobs are
@@ -215,11 +220,14 @@ spend Rage on skills between blows:
 5. **Defeat:** player retreats; HP is set to 25% of max.
 6. **Withdraw** (button): keeps whatever HP the session left the player with.
 
-Overlay controls: skill buttons (gated by `canUseSkill` — rage cost, once-per-
-fight limits), `[Fast ⏩]` speed toggle (90 ms ticks), `[Withdraw]`, and
-`[Continue]` once the session ends. Rage resets to 0 at the start of every
-fight and caps at `rageMax` (100). All outcomes are applied to persistent
-state (XP, loot, quest progress, HP) exactly once when the session ends.
+Overlay controls: skill buttons (gated by `canUseSkill` — resource cost,
+once-per-fight limits), `[Fast ⏩]` speed toggle (90 ms ticks), `[Withdraw]`,
+and `[Continue]` once the session ends. Rage resets to 0 at the start of
+every fight and caps at `rageMax` (100); mages start every fight at **full
+mana** and mana does not regenerate in combat (cap `manaMax`, §5.10). The
+resource row is class-driven: red Rage bar or blue Mana bar with a label.
+All outcomes are applied to persistent state (XP, loot, quest progress, HP)
+exactly once when the session ends.
 
 Initial formulas (tunable constants in one config block):
 
@@ -251,7 +259,8 @@ Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 
 - XP threshold to go from level L to L+1: `200 × L` (Lv1→2: 200, Lv2→3: 400,
   …). Tunable.
-- On level up: full HP restore, max HP +10, damage +2 (per §5.4 formulas).
+- On level up: full HP restore, max HP +10, damage +2 (per §5.4 formulas);
+  mages also refill mana to full (v0.11.0).
 - Level-up is logged.
 
 ### 5.7 Recovery: passive regen and food
@@ -260,8 +269,9 @@ The prototype has no death penalty beyond the 25% HP retreat rule, and no
 `[Rest]` button (removed in v0.10.0): recovery is passive and item-driven.
 
 - **Passive regen**: out of combat only, the player regenerates
-  `max(1, 1% of max HP)` per second, in every location. Regen never runs
-  during combat (the one-second idle tick guards on the combat session).
+  `max(1, 1% of max HP)` per second, in every location. Mages additionally
+  regenerate mana `max(1, 1% of max mana)` per second (v0.11.0). Regen never
+  runs during combat (the one-second idle tick guards on the combat session).
 - **Food**: edibles have a `use: { hp, sec }` effect — a heal-over-time buff
   (`Mechanics.useFood`). Using food at full HP is refused ("you are already at
   full health"); using food while feeding replaces the active buff. The buff
@@ -270,9 +280,13 @@ The prototype has no death penalty beyond the 25% HP retreat rule, and no
   (`until`), so it survives reloads: an expired buff pays out its remainder on
   the next tick and logs "You finish your meal." While feeding, the header
   shows `HP x/y (+N/s)`.
-- **Drinks**: `{ mana, sec }` effects exist in data only — the inventory Use
-  button is disabled with a "mana is not implemented yet" tooltip until the
-  Mage class lands (§ future work).
+- **Drinks (v0.11.0)**: `{ mana, sec }` effects work exactly like food — a
+  mana-over-time buff (`Mechanics.useDrink`), but **mages only** (other
+  classes are refused: "only mages can drink for mana"). Refused at full
+  mana; a second drink replaces the first; ticks whole mana via a fractional
+  accumulator, caps at max, and survives reloads via the same absolute-`until`
+  scheme as `player.feed` (stored as `player.drink`). While drinking, the
+  header shows `Mana x/y (+N/s)`.
 
 ### 5.8 Exits and travel
 
@@ -300,7 +314,7 @@ overlay asks for:
 - **Gender** (male / female radio, required).
 - **Race** (card buttons; **Human** only for now, required). Data-driven from
   the `races` array; no racial traits yet (sets up future `reqrace`).
-- **Class** (card buttons; Warrior only for now, required).
+- **Class** (card buttons; Warrior and Mage, required).
 
 `[Begin Adventure]` is disabled until all four are filled. On confirm, the
 player gets the class's `startingSkills` and the header shows
@@ -311,11 +325,13 @@ choosing. Existing saves without a `race` are migrated to `'human'`.
 
 - **Classes** (data-driven): id, name, icon (local Wowhead class-icon image),
   resource, description, `startingSkills`. Warrior: resource **Rage**, starts
-  with Heroic Strike.
-- **Skills** belong to a class and have: `reqLevel`, `rageCost`,
-  `priceCopper` (trainer price), icon (local Wowhead spell-icon image), and an
-  effect understood by `mechanics.useSkill`. Eight Warrior skills are
-  implemented (values scaled from Wowhead Forever rank-1 abilities):
+  with Heroic Strike. Mage (v0.11.0): resource **Mana**, starts with Fireball
+  and Frost Armor.
+- **Skills** belong to a class and have: `reqLevel`, `rageCost` (warriors) or
+  `manaCost` (mages), `priceCopper` (trainer price), icon (local Wowhead
+  spell-icon image), and an effect understood by `mechanics.useSkill`. Eight
+  Warrior skills are implemented (values scaled from Wowhead Forever rank-1
+  abilities):
 
 | Skill | Lv | Rage | Price | Effect |
 |---|---|---|---|---|
@@ -328,11 +344,37 @@ choosing. Existing saves without a `race` are migrated to `'human'`.
 | Sunder Armor | 10 | 15 | 100c | +2 persistent damage on mob (stacks 3×) |
 | Demoralizing Shout | 14 | 10 | 150c | −3 mob damage, debuff |
 
+- **Mana (mages, v0.11.0)**: pool = `100 + 10×(level−1)`
+  (`Mechanics.maxMana`), shown in the header (`Mana x/y`; hidden for
+  non-mages). Fights start at full mana; mana does **not** regenerate in
+  combat; out of combat it regens `max(1, 1% of max mana)`/s alongside HP
+  (§5.7); level-ups refill it (§5.6). Spell costs live in `manaCost`
+  (`useSkill` deducts them; skill buttons disable when short).
+
+- **Mage spells** (rank 1; damage ranges captured from the Wowhead Forever
+  spellbook pages — fixed rolls, no weapon scaling):
+
+| Spell | Lv | Mana | Price | Effect |
+|---|---|---|---|---|
+| Fireball | 1 | 30 | free (starting) | 15–23 fire + burn 2/round ×5 |
+| Frost Armor | 1 | 60 | free (starting) | +30 armor for the battle |
+| Frostbolt | 4 | 25 | 50c | 18–21 frost + slow 40% ×5 rounds |
+| Fire Blast | 6 | 40 | 100c | 27–35 fire, instant |
+| Arcane Missiles | 8 | 85 | 200c | channel 22–28 arcane ×3 rounds |
+| Frost Nova | 10 | 55 | 300c | 21–24 frost + root ×5 rounds |
+
+  New session mechanics: `burnTicks` (Fireball DoT), `channelTicks`
+  (Arcane Missiles per-round damage), `rootTicks` (rooted mobs skip their
+  attack), `armorBonus` (Frost Armor stacks additively with equipped armor
+  inside the existing 30% mitigation cap). Tuition prices are invented — see
+  `docs/TODO.md`.
+
 - **Trainers:** an NPC with `trainsClass` matching the player's class shows a
-  skill shop in its dialog: icon, name, level requirement, rage cost, price,
-  and description per skill. Buttons are disabled (or replaced by "✓ Learned" /
-  "Requires level N") based on state. Buying deducts copper and adds the skill
-  to the player.
+  skill shop in its dialog: icon, name, level requirement, resource cost
+  (rage or mana), price, and description per skill. Buttons are disabled (or
+  replaced by "✓ Learned" / "Requires level N") based on state. Buying
+  deducts copper and adds the skill to the player. Warrior: Llane Beshere
+  (abbey) and Lyria Du Lac (Goldshire); Mage: Khelden Bremen (abbey).
 
 ### 5.11 Vendors, equipment, and durability
 
@@ -549,7 +591,7 @@ kept as metadata. Icons are local paths under `assets/icons/` (downloaded from
   "use": { "prof": "mining", "skillGain": 2 }  // profession-book effect (§5.12)
   // Edibles instead carry a consumption effect (§5.7):
   //   "use": { "hp": 61, "sec": 18 }     food: heal-over-time buff
-  //   "use": { "mana": 151, "sec": 18 }  drink: data-only until Mage lands
+  //   "use": { "mana": 151, "sec": 18 }  drink: mana-over-time buff (mages only)
 }
 ```
 
@@ -577,7 +619,8 @@ Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
   "description": "Adaptable and ambitious. …"
 }
 
-// skills[]  (values scaled from Wowhead Forever rank-1 abilities)
+// skills[]  (warrior values scaled from Wowhead Forever rank-1 abilities;
+//            mage values captured from the Forever-tuned spellbook pages)
 {
   "id": "rend",
   "name": "Rend",
@@ -585,7 +628,7 @@ Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
   "wowheadId": 772,              // spell id on wowhead.com/forever
   "class": "warrior",
   "reqLevel": 4,
-  "rageCost": 10,
+  "rageCost": 10,               // warrior skills: rageCost; mage spells: manaCost
   "priceCopper": 25,             // trainer price; 0 = starting skill
   "desc": "Wounds the target…",
   "effect": { "type": "rend", "damage": 5, "ticks": 3 }
@@ -594,7 +637,10 @@ Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
 
 Effect types understood by `mechanics.useSkill`: `heroic-strike`, `buff`
 (battle-shout), `rend`, `charge` (stun), `thunderclap` (slow), `hamstring`
-(slow), `sunder` (armor reduce), `demoralizing` (mob damage down).
+(slow), `sunder` (armor reduce), `demoralizing` (mob damage down); mage
+(v0.11.0): `fireball` (direct + burn DoT), `frostarmor` (battle armor),
+`frostbolt` (direct + slow), `fireblast` (instant direct), `arcane-missiles`
+(multi-round channel), `frostnova` (direct + root).
 
 ### 6.6 Profession and ore node
 
@@ -648,6 +694,8 @@ Value (JSON):
     "xp": 0,
     "hp": 100,
     "feed": null,                // active food buff { perSec, hpLeft, frac, until } | null (v0.10.0)
+    "mana": 0,                   // current mana; mages only (v0.11.0)
+    "drink": null,               // active drink buff { perSec, manaLeft, frac, until } | null (v0.11.0)
     "money": 0,                  // copper
     "inventory": { "melted-candle": 2 },
     "equipment": { "weapon": "bastard-sword" },  // slot => item key
@@ -679,7 +727,8 @@ Value (JSON):
   multi-location) default to `northshire-abbey`, and saves without
   `player.race` (pre-v0.9.0) default to `human` — both backfilled in
   `migrate()` without a SAVE_VERSION bump. Saves without `player.feed`
-  (pre-v0.10.0) default to `null`, likewise backfilled.
+  (pre-v0.10.0) default to `null`, likewise backfilled. Saves without
+  `player.mana`/`player.drink` (pre-v0.11.0) default to `0`/`null`, likewise.
 - Max HP and damage are derived from level (not saved).
 
 ## 7. UI specification
@@ -732,7 +781,8 @@ screen and blocks the game behind it.
 
 The most recent log line is also pinned in a banner at the top of the screen
 (color-matched). On narrow screens the People/Creatures columns stack
-vertically.
+vertically. The header also shows `Mana x/y` for mages (hidden for warriors,
+v0.11.0), reading `Mana x/y (+N/s)` while a drink feeds.
 
 ### 7.2 NPC dialog view (replaces location view)
 
@@ -931,7 +981,8 @@ Quest givers (cluster coords ≈ x 47–52, y 39–43):
 | 9296 | Milly Osworth | 50.6, 39.4 | Milly's Harvest (3904), Grape Manifest (3905) |
 | 248415 | Tordrin Sternblade | 51.2, 40.8 | Shhh! We're Hunting Kobolds (91772) *(Forever addition; also trainer)* |
 
-Trainers: 198 Khelden Bremen (49.6, 39.4), 911 Llane Beshere (50.2, 42.2),
+Trainers: 198 Khelden Bremen (49.6, 39.4, `<Mage Trainer>` — mage skill shop),
+911 Llane Beshere (50.2, 42.2, `<Warrior Trainer>` — warrior skill shop),
 915 Jorik Kerridan (50.4, 40.0), 925 Brother Sammuel (50.2, 42.0), 247227
 Riley Peltskinner (47.0, 39.8), 247223 Nancy Songflower (52.4, 43.8),
 247226 Kelsey Fargo (47.2, 32.6, `<Junior Mining Trainer>` — teaches Mining,
@@ -1024,8 +1075,11 @@ scope).
       progress increments quest 7.
 - [x] Withdraw keeps session HP; defeat sets HP to 25%. (Rest was removed in
       v0.10.0 — recovery is passive regen + food, §5.7.)
-- [x] Khelden Bremen shows the Warrior skill shop; level/affordability gating;
-      buying deducts copper and adds the skill.
+- [x] Warrior skill tree: Heroic Strike free at creation; buy Rend, Charge,
+      Thunder Clap, Hamstring, Battle Shout, Sunder Armor, Demoralizing Shout
+      from a trainer; level/affordability gating; buying deducts copper and
+      adds the skill. Llane Beshere (abbey) and Lyria Du Lac (Goldshire) open
+      the warrior shop; Khelden Bremen is now the `<Mage Trainer>`.
 - [x] Collecting 8 Tough Wolf Meat from Timber Wolves completes quest 33.
 - [x] Reward choice presented on turn-in; chosen item enters inventory.
 - [x] Level up at 200 XP: full heal, stats increase, log message.
@@ -1052,8 +1106,18 @@ scope).
       HP is refused (item kept); a second meal replaces the first; an active
       feed survives reloads and pays its remainder at expiry ("You finish your
       meal.").
-- [x] Drinks: inventory Use button disabled with "mana is not implemented
-      yet" tooltip; mana `use` effects are data-only.
+- [x] Mage class (v0.11.0): creation card with real class icon; header shows
+      `Mana x/y` (hidden for warriors); fight start = full mana; spell buttons
+      show mana cost and disable when short; no in-combat regen; OOC regen
+      runs alongside HP; level-up refills. Khelden Bremen `<Mage Trainer>`
+      sells Frostbolt/Fire Blast/Arcane Missiles/Frost Nova (Fireball + Frost
+      Armor are free starting skills). Combat effects: Fireball burn ticks,
+      Frost Armor battle-armor line, Frostbolt slow, Fire Blast instant,
+      Arcane Missiles per-round channel ticks, Frost Nova root (rooted mob
+      never attacks).
+- [x] Drinks: Use enabled in inventory (mages); refused at full mana and for
+      non-mages; mana-over-time ticks with header `(+N/s)`; second drink
+      replaces the first; item consumed on use.
 - [ ] Quest chain 15 → 21 (req 15) → 54 (req 21): 54 is accepted at the
       abbey, turned in at Marshal Dughan in Goldshire → Pikeman Shield.
 - [ ] Goldshire vendors work: Farley (food/drink), Tharynn (supplies/tools),

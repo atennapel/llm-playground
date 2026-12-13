@@ -54,28 +54,24 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   accumulator, stacks with passive regen, caps at max, and survives reloads
   via an absolute `until` timestamp (expired buff pays its remainder, logs
   "You finish your meal."). Header shows `HP x/y (+N/s)` while feeding.
-  Drinks carry `use: { mana, sec }` — data only; the inventory Use button is
-  disabled with a "mana is not implemented yet" tooltip until the Mage class
-  lands. Tough Wolf Meat skipped (quest item). See the Recovery & food section
+  Drinks carry `use: { mana, sec }` — data only at the time (their Use button
+  was disabled); activated in v0.11.0 with the Mage class (§ Mage below).
+  Tough Wolf Meat skipped (quest item). See the Recovery & food section
   below for value provenance.
-- [ ] **New class: Mage (mana-based)** — the game currently has exactly one
-  class (warrior, resource: Rage). Add Mage:
-  - Class data in the base JSON (`classes` array): id `mage`, resource Mana,
-    icon + description; the creation overlay already maps `DATA.classes`, so
-    the card should appear automatically (verify pickclass with two classes).
-  - Mana mechanics parallel to rage: a mana pool sized by level, **passive
-    regeneration** (hook the same tick as the OOC HP regen; decide in/out of
-    combat rates), and spell costs.
-  - Spells: Mage starting spell(s) + trainer-taught spells (Fireball,
-    Frostbolt, …) as `skills`-style data with mana costs; reuse the combat
-    overlay's `useskill` buttons. Needs a **Mage trainer NPC** — check
-    wowhead.com/forever for an Elwynn/Goldshire mage trainer (none captured
-    yet; warrior's is Lyria Du Lac 913).
-  - Drinks regenerate mana faster: extend the food/drink `use` effect above
-    with a `mana` restore/boost (Dalaran Sharp, Ice Cold Milk, Refreshing
-    Spring Water are the natural candidates).
-  - Design decision pending: Mage auto-attack weapon (staff? starts with one?)
-    and whether warriors/mages share the `weapon` slot.
+- [x] **New class: Mage (mana-based)** — DONE in v0.11.0: `classes.mage`
+  (resource Mana, Wowhead class id 8, real class icon), creation card, and
+  `player.mana` pool `100 + 10×(level−1)` (full at fight start, OOC passive
+  regen `max(1, 1% max mana)`/s, **no** in-combat regen, refilled on
+  level-up). Six rank-1 spells with mana costs: Fireball + Frost Armor are
+  free starting skills; Frostbolt (Lv 4), Fire Blast (Lv 6), Arcane Missiles
+  (Lv 8, channel), Frost Nova (Lv 10, root) are bought from **Khelden
+  Bremen, now `<Mage Trainer>`** — the warrior shop moved to **Llane
+  Beshere, `<Warrior Trainer>`**. New combat mechanics: burn DoT, arcane
+  channel ticks, root (rooted mobs skip their attack), battle-long +30
+  armor. Drinks now work (`Mechanics.useDrink`, mages only — the inventory
+  Use button is enabled). Mage auto-attack: shared `weapon` slot (staff),
+  base damage works unarmed. See the **Mage (v0.11.0)** section below for
+  invented values and follow-ups.
 - [x] **Race selection at character creation** — DONE in v0.9.0: `races`
   array in the base data (Human only, Wowhead race id 1), race picker in the
   creation overlay, `player.race` in the save with a migrate default
@@ -103,6 +99,40 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   above (either order works; the switcher is most useful once ≥2 classes
   exist).
 
+## Mage (v0.11.0)
+
+- [ ] **Spell tuition prices invented** — Wowhead Forever trainer pages do
+  not document per-spell tuition. Frostbolt 50c, Fire Blast 100c, Arcane
+  Missiles 200c, Frost Nova 300c are invented (Fireball and Frost Armor are
+  free starting skills, price 0). Verify against the real game.
+- [ ] **Khelden Bremen repurposed as `<Mage Trainer>`** — our own v0.3.0
+  extraction had him as a Warrior Trainer (likely correct for the real game).
+  The warrior shop moved to Llane Beshere (911), whom the data previously
+  listed as a plain "Trainer" with no `trainsClass`. If Wowhead Forever names
+  a real Elwynn mage trainer, prefer that NPC instead.
+- [ ] **Mana pool & regen constants invented** — pool `100 + 10×(level−1)`
+  and OOC regen `max(1, 1% of max mana)`/s mirror the HP model
+  (`CONFIG.baseMana` / `manaPerLevel` / `manaRegenPctPerSec` /
+  `manaRegenMinPerTick`); Wowhead Forever documents none of these. Verify.
+- [ ] **No in-combat mana regen; full mana at fight start and on level-up** —
+  design decisions (resource management is the mage's tension; the class
+  blurb leans into it). Verify against the real game.
+- [ ] **Spells roll fixed damage ranges, no weapon scaling** — the ranges come
+  from the Forever-tuned spellbook pages
+  (wowhead.com/forever/changes/spellbook/mage/…), but casts ignore weapon /
+  spell power entirely (mages auto-attack with the shared `weapon` slot and
+  deal base damage even unarmed). No spell-power system yet. Verify the real
+  scaling model.
+- [ ] **Mage follow-ups** — only rank 1 is implemented (the full 54-spell
+  Forever spellbook was captured; rank 2s are pending data work); Conjure
+  Water / Conjure Food rituals not implemented; drinks are **mages-only**
+  (`useDrink` refuses other classes — Classic may allow any class to drink
+  mana items; verify); all six spells are taught at the abbey regardless of
+  level-content zones (higher-level spell teachers come with later zones);
+  Frost Armor's +30 armor stacks additively with equipped armor inside the
+  existing 30% mitigation cap (implementation detail, value itself is
+  captured Forever data).
+
 ## Recovery & food (v0.10.0)
 
 - [ ] **Passive regen rate = 1% max HP/s (min 1)** — invented for pacing;
@@ -117,8 +147,9 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   `{mana: 151, sec: 18}`. Verify whether Forever reuses Classic values.
 - [ ] **Forever-side drink hints not used** — the Forever milk page hints
   `manargn: 130` and spring water `53` (regen-while-drinking amounts?), plus
-  a 1000 ms cooldown; ignored in favor of the Classic heal-over-time model.
-  Revisit when mana lands with the Mage class.
+  a 1000 ms cooldown; ignored in favor of the Classic heal-over-time model
+  (which is what landed in v0.11.0 — `Mechanics.useDrink`). Still unused;
+  revisit if Forever's drink model turns out to differ.
 - [ ] **Tough Wolf Meat (750) skipped** — edible in real WoW but a quest item
   here (Q33 objective); no `use` effect. Revisit with the quest-item bugs.
 
@@ -232,9 +263,11 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   Morgaine the Sly 99, Teremus the Devourer 7846, Wandering Swordsman 203079)
   are not in the roster; the prototype has no elite/rare flag.
 - [ ] **Other-class trainers skipped** — Goldshire has trainers for classes
-  beyond warrior; only warrior data exists, so Lyria Du Lac is the only
-  trainable trainer. (Tordrin Sternblade 248415 stays a questgiver, per his
-  Northshire implementation.)
+  beyond warrior; none are trainable there (there is no mage trainer in
+  Goldshire — the mage trainer is Khelden Bremen at the abbey). Trainable
+  today: warrior (Llane Beshere + Lyria Du Lac) and mage (Khelden Bremen).
+  (Tordrin Sternblade 248415 stays a questgiver, per his Northshire
+  implementation.)
 - [ ] **Spirit Healer 6491 excluded from Goldshire** — wowheadId already used
   by the Northshire spirit healer; flat lookups would be ambiguous. Revisit
   if per-location spirit healers matter.

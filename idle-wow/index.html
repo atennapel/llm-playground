@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Idle WoW — Elwynn Forest</title>
-  <link rel="stylesheet" href="css/style.css?v=0.10.0">
+  <link rel="stylesheet" href="css/style.css?v=0.11.0">
 </head>
 <body>
   <header id="status-bar">
@@ -16,6 +16,7 @@
     <div class="status-right">
       <span id="hdr-level"></span>
       <span id="hdr-hp"></span>
+      <span id="hdr-mana" class="hidden"></span>
       <span id="hdr-xp"></span>
       <span id="hdr-money"></span>
       <button id="btn-reset" class="btn-small" data-action="reset">Reset</button>
@@ -27,7 +28,7 @@
   <main>
     <section id="view-location" class="view">
       <figure id="loc-picture">
-        <img src="assets/northshire-abbey.jpg?v=0.10.0" alt="Northshire Abbey, Elwynn Forest" width="1280" height="720">
+        <img src="assets/northshire-abbey.jpg?v=0.11.0" alt="Northshire Abbey, Elwynn Forest" width="1280" height="720">
         <figcaption>Northshire Abbey, Elwynn Forest</figcaption>
       </figure>
       <p id="loc-description" class="description"></p>
@@ -135,10 +136,10 @@
           <div class="hp-bar"><div class="hp-fill hp-you" id="combat-player-bar"></div></div>
           <span class="fighter-hp" id="combat-player-hp"></span>
         </div>
-        <div class="fighter hidden" id="combat-rage-row">
-          <span class="fighter-name">Rage</span>
-          <div class="hp-bar"><div class="hp-fill hp-rage" id="combat-rage-bar"></div></div>
-          <span class="fighter-hp" id="combat-rage"></span>
+        <div class="fighter hidden" id="combat-resource-row">
+          <span class="fighter-name" id="combat-resource-label">Rage</span>
+          <div class="hp-bar"><div class="hp-fill hp-rage" id="combat-resource-bar"></div></div>
+          <span class="fighter-hp" id="combat-resource-text"></span>
         </div>
         <div class="fighter">
           <span class="fighter-name" id="combat-mob-name"></span>
@@ -186,10 +187,10 @@
     </div>
   </div>
 
-  <script src="js/version.js?v=0.10.0"></script>
-  <script src="js/data.js?v=0.10.0"></script>
-  <script src="js/state.js?v=0.10.0"></script>
-  <script src="js/mechanics.js?v=0.10.0"></script>
-  <script src="js/ui.js?v=0.10.0"></script>
+  <script src="js/version.js?v=0.11.0"></script>
+  <script src="js/data.js?v=0.11.0"></script>
+  <script src="js/state.js?v=0.11.0"></script>
+  <script src="js/mechanics.js?v=0.11.0"></script>
+  <script src="js/ui.js?v=0.11.0"></script>
 </body>
 </html>

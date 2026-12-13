@@ -38,7 +38,12 @@ window.Mechanics = (function () {
     mineToolKey: 'mining-pick', // the one required tool
     // Recovery & food (v0.10.0)
     regenPctPerSec: 0.01,   // passive OOC regen: 1% of max HP per tick…
-    regenMinPerTick: 1      // …but at least 1 HP so low levels regen too
+    regenMinPerTick: 1,     // …but at least 1 HP so low levels regen too
+    // Mana (v0.11.0, Mage class)
+    baseMana: 100,          // maxMana = 100 + 10×(level−1), mages only
+    manaPerLevel: 10,
+    manaRegenPctPerSec: 0.01, // OOC mana regen mirrors HP regen…
+    manaRegenMinPerTick: 1    // …min 1/tick. No mana regen in combat.
   };
 
   function randInt(rng, min, max) {
@@ -49,6 +54,16 @@ window.Mechanics = (function () {
 
   function maxHp(level) {
     return CONFIG.baseHp + CONFIG.hpPerLevel * (level - 1);
+  }
+
+  function maxMana(level) {
+    return CONFIG.baseMana + CONFIG.manaPerLevel * (level - 1);
+  }
+
+  // Mages only (v0.11.0): every other class has no mana pool (0), so the
+  // combat overlay hides the resource row and drinks refuse non-mages.
+  function manaMax(player) {
+    return player && player.class === 'mage' ? maxMana(player.level) : 0;
   }
 
   function xpNeeded(level) {
@@ -93,8 +108,12 @@ window.Mechanics = (function () {
       demoralPct: 0, demoralTicks: 0,
       sunderStacks: 0, sunderPct: 0,
       chargeUsed: false,
+      burnTicks: 0, burnDmg: 0,                   // Fireball DoT (v0.11.0)
+      channelTicks: 0, channelMin: 0, channelMax: 0, // Arcane Missiles
+      rootTicks: 0,                               // Frost Nova root
       // buffs on the player
-      shoutPct: 0, shoutTicks: 0
+      shoutPct: 0, shoutTicks: 0,
+      armorBonus: 0                               // Frost Armor (v0.11.0)
     };
   }
 
@@ -164,7 +183,8 @@ window.Mechanics = (function () {
     let d = CONFIG.mobDmgBase + mob.maxLevel + randInt(rng, 0, CONFIG.mobDmgRoll);
     const reduction = Math.min(CONFIG.maxSlowReduction, session.slowPct + session.demoralPct);
     d = d * (1 - reduction);
-    d = d * (1 - armorMitigation(totalArmor(player, session.itemOf)));
+    d = d * (1 - armorMitigation(
+      totalArmor(player, session.itemOf) + (session.armorBonus || 0)));
     return Math.max(1, Math.round(d));
   }
 
@@ -187,6 +207,21 @@ window.Mechanics = (function () {
       lines.push({ text: 'Rend bleeds ' + mob.name + ' for ' + session.rendDmg + '.' });
     }
 
+    // Fireball burn (v0.11.0).
+    if (session.burnTicks > 0) {
+      session.mobHp -= session.burnDmg;
+      session.burnTicks -= 1;
+      lines.push({ text: mob.name + ' burns for ' + session.burnDmg + '.' });
+    }
+
+    // Arcane Missiles channel (v0.11.0).
+    if (session.channelTicks > 0) {
+      const cd = randInt(rng, session.channelMin, session.channelMax);
+      session.mobHp -= cd;
+      session.channelTicks -= 1;
+      lines.push({ text: 'Arcane Missiles hit ' + mob.name + ' for ' + cd + '.' });
+    }
+
     if (session.mobHp <= 0) {
       session.over = true;
       session.result = 'victory';
@@ -194,8 +229,11 @@ window.Mechanics = (function () {
       return lines;
     }
 
-    // Mob phase: stunned / missed / hits.
-    if (session.stunTicks > 0) {
+    // Mob phase: rooted / stunned / missed / hits.
+    if (session.rootTicks > 0) {
+      session.rootTicks -= 1;
+      lines.push({ text: mob.name + ' is rooted in place!' });
+    } else if (session.stunTicks > 0) {
       session.stunTicks -= 1;
       lines.push({ text: mob.name + ' is stunned!' });
     } else if (session.missTicks > 0 && rng() < session.missPct) {
@@ -238,10 +276,16 @@ window.Mechanics = (function () {
     return lines;
   }
 
-  // Can the player use this skill right now (rage + one-time limits)?
-  function canUseSkill(session, skill) {
+  // Can the player use this skill right now (resource + one-time limits)?
+  // Spells carry `manaCost` and spend the player's mana pool; warrior skills
+  // carry `rageCost` and spend the session's rage.
+  function canUseSkill(session, skill, player) {
     if (session.over) return false;
-    if (session.rage < (skill.rageCost || 0)) return false;
+    if (skill.manaCost) {
+      if (!player || (player.mana || 0) < skill.manaCost) return false;
+    } else if (session.rage < (skill.rageCost || 0)) {
+      return false;
+    }
     const eff = skill.effect || {};
     if (eff.type === 'charge' && session.chargeUsed) return false;
     if (eff.type === 'sunder' && session.sunderStacks >= (eff.maxStacks || 3)) return false;
@@ -251,11 +295,14 @@ window.Mechanics = (function () {
   // Applies a skill immediately (spends rage). Returns [{ text, cls }] lines,
   // or null if the skill cannot be used.
   function useSkill(session, skill, mob, player, rng) {
-    if (!canUseSkill(session, skill)) return null;
+    if (!canUseSkill(session, skill, player)) return null;
     const eff = skill.effect || {};
-    const known = ['damage', 'rend', 'charge', 'thunderclap', 'hamstring', 'buff', 'sunder', 'demoralize'];
+    const known = ['damage', 'rend', 'charge', 'thunderclap', 'hamstring', 'buff',
+      'sunder', 'demoralize', 'fireball', 'frostbolt', 'fireblast', 'frostnova',
+      'frostarmor', 'arcane-missiles'];
     if (known.indexOf(eff.type) === -1) return null;
-    session.rage -= skill.rageCost || 0;
+    if (skill.manaCost) player.mana -= skill.manaCost;
+    else session.rage -= skill.rageCost || 0;
     const lines = [];
 
     switch (eff.type) {
@@ -310,6 +357,60 @@ window.Mechanics = (function () {
         session.demoralTicks = eff.ticks;
         lines.push({ text: 'You demoralize ' + mob.name + ' — its attacks are weakened!' });
         break;
+      case 'fireball': {
+        const d = randInt(rng, eff.dmgMin, eff.dmgMax);
+        session.mobHp -= d;
+        session.burnTicks = eff.burnTicks;
+        session.burnDmg = eff.burnPerTick;
+        lines.push({
+          text: 'You cast ' + skill.name + ' — ' + mob.name + ' takes ' + d +
+            ' fire damage and ignites!', cls: 'log-good'
+        });
+        break;
+      }
+      case 'frostbolt': {
+        const d = randInt(rng, eff.dmgMin, eff.dmgMax);
+        session.mobHp -= d;
+        session.slowPct = eff.slowPct;
+        session.slowTicks = eff.ticks;
+        lines.push({
+          text: 'You cast ' + skill.name + ' — ' + mob.name + ' takes ' + d +
+            ' frost damage and is slowed!', cls: 'log-good'
+        });
+        break;
+      }
+      case 'fireblast': {
+        const d = randInt(rng, eff.dmgMin, eff.dmgMax);
+        session.mobHp -= d;
+        lines.push({
+          text: 'You blast ' + mob.name + ' with fire for ' + d + ' damage!',
+          cls: 'log-good'
+        });
+        break;
+      }
+      case 'frostnova': {
+        const d = randInt(rng, eff.dmgMin, eff.dmgMax);
+        session.mobHp -= d;
+        session.rootTicks = eff.rootTicks;
+        lines.push({
+          text: 'Frost Nova engulfs ' + mob.name + ' for ' + d +
+            ' damage — it is rooted in place!', cls: 'log-good'
+        });
+        break;
+      }
+      case 'frostarmor':
+        session.armorBonus = eff.armor;
+        lines.push({
+          text: 'Frost armor surrounds you (+' + eff.armor +
+            ' armor for the duration of the battle).'
+        });
+        break;
+      case 'arcane-missiles':
+        session.channelTicks = eff.ticks;
+        session.channelMin = eff.dmgMin;
+        session.channelMax = eff.dmgMax;
+        lines.push({ text: 'You unleash Arcane Missiles!' });
+        break;
       default:
         return null;
     }
@@ -338,8 +439,8 @@ window.Mechanics = (function () {
   }
 
   // ----- XP / leveling -----
-  // Mutates player { level, xp, hp }; returns number of levels gained.
-  // Level-up restores HP to the new maximum.
+  // Mutates player { level, xp, hp, mana }; returns number of levels gained.
+  // Level-up restores HP to the new maximum (and mana, for mages).
   function applyXp(player, amount) {
     player.xp += amount;
     let gained = 0;
@@ -348,7 +449,10 @@ window.Mechanics = (function () {
       player.level += 1;
       gained += 1;
     }
-    if (gained > 0) player.hp = maxHp(player.level);
+    if (gained > 0) {
+      player.hp = maxHp(player.level);
+      if (player.class === 'mage') player.mana = manaMax(player);
+    }
     return gained;
   }
 
@@ -627,19 +731,25 @@ window.Mechanics = (function () {
     };
   }
 
-  // ----- Passive regen & food (v0.10.0) -----
+  // ----- Passive regen, food & drink (v0.10.0, mana in v0.11.0) -----
 
   // One tick of out-of-combat recovery: passive regen (a flat % of max HP,
-  // minimum 1) plus any active feeding buff (item heal spread over time, paid
-  // out in whole HP via a fractional accumulator). Mutates player.hp and
-  // player.feed. The feed's absolute `until` timestamp makes it survive
-  // reloads — an expired buff pays out its remainder on the next tick.
-  // Returns { healed, feedDone }. Callers must guard: OOC only (no combat).
+  // minimum 1), any active feeding buff (item heal spread over time, paid
+  // out in whole HP via a fractional accumulator), and — for mages — passive
+  // mana regen plus any active drink buff (same accumulator pattern, paid
+  // into the mana pool). Mutates player.hp / player.feed / player.mana /
+  // player.drink. The absolute `until` timestamps make buffs survive reloads
+  // — an expired buff pays out its remainder on the next tick.
+  // Returns { healed, feedDone, manaRestored, drinkDone }.
+  // Callers must guard: OOC only (no combat).
   function regenTick(player, now) {
     now = now || Date.now();
     const max = maxHp(player.level);
+    const mMax = manaMax(player);
     let healed = 0;
     let feedDone = false;
+    let manaRestored = 0;
+    let drinkDone = false;
 
     if (player.feed) {
       const f = player.feed;
@@ -665,6 +775,30 @@ window.Mechanics = (function () {
       }
     }
 
+    if (player.drink && mMax > 0) {
+      const d = player.drink;
+      if (now >= d.until) {
+        // Buff ran out — pay the remainder into the mana pool.
+        const rest = Math.min(d.manaLeft, mMax - (player.mana || 0));
+        if (rest > 0) {
+          player.mana = (player.mana || 0) + rest;
+          manaRestored += rest;
+        }
+        player.drink = null;
+        drinkDone = true;
+      } else {
+        d.frac += d.perSec;
+        let amt = Math.floor(d.frac);
+        d.frac -= amt;
+        amt = Math.min(amt, d.manaLeft, mMax - (player.mana || 0));
+        if (amt > 0) {
+          player.mana = (player.mana || 0) + amt;
+          d.manaLeft -= amt;
+          manaRestored += amt;
+        }
+      }
+    }
+
     // Passive regen stacks with feeding and only runs below max.
     if (player.hp < max) {
       const amt = Math.min(
@@ -675,13 +809,27 @@ window.Mechanics = (function () {
       healed += amt;
     }
 
-    return { healed: healed, feedDone: feedDone };
+    // Passive mana regen (mages only), mirroring the HP curve. No in-combat
+    // regen: once a fight starts, the pool you brought is the pool you have.
+    if (mMax > 0 && (player.mana || 0) < mMax) {
+      const amt = Math.min(
+        Math.max(CONFIG.manaRegenMinPerTick, Math.floor(mMax * CONFIG.manaRegenPctPerSec)),
+        mMax - (player.mana || 0)
+      );
+      player.mana = (player.mana || 0) + amt;
+      manaRestored += amt;
+    }
+
+    return {
+      healed: healed,
+      feedDone: feedDone,
+      manaRestored: manaRestored,
+      drinkDone: drinkDone
+    };
   }
 
   // Consume one item with a food `use` effect ({ hp, sec }): WoW-style heal
   // over time. Refuses at full health; replaces any active feeding buff.
-  // Mana drinks ({ mana, sec }) are data-only until the Mage class lands and
-  // never reach here (the inventory Use button stays disabled for them).
   // Returns { ok, reason?, replaced? }.
   function useFood(player, item, now) {
     now = now || Date.now();
@@ -704,10 +852,42 @@ window.Mechanics = (function () {
     return { ok: true, replaced: replaced };
   }
 
+  // Consume one item with a mana `use` effect ({ mana, sec }): the drink
+  // counterpart of useFood (v0.11.0). Mages only — every other class has no
+  // mana pool to fill (see TODO.md for the Classic-unrestricted variant).
+  // Refuses at full mana; replaces any active drink buff.
+  // Returns { ok, reason?, replaced? }.
+  function useDrink(player, item, now) {
+    now = now || Date.now();
+    const use = item && item.use;
+    if (!use || typeof use.mana !== 'number') return { ok: false, reason: 'not a drink' };
+    if (player.class !== 'mage') {
+      return { ok: false, reason: 'only mages can drink for mana' };
+    }
+    if ((player.inventory[item.key] || 0) <= 0) {
+      return { ok: false, reason: 'you do not have one' };
+    }
+    const mMax = manaMax(player);
+    if ((player.mana || 0) >= mMax) {
+      return { ok: false, reason: 'you are already at full mana' };
+    }
+    const replaced = !!player.drink;
+    removeItems(player, item.key, 1);
+    player.drink = {
+      perSec: use.mana / use.sec,
+      manaLeft: use.mana,
+      frac: 0,
+      until: now + use.sec * 1000
+    };
+    return { ok: true, replaced: replaced };
+  }
+
   return {
     CONFIG: CONFIG,
     randInt: randInt,
     maxHp: maxHp,
+    maxMana: maxMana,
+    manaMax: manaMax,
     xpNeeded: xpNeeded,
     mobHealth: mobHealth,
     mobXp: mobXp,
@@ -738,6 +918,7 @@ window.Mechanics = (function () {
     learnProfession: learnProfession,
     useProfessionBook: useProfessionBook,
     regenTick: regenTick,
-    useFood: useFood
+    useFood: useFood,
+    useDrink: useDrink
   };
 })();

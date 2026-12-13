@@ -10,6 +10,53 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-13
+
+### Added
+
+- **Mage class (feedback #8).** A second playable class with a Mana resource:
+  `classes.mage` (Wowhead class id 8, real class icon, description), a
+  creation card, and header readout `Mana x/y` (blue; hidden for warriors).
+  Mana pool is `100 + 10×(level−1)`; fights start at full mana; mana does
+  **not** regenerate in combat; out of combat it regens
+  `max(1, 1% of max mana)`/s alongside HP; level-ups refill it. (Pool and
+  regen constants are invented — see `docs/TODO.md`.)
+- **Six Mage spells (rank 1)** with mana costs and real spell icons; damage
+  ranges captured from the Wowhead Forever spellbook pages:
+  - **Fireball** (Lv 1, 30 mana, free starting skill): 15–23 fire + burn
+    2/round ×5 (new `burnTicks` DoT mechanic).
+  - **Frost Armor** (Lv 1, 60 mana, free starting skill): +30 armor for the
+    battle (`session.armorBonus`, stacks additively with equipped armor).
+  - **Frostbolt** (Lv 4, 25 mana): 18–21 frost + 40% slow ×5 rounds.
+  - **Fire Blast** (Lv 6, 40 mana): 27–35 fire, instant.
+  - **Arcane Missiles** (Lv 8, 85 mana): channels 22–28 arcane ×3 rounds
+    (new `channelTicks` mechanic).
+  - **Frost Nova** (Lv 10, 55 mana): 21–24 frost + root ×5 rounds (rooted
+    mobs skip their attack — new `rootTicks` mechanic).
+  Tuition prices (50c/100c/200c/300c) are invented — see `docs/TODO.md`.
+- **Khelden Bremen is now a `<Mage Trainer>`** (`trainsClass: "mage"`) with
+  mage-tailored dialogue and the four purchasable spells (mana costs shown).
+  The warrior skill shop moved to **Llane Beshere**, now titled
+  `<Warrior Trainer>` with `trainsClass: "warrior"`.
+- **Mana drinks work.** `Mechanics.useDrink` mirrors the food system: mages
+  only, refused at full mana, a second drink replaces the first, mana
+  heal-over-time with a fractional accumulator, header shows `Mana x/y (+N/s)`
+  while feeding. The inventory **Use** button is enabled for drinks
+  (previously disabled pending this release).
+- New effect types in `useSkill`: `fireball`, `frostarmor`, `frostbolt`,
+  `fireblast`, `arcane-missiles`, `frostnova`. Mage auto-attack uses the
+  shared `weapon` slot (staff) and deals base damage even unarmed.
+
+### Changed
+
+- The combat overlay's resource row is class-driven: red Rage bar for
+  warriors, blue Mana bar for mages, with a resource label.
+- `canUseSkill`/`useSkill` now check the class resource generically
+  (`manaCost` on mage spells vs `rageCost` on warrior skills); skill buttons
+  show mana cost and disable when short.
+- Save schema: `player.mana` (default 0) and `player.drink` (default null)
+  backfilled in `migrate()` — no SAVE_VERSION bump.
+
 ## [0.10.0] - 2026-12-13
 
 ### Added
