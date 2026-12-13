@@ -10,6 +10,30 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-13
+
+### Added
+
+- **Welcome! (Horde, Durotar) shipped** (quest 5843; skeletons 6 → 5) —
+   a new **quest-voucher mechanic**: quest items can carry
+   `use: { quest: <id> }`; the pack now shows those a **Use** button (other
+   quest items stay read-only) that accepts the quest. The voucher itself
+   is the collect objective — it is *not* consumed on use, collect progress
+   is seeded from what the player already carries (so the quest is ready
+   immediately), and handing it in at turn-in consumes it, exactly like the
+   Classic objective "bring the voucher to Magga". Reward: choose one of
+   three companion gifts — **Diablo Stone** (item 13584), **Panda Collar**
+   (13583), **Zergling Leash** (13582) — foreverwiki-verified rare items
+   with their real icons. **Magga** (NPC 11943) is implemented; her panel
+   picks up the active turn-in automatically.
+- **Race starting items** — the race schema gained `startingItems`:
+   every newly created Orc begins with a **Valley of Trials Gift Voucher**
+   (item 14649) in their pack. Retail source is the Collector's Edition
+   promo ("no way to get this item is known yet" on foreverwiki), so the
+   creation grant is an invention — tracked in `docs/TODO.md`, along with
+   the quest's unknown XP/money (→ 0) and the companion items being inert
+   trophies (no pet system in the prototype).
+
 ## [0.29.0] - 2026-12-13
 
 ### Added

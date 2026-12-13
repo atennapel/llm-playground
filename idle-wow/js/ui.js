@@ -662,6 +662,16 @@
           let actions = '';
           if (item && item.type === 'quest') {
             meta = ' <span class="entity-meta">[Quest]</span>';
+            // Quest vouchers (v0.30.0): the one kind of quest item with an
+            // action — using it accepts the quest it begins (e.g. the Valley
+            // of Trials Gift Voucher → Welcome!).
+            if (item.use && typeof item.use.quest === 'number') {
+              const vq = GameData.questById(item.use.quest);
+              meta += ' <span class="entity-meta">use: begins ' +
+                esc(vq ? vq.name : 'a quest') + '</span>';
+              actions += '<button data-action="useitem" data-key="' + esc(key) +
+                '">Use</button>';
+            }
           } else if (item) {
             const uprof = item.use && item.use.prof
               ? GameData.professionById(item.use.prof) : null;
@@ -985,6 +995,37 @@
     const p = state.player;
     const item = GameData.itemByKey(key);
     if (!item) return;
+    // Quest voucher (v0.30.0): using it accepts the quest it begins (e.g.
+    // Valley of Trials Gift Voucher → Welcome!). The voucher is not consumed
+    // here — it is a collect objective, handed in at turn-in. Collect
+    // progress is seeded from what the player already carries.
+    if (item.use && typeof item.use.quest === 'number') {
+      const q = GameData.questById(item.use.quest);
+      if (!q || !q.implemented) {
+        log('The ' + item.name + ' does nothing in this prototype.', 'log-bad');
+      } else if (state.completedQuests.indexOf(q.id) !== -1) {
+        log('You have already completed ' + q.name + '.');
+      } else if (state.quests[q.id]) {
+        log('You have already accepted ' + q.name + '.');
+      } else {
+        const entry = { state: 'active', progress: {} };
+        for (const o of q.objectives || []) {
+          if (o.type === 'collect') {
+            const have = p.inventory[o.target] || 0;
+            if (have > 0) {
+              entry.progress[Mechanics.questKey('collect', o.target)] =
+                Math.min(have, o.count || 1);
+            }
+          }
+        }
+        state.quests[q.id] = entry;
+        log('You use the ' + item.name + '. Quest accepted: ' + q.name + '!',
+          'log-item');
+      }
+      save();
+      render();
+      return;
+    }
     // Food with an HP effect (v0.10.0): start the heal-over-time buff.
     if (item.use && typeof item.use.hp === 'number') {
       const f = Mechanics.useFood(p, item);
@@ -1680,6 +1721,16 @@
       'log-level');
     const loc = GameData.locationById(p.location);
     if (loc) log('You begin your journey in ' + loc.name + ', ' + loc.zone + '.');
+    // Race starting items (v0.30.0): e.g. Orcs begin with the Valley of
+    // Trials Gift Voucher in their pack (retail: Collector's Edition promo).
+    for (const g of (race && race.startingItems) || []) {
+      const item = GameData.itemByKey(g.item);
+      const added = Mechanics.grantItems(p, g.item, g.count || 1, GameData.itemByKey);
+      if (added > 0) {
+        log('You receive ' + (item ? item.name : g.item) + ' ×' + added + '.',
+          'log-item');
+      }
+    }
     showView('location');
   }
 

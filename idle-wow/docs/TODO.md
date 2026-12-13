@@ -204,18 +204,32 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
    the tablet items themselves are not in the data — the foreverwiki ids
    on those pages are **quest** ids, not item ids — so they remain plain
    talk objectives ("Deliver the … to <trainer>").
-- [ ] **Deferred Valley quests (6 skeletons)** — `implemented: false`
+- [ ] **Deferred Valley quests (5 skeletons)** — `implemented: false`
    placeholders with descriptive summaries: 787 The New Horde (giver Eitrigg
    3144 in Orgrimmar, out of zone), 794 Burning Blade Medallion (needs the
-   Yarrog Baneshadow drop, outside the area), 805 Report to Sen'jin Village
+   Yarrog Baneshadow 3183 drop — he spawns in Durotar at (42.7, 53.0),
+   north of the Valley, outside the area), 805 Report to Sen'jin Village
    (turn-in Master Gadrin 3188, out of zone), 1463 Earth Sapta + 1516 Call
-   of Earth part 1 (Canaga's sapta chain; 1516 needs Felstalker Hooves from
-   a mob outside the area), 5843 Welcome! (granted by using the Valley of
-   Trials Gift Voucher item — placeholder `giver: 0`, turn-in Magga 11943).
-   Out-of-zone givers/turn-ins (Eitrigg 3144, Master Gadrin 3188) have no
-   NPC entries; the dangling ids in the skeletons are safe (`validate()`
-   does no reference checks, skeletons are never offered). (4402, 5441,
-   6394, 97279 shipped in v0.29.0.)
+   of Earth part 1 (Canaga's shaman sapta chain: needs class-gated and
+   repeatable quests plus "can't take part 2" conflict rules; 1516 needs
+   Felstalker Hooves from mob 3102, also outside the area). Out-of-zone
+   givers/turn-ins (Eitrigg 3144, Master Gadrin 3188) have no NPC entries;
+   the dangling ids in the skeletons are safe (`validate()` does no
+   reference checks, skeletons are never offered). (4402, 5441, 6394,
+   97279 shipped in v0.29.0; 5843 Welcome! shipped in v0.30.0.)
+- [ ] **5843 Welcome! numbers invented** — foreverwiki records neither XP
+   nor money for the quest ("XP unknown / Money unknown"; the Classic data
+   has no source), so the data uses `xp: 0`, `money: 0` and no reputation.
+   The voucher's source is likewise unknown on Forever ("No way to get this
+   item is known yet"; retail: Collector's Edition promo) — the prototype
+   grants one Valley of Trials Gift Voucher to every newly created Orc via
+   `startingItems` on the race. Characters created before v0.30.0 do not
+   get one retroactively.
+- [ ] **Companion items are trophies** — the Welcome! rewards Diablo
+   Stone / Panda Collar / Zergling Leash "teach you summon" a pet in
+   retail; there is no pet system, so they are inert keepsakes. Foreverwiki
+   lists the stone and leash as Junk and the collar as a Pet — all three
+   are modeled as `junk` with no sellprice (wiki: cannot be sold).
 - [ ] **1499 prereq approximated** — foreverwiki lists Vile Familiars
    (part 2)'s prerequisite as "one of: Piercing the Veil (1470)"; the data
    uses `reqQuest: 1485` (Vile Familiars part 1, same chain) because 1470
