@@ -10,6 +10,23 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-13
+
+### Added
+
+- **Mob populations & respawn timers** — every mob type now has a live
+  population (`spawnCount` per mob, from the spawn-point counts
+  forevermastery.com publishes — Classic data, caveat in TODO). The
+  Creatures list shows `n/N here`; each victory spends one spawn, and
+  emptying a type disables its `[Fight]` button and starts a 120 s respawn
+  timer (`CONFIG.mobRespawnSec` — invented, matching the mining-node
+  respawn; Forever documents none), after which the full population returns
+  in one step. Depletion logs a line (unique spawns like Garrick Padfoot
+  get singular wording) and the countdown refreshes live each second.
+  Population state is per character in `state.mobs` (wowheadId →
+  `{ remaining, readyAt }`), backfilled by `migrate()` without a
+  SAVE_VERSION bump. Withdrawals don't spend spawns — only kills do.
+
 ## [0.18.0] - 2026-12-13
 
 ### Added

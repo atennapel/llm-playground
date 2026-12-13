@@ -203,24 +203,9 @@
         '<button data-action="talk" data-id="' + n.wowheadId + '">Talk</button></li>';
     }).join('');
 
-    // Creatures (sorted by level; names colored by difficulty vs. the player)
-    const mobList = $('#mob-list');
-    mobList.innerHTML = GameData.mobsAt(loc.id).slice().sort(function (a, b) {
-      return (a.minLevel - b.minLevel) || (a.maxLevel - b.maxLevel) ||
-        a.name.localeCompare(b.name);
-    }).map(function (m) {
-      const lv = m.minLevel === m.maxLevel ? ('Lv ' + m.maxLevel) : ('Lv ' + m.minLevel + '–' + m.maxLevel);
-      const react = m.react === 'neutral' ? ' <span class="entity-meta">(neutral)</span>' : '';
-      const diff = mobDifficulty(m, state.player.level);
-      return '<li><span class="entity-name"><span class="mob-' + diff +
-        '" title="Difficulty: ' + DIFF_LABEL[diff] + '">' + esc(m.name) + '</span>' +
-        react + '</span>' +
-        '<span class="entity-meta">' + lv + ' · HP ' + Mechanics.mobHealth(m) + '</span>' +
-        '<button data-action="fight" data-id="' + m.wowheadId + '">Fight</button></li>';
-    }).join('');
-
-    // Ore deposits (mining nodes) — see renderNodes() below; refreshed
-    // every second by the init ticker so respawn countdowns stay live.
+    // Creatures and ore deposits — see renderMobs()/renderNodes() below;
+    // refreshed every second by the init ticker so respawn countdowns stay live.
+    renderMobs();
     renderNodes();
 
     // Exits — unlocked exits are Travel buttons; locked ones stay disabled.
@@ -231,6 +216,48 @@
       }
       return '<button disabled>' + esc(x.name) + ' (locked)</button>';
     }).join(' ');
+  }
+
+  // Depletion wording: unique spawns (spawnCount 1, e.g. Garrick Padfoot)
+  // read differently from packs ("No Kobold Vermin remain here").
+  function mobDepletedMsg(mob) {
+    if (mob.spawnCount === 1) {
+      return mob.name + ' is gone — ' + mob.name + ' returns in ~' +
+        Mechanics.CONFIG.mobRespawnSec + 's.';
+    }
+    return 'No ' + mob.name + ' remain here — they return in ~' +
+      Mechanics.CONFIG.mobRespawnSec + 's.';
+  }
+
+  // One row per mob type: level, HP, live population left (or the respawn
+  // countdown once the type is depleted). The Fight button is disabled while
+  // no spawns remain. Sorted by level; names colored by difficulty.
+  function renderMobs() {
+    const list = $('#mob-list');
+    if (!list) return;
+    const now = Date.now();
+    list.innerHTML = GameData.mobsAt(state.player.location).slice().sort(function (a, b) {
+      return (a.minLevel - b.minLevel) || (a.maxLevel - b.maxLevel) ||
+        a.name.localeCompare(b.name);
+    }).map(function (m) {
+      const lv = m.minLevel === m.maxLevel ? ('Lv ' + m.maxLevel) : ('Lv ' + m.minLevel + '–' + m.maxLevel);
+      const react = m.react === 'neutral' ? ' <span class="entity-meta">(neutral)</span>' : '';
+      const diff = mobDifficulty(m, state.player.level);
+      const pop = Mechanics.mobPopulation(m, state.mobs[m.wowheadId], now);
+      let meta, action;
+      if (pop.readyInMs > 0) {
+        meta = '<span class="entity-meta node-spent">respawns in ' +
+          Math.ceil(pop.readyInMs / 1000) + 's</span>';
+        action = '<button disabled title="' + esc(mobDepletedMsg(mob)) + '">Fight</button>';
+      } else {
+        meta = '<span class="entity-meta">' + lv + ' · HP ' + Mechanics.mobHealth(m) +
+          ' · ' + pop.remaining + '/' + m.spawnCount + ' here</span>';
+        action = '<button data-action="fight" data-id="' + m.wowheadId + '">Fight</button>';
+      }
+      return '<li><span class="entity-name"><span class="mob-' + diff +
+        '" title="Difficulty: ' + DIFF_LABEL[diff] + '">' + esc(m.name) + '</span>' +
+        react + '</span>' + meta + action + '</li>';
+    }).join('');
   }
 
   // One row per mining node: charges left (or respawn countdown), skill
@@ -974,6 +1001,14 @@
     if (combat) return; // overlay blocks input anyway; safety net
     const mob = GameData.mobById(mobId);
     const p = state.player;
+    // Population gate (v0.19.0): a depleted mob type stays empty until its
+    // respawn timer elapses.
+    const pop = Mechanics.mobPopulation(mob, state.mobs[mobId], Date.now());
+    if (pop.readyInMs > 0) {
+      log(mobDepletedMsg(mob), 'log-bad');
+      renderLog();
+      return;
+    }
     combat = {
       mob: mob,
       // Real player object: mechanics reads level/equipment/durability and
@@ -1168,6 +1203,12 @@
         }
       }
       progressKill(mob.wowheadId);
+      // Population model (v0.19.0): the kill spends one spawn of this type;
+      // emptying the type starts its respawn timer.
+      const emptied = Mechanics.killMob(mob, state.mobs, Date.now());
+      if (emptied) {
+        log(mobDepletedMsg(mob), 'log-bad');
+      }
     } else if (s.result === 'defeat') {
       state.stats.defeats += 1;
       p.hp = Math.ceil(Mechanics.maxHp(p.level) * Mechanics.CONFIG.defeatHpFrac);
@@ -1652,7 +1693,7 @@
         save();
         renderHeader();
       }
-      if (view === 'location') renderNodes();
+      if (view === 'location') { renderMobs(); renderNodes(); }
     }, 1000);
     // Fresh (or pre-class) saves must pick name, gender, race, and class first.
     if (!state.player.class) openCreation();

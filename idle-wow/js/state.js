@@ -50,6 +50,7 @@ window.GameState = (function () {
       quests: {}, // quest id (string) -> { state: 'active'|'ready', progress: { 'kill:6': 3 } }
       completedQuests: [],
       nodes: {}, // node key -> { charges: remaining swings, readyAt: ts|0 } (missing = fresh)
+      mobs: {}, // mob wowheadId -> { remaining: live spawns, readyAt: ts|0 } (missing = full population)
       stats: { kills: 0, defeats: 0 }
     };
   }
@@ -135,6 +136,9 @@ window.GameState = (function () {
     if (!s.player.reputation || typeof s.player.reputation !== 'object') {
       s.player.reputation = {};
     }
+    // Mob populations added in v0.19.0. No SAVE_VERSION bump — old saves
+    // simply start with every mob type at full population.
+    if (!s.mobs || typeof s.mobs !== 'object') s.mobs = {};
     // Roster identity added in v0.14.0 (character switcher). Old saves get a
     // fresh id on first load; the roster itself is seeded by the UI at boot.
     if (!s.player.id) s.player.id = newCharacterId();

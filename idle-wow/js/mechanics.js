@@ -40,6 +40,10 @@ window.Mechanics = (function () {
     // Mining
     miningSkillCap: 15,      // mining skill maxes at 15 in this prototype
     mineToolKey: 'mining-pick', // the one required tool
+    // Mob populations (v0.19.0)
+    mobRespawnSec: 120,      // depleted mob types return after this long…
+                             // (invented, like the 120s node respawn — Forever's
+                             // spawn timers are undocumented)
     // Recovery & food (v0.10.0)
     regenPctPerSec: 0.01,   // passive OOC regen: 1% of max HP per tick…
     regenMinPerTick: 1,     // …but at least 1 HP so low levels regen too
@@ -710,6 +714,48 @@ window.Mechanics = (function () {
     };
   }
 
+  // ----- Mob populations (v0.19.0) -----
+  // Each mob type has a live population (mob.spawnCount, from the spawn-point
+  // counts forevermastery publishes). State ({ remaining, readyAt }) lives in
+  // state.mobs keyed by wowheadId; the UI owns it, same as node states.
+  // Killing a mob spends one spawn; emptying the type starts a respawn timer
+  // (CONFIG.mobRespawnSec), after which the full population returns.
+
+  // Effective population for display/gating: { remaining, readyInMs }.
+  // Pure — a passed readyAt is reported as fully respawned without mutating.
+  function mobPopulation(mob, mobState, now) {
+    if (!mobState || !mobState.readyAt) {
+      const remaining = mobState ? mobState.remaining : mob.spawnCount;
+      return { remaining: remaining, readyInMs: 0 };
+    }
+    if (now >= mobState.readyAt) {
+      return { remaining: mob.spawnCount, readyInMs: 0 };
+    }
+    return { remaining: 0, readyInMs: mobState.readyAt - now };
+  }
+
+  // Record a kill: decrement the population, creating state lazily at full.
+  // Returns true if this kill emptied the type (UI logs the respawn notice).
+  // The caller must persist state.mobs afterwards.
+  function killMob(mob, mobStateBag, now) {
+    let st = mobStateBag[mob.wowheadId];
+    if (!st) {
+      st = mobStateBag[mob.wowheadId] = { remaining: mob.spawnCount, readyAt: 0 };
+    }
+    // A passed respawn timer means the type is back at full population.
+    if (st.readyAt && now >= st.readyAt) {
+      st.remaining = mob.spawnCount;
+      st.readyAt = 0;
+    }
+    st.remaining = Math.max(0, st.remaining - 1);
+    if (st.remaining <= 0) {
+      st.remaining = 0;
+      st.readyAt = now + CONFIG.mobRespawnSec * 1000;
+      return true;
+    }
+    return false;
+  }
+
   // Learn a profession from its trainer. learnCost 0 = free.
   function learnProfession(player, prof) {
     if (!prof || !prof.id) return { ok: false, reason: 'unknown profession' };
@@ -942,6 +988,8 @@ window.Mechanics = (function () {
     refreshNode: refreshNode,
     canMine: canMine,
     mineNode: mineNode,
+    mobPopulation: mobPopulation,
+    killMob: killMob,
     learnProfession: learnProfession,
     useProfessionBook: useProfessionBook,
     regenTick: regenTick,

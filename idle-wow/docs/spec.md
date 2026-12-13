@@ -166,9 +166,10 @@ The main screen shows:
   gray `!` (a quest here is level-locked for the player). Each icon has a
   tooltip and an aria-label; quests blocked only by a prerequisite quest get
   no icon.
-- **Creatures** list: sorted by level, with level range, health, and a
-  `[Fight]` button; names are colored by difficulty vs. the player
-  (green = mob ≤ player level, yellow = 1–2 levels above, red = 3+).
+- **Creatures** list: sorted by level, with level range, health, the live
+  population left (`n/N here`, v0.19.0 — or a respawn countdown once
+  depleted), and a `[Fight]` button; names are colored by difficulty vs. the
+  player (green = mob ≤ player level, yellow = 1–2 levels above, red = 3+).
 - **Ore Deposits** list: mining nodes with charges left (or a live respawn
   countdown) and the mining skill requirement; a `[Mine]` button per node,
   disabled with a tooltip reason until Mining is learned, a Mining Pick is
@@ -233,8 +234,8 @@ spend their class resource (Rage / Mana) on skills between blows:
    to stun/miss/slow debuffs — **rooted mobs skip their attack**).
 2. End-of-tick effects: Rend bleeds the mob, buff/debuff durations tick down.
 3. Combat ends when a combatant reaches 0 HP, or after 12 rounds (withdraw).
-4. **Victory:** gain XP and loot (see 5.5); mob is "defeated" (mobs are
-   infinitely available in the prototype — no respawn timers).
+4. **Victory:** gain XP and loot (see 5.5); the kill spends one spawn of
+   that mob type (see "Mob populations" below, v0.19.0).
 5. **Defeat:** player retreats; HP is set to 25% of max.
 6. **Withdraw** (button): keeps whatever HP the session left the player with.
 
@@ -260,6 +261,20 @@ Initial formulas (tunable constants in one config block):
 
 Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 (flavor only — same combat rules).
+
+**Mob populations (v0.19.0).** Every mob type has a live population
+(`spawnCount` in the data — the spawn-point counts forevermastery publishes
+for the NPC). The location list shows `n/N here`; `[Fight]` is disabled and
+the log explains once the type is depleted. A victory decrements the
+population (`Mechanics.killMob`, state in `state.mobs` keyed by wowheadId,
+per character like node states); emptying a type starts a
+`CONFIG.mobRespawnSec` (120s — invented, matching the node respawn; Forever's
+spawn timers are undocumented) timer after which the **full** population
+returns in one step (group model — individual per-spawn timers are not
+simulated). The display helper `Mechanics.mobPopulation` is pure: a passed
+timer reads as fully respawned without mutating, and `killMob` normalizes
+stale state on the next kill. Quest kill objectives are therefore briefly
+blocked while a type respawns (notably Garrick Padfoot, a single spawn).
 
 ### 5.5 Loot, money, and inventory
 
@@ -582,6 +597,7 @@ Location-only files carry the same `location`/`npcs`/`mobs`/`items`/`quests`/
   "minLevel": 1,
   "maxLevel": 2,
   "react": "hostile",            // hostile | neutral
+  "spawnCount": 31,              // live population (v0.19.0); forevermastery spawn points
   "health": 55,                  // from Wowhead creature page; formula fallback otherwise
   "xp": 30,                      // precomputed = 15 × maxLevel (see §5.4)
   "moneyDrop": [0, 3],           // copper range
@@ -759,6 +775,9 @@ Value (JSON):
   "nodes": {                     // ore node key => state
     "copper-vein": { "charges": 2, "readyAt": 0 }  // readyAt: respawn epoch ms (0 = ready)
   },
+  "mobs": {                      // mob wowheadId => state (v0.19.0)
+    "103": { "remaining": 0, "readyAt": 1734100000000 }  // missing = full population
+  },
   "quests": {
     "7": { "state": "active", "progress": { "kill:6": 3 } }
     // state: active | ready ; completed quests move to:
@@ -786,7 +805,8 @@ Value (JSON):
   (pre-v0.10.0) default to `null`, likewise backfilled. Saves without
   `player.mana`/`player.drink` (pre-v0.11.0) default to `0`/`null`,
   likewise. Saves without `player.reputation` (pre-v0.16.0) default to
-  `{}`, likewise.
+  `{}`, likewise. Saves without `mobs` (pre-v0.19.0) default to `{}`
+  (every mob type at full population), likewise.
 - Max HP and damage are derived from level (not saved).
 
 **Character roster key:** `idlewow.chars.v1` holds an array of full save

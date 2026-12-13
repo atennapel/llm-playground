@@ -172,6 +172,7 @@
       "minLevel": 5,
       "maxLevel": 6,
       "react": "hostile",
+      "spawnCount": 39,
       "health": 120,
       "xp": 90,
       "moneyDrop": [
@@ -223,6 +224,7 @@
       "minLevel": 7,
       "maxLevel": 8,
       "react": "hostile",
+      "spawnCount": 8,
       "health": 143,
       "xp": 120,
       "moneyDrop": [
@@ -262,6 +264,7 @@
       "minLevel": 5,
       "maxLevel": 6,
       "react": "hostile",
+      "spawnCount": 30,
       "health": 120,
       "xp": 90,
       "moneyDrop": [
@@ -295,6 +298,7 @@
       "minLevel": 8,
       "maxLevel": 9,
       "react": "hostile",
+      "spawnCount": 57,
       "health": 176,
       "xp": 135,
       "moneyDrop": [
@@ -340,6 +344,7 @@
       "minLevel": 9,
       "maxLevel": 10,
       "react": "hostile",
+      "spawnCount": 28,
       "health": 178,
       "xp": 150,
       "moneyDrop": [

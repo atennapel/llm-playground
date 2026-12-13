@@ -99,16 +99,24 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
     and the feed/drink buffs are per-character (each roster entry is a full
     save, so node charges are not shared).
   - Creation overlay unchanged; it is now also the "new character" flow.
-- [ ] **Mob & resource counters + respawn timer when depleted** — track a
-   live population count per mob type and per resource node; when all mobs
-   of a type are depleted, a respawn timer governs their return (Forever's
-   spawn-point model — foreverwiki lists a spawn-point count per NPC, e.g.
-   Forest Spider 16, Garrick Padfoot 1; the timer length is undocumented —
-   cf. the invented 120s node respawn in § Mining). Today mobs are an
-   unlimited list (the Fight button works back-to-back forever, no
-   population state) while only mining nodes model depletion (charges +
-   `respawnSec` countdown, per character). Unify both around counters so
-   over-farming a spot empties it until respawns kick in.
+- [x] **Mob & resource counters + respawn timer when depleted** — DONE in
+   v0.19.0: every mob type carries a live population (`spawnCount`); the
+   Creatures list shows `n/N here`, a victory spends one spawn, and emptying
+   a type disables its `[Fight]` button and starts a respawn timer
+   (`CONFIG.mobRespawnSec` = 120s — **invented**, matching the node respawn;
+   Forever documents no timers), after which the **full** population returns
+   in one step (group model — individual per-spawn timers are not
+   simulated). Depletion logs a line (singular wording for unique spawns
+   like Garrick Padfoot); the countdown refreshes live each second. State is
+   per character in `state.mobs` (wowheadId → `{ remaining, readyAt }`),
+   backfilled by `migrate()` without a SAVE_VERSION bump. Withdrawals don't
+   spend spawns — only kills do. Spawn counts verified via
+   forevermastery.com NPC pages ("has N spawn points"), e.g. Forest Spider
+   16, Garrick Padfoot 1 — **caveat:** that site labels them *Classic* data
+   ("Forever moved a few creatures"), so re-verify if Forever ever
+   publishes real numbers. Mining nodes were already modeled (charges +
+   120s respawn); both now share the same "empty until respawns kick in"
+   loop.
 - [ ] **Orc race + Valley of Trials starting location** — add Orc to the
    `races` array (v0.9.0 made race selectable, Human-only; Orc = Wowhead
    race id 2) plus its starting zone **Valley of Trials** (Durotar): a new
@@ -218,8 +226,8 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 - [x] **Node respawn time = 120s** — RESOLVED AS UNVERIFIABLE: keep. Searched
   foreverwiki, foreverdb, an lfcarry leveling guide, and warcraft.wiki.gg's
   "Forever mining techniques" page — no node respawn timer is published
-  anywhere. 120s stays as a pacing design choice (cf. the mob-population TODO
-  in § Player feedback).
+  anywhere. 120s stays as a pacing design choice (cf. the mob-population
+  note in § Player feedback — mobs reuse the same 120s).
 - [x] **Node charges = 3 swings per node** — RESOLVED AS UNVERIFIABLE: keep.
   Same exhaustive search; no published charge model. 3 swings per node (each
   = one "Mine" click) stays as a pacing design choice.
