@@ -248,12 +248,17 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
    1344.6) are rounded to ints per the existing convention; Abbey's
    tough-hunk-of-bread keeps its Wowhead-Classic use (61hp/18s) while
    foreverwiki's Valley bread/jerky say 17hp/18s — both kept as-sourced.
-- [ ] **Huklah / Rarc wares deferred** — these two repairers (3160/3161)
-   list 12 + 8 Classic armor pieces on foreverwiki (e.g. Dirty Leather Vest
-   62c, Rusted Chain Vest 77c, Dented Buckler 34c) whose item ids are absent
-   from the DB — ~20 new armor definitions (stats, `slotbak` mapping,
-   durability, icons) needed. Repairs keep working meanwhile. Revisit with
-   the armor content pass.
+- [x] **Huklah / Rarc wares** — RESOLVED in v0.27.0: both repairers now
+   sell their foreverwiki Store-table wares — Huklah (3160) 12 cloth/leather
+   pieces, Rarc (3161) 6 mail pieces + 2 shields — with armor, durability,
+   sell prices, required levels, and icons from the foreverwiki item pages
+   (every Store price matches the item page's vendor price). Notes: Rarc's
+   buckler is "Dented Buckler (item level 3)" (item id 17183, 34c),
+   distinct from the id-1166 Dented Buckler that is not in the DB;
+   foreverwiki shares icon 134955 between both shields and Large Wooden
+   Shield, and 132539/134583 with Soft Wool Boots / Battleworn Chain
+   Leggings; shield `block` values (1 Block) remain unmodeled, consistent
+   with the Abbey's Small Shield.
 - [ ] **Skinning-only drops skipped** — mobs like the Scorpid have hide/
    meat drops, but there's no skinning profession yet, so only non-skin
    loot is in the tables. Revisit with the skinning profession.

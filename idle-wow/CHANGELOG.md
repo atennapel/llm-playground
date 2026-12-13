@@ -10,6 +10,26 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-13
+
+### Added
+
+- **Huklah & Rarc wares (Valley of Trials)** — the two repairers now also
+  sell armor, straight from their foreverwiki Store tables (every Store
+  price matches the item page's vendor price): **Huklah** (Cloth & Leather
+  Armor Merchant) 12 pieces — Dirty Leather Vest/Pants/Boots/Gloves/Belt/
+  Bracers and Tattered Cloth Vest/Pants/Boots/Gloves/Belt/Bracers (23c–62c);
+  **Rarc** (Armorer & Shieldcrafter) 8 pieces — Rusted Chain
+  Vest/Belt/Leggings/Boots/Bracers/Gloves plus Large Wooden Shield (82c) and
+  Dented Buckler (34c). 20 new item definitions with foreverwiki-verified
+  armor, durability, sell prices, required levels, and icons (17 new icon
+  files; 132539/134583 were already present, shared with Soft Wool Boots /
+  Battleworn Chain Leggings). Rarc's dialogue now says "Mail" where it said
+  "Plates" (he never sold plate). Caveats: Rarc's buckler is foreverwiki's
+  "Dented Buckler (item level 3)" (item id 17183), distinct from the id-1166
+  Dented Buckler that is not in the DB; shield `block` values stay
+  unmodeled, consistent with the Abbey's Small Shield.
+
 ## [0.26.0] - 2026-12-13
 
 ### Changed

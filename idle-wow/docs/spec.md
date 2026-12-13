@@ -178,17 +178,19 @@ see §3). The quest chain landed in v0.21.0:
   Blacksmith Hammer, and Apprentice's Mining Pack — foreverwiki single
   prices), repairers/vendors Kzan Thornslash (v0.23.0: 8 weapons at
   foreverwiki prices, a few copper below the Abbey's global costs), Huklah
-  and Rarc (repairs work; wares deferred — their foreverwiki lists are ~20
-  Classic armor pieces not yet in the DB, see TODO.md), and flavor vendors
+  and Rarc (v0.27.0: 12 cloth/leather + 8 mail/shield pieces at
+  foreverwiki Store-table prices), and flavor vendors
   Duokna (v0.23.0: arrow/shot 200-packs, bread/water 5-packs, throwing
   tools, tool bags) and Zlagk (v0.23.0: 12 food/drink packs of 5) plus
   inert NPCs,
-- **30 items**: the 11 v0.20.0 quest/vendor goods (Sarkoth's Mangled Claw
+- **50 items**: the 11 v0.20.0 quest/vendor goods (Sarkoth's Mangled Claw
   is a quest-type drop, maxcount 1) + 10 v0.21.0 quest reward items (armor
   and weapon choices such as Soft Wool Boots and Primitive Club,
   foreverwiki-verified stats/icons) + 9 v0.23.0 Zlagk food/drink wares
   (Melon Juice through Roasted Quail — foreverwiki-verified use effects,
-  level requirements, sell prices, and icons),
+  level requirements, sell prices, and icons) + 20 v0.27.0 armor wares
+  (Huklah's 12 cloth/leather pieces and Rarc's 6 mail pieces + 2 shields,
+  foreverwiki-verified armor/durability/sell prices/icons),
 - **31 quests** (21 implemented + 10 skeletons for deferred quests): the
   Valley opening chain — Cutting Teeth → Sting of the Scorpid, Sarkoth
   (parts 1–2), Vile Familiars (792 + Ruzan's parts 1–2), Your Place In The
@@ -1320,9 +1322,9 @@ scope).
       character begins in the Valley of Trials (Durotar) with the arrival log
       line; the Valley lists 7 mobs with `n/N here` populations (Sarkoth is
       unique and drops the Mangled Claw), 26 NPCs (Frang/Mai'ah class-train,
-      Norzsh teaches Mining, Kzan/Huklah/Rarc repair), and 21 items (10 of
-      them v0.21.0 quest rewards); the Razor Hill exit is locked; Human
-      characters still start at the abbey.
+      Norzsh teaches Mining, Kzan/Huklah/Rarc repair), and 50 items (10 of
+      them v0.21.0 quest rewards, 20 v0.27.0 armor wares); the Razor Hill
+      exit is locked; Human characters still start at the abbey.
 - [x] Valley quest chain (v0.21.0, smoke-tested): Gornek offers Cutting
       Teeth (kill 10 Mottled Boars → reward choice + Orgrimmar/Darkspear
       rep); Sting of the Scorpid gated behind Cutting Teeth (collect 10
