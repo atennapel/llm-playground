@@ -4,8 +4,9 @@ Data points in the game that are **not** verbatim Wowhead Forever data:
 invented values, guesses, or design decisions. Correct these against the real
 game / source when possible. (Everything else in `data/northshire-abbey.json`
 and `data/goldshire.json` comes from wowhead.com/forever pages extracted
-2026-12-11/12.) Player feedback / UI & bug tasks are tracked in the
-**Player feedback** section below.
+2026-12-11/12; `data/valley-of-trials.json` comes from foreverwiki.net
+pages extracted 2026-12-13 — see the Valley of Trials section below.) Player
+feedback / UI & bug tasks are tracked in the **Player feedback** section below.
 
 ## Player feedback (2026-12-13)
 
@@ -117,15 +118,93 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
    publishes real numbers. Mining nodes were already modeled (charges +
    120s respawn); both now share the same "empty until respawns kick in"
    loop.
-- [ ] **Orc race + Valley of Trials starting location** — add Orc to the
-   `races` array (v0.9.0 made race selectable, Human-only; Orc = Wowhead
-   race id 2) plus its starting zone **Valley of Trials** (Durotar): a new
-   location data file (mobs / NPCs / quests / nodes) and a starting-zone
-   choice at character creation, mirroring the real game's race→zone
-   pairing (Human → Northshire Abbey). No racial traits exist yet for any
-   race. Source the zone data foreverwiki-first (Wowhead blocks scraping).
-   Large feature — likely multiple releases (zone skeleton first, quest
-   chain later).
+- [x] **Orc race + Valley of Trials starting location** — zone skeleton
+   DONE in v0.20.0: Orc added to `races` (Wowhead race id 2) with a
+   `startingLocation` field (Human → `northshire-abbey`, Orc →
+   `valley-of-trials`); `beginAdventure()` now places the new character in
+   the race's starting zone and logs the arrival. New
+   `data/valley-of-trials.json`: 7 mobs, 26 NPCs, 11 items (foreverwiki-
+   sourced — see the Valley of Trials section below for verified-vs-
+   invented values). Quest chain **deferred** (next release).
+- [ ] **Valley of Trials quest chain** — the 26 NPCs include 10 quest
+   givers with `implemented: false` and empty `questIds`. The Valley's
+   starting quests (pull from foreverwiki NPC pages, verify ids) go into a
+   `quests` array in `data/valley-of-trials.json` and the givers get
+   wired. Also deferred: valley mining nodes/forage, vendor wares
+   (see section below).
+- [ ] **Decide player death handling** — there is no death system yet: at
+   0 HP a fight ends in `defeat` and the player survives at 25% max HP
+   (`CONFIG.defeatHpFrac`), `stats.defeats` increments, and they stay where
+   they stand — no corpse run, no graveyard release, no durability/money
+   loss. Manual withdraw is milder still (keeps the HP the fight left you
+   with). Decide the intended model: keep the "defeat ≠ death" simplification,
+   or add real death with a spirit-healer release (the Northshire data has a
+   Spirit Healer NPC, id 6491; the Valley's counterpart was excluded from
+   the zone data for now — see the Valley section below), corpse retrieval,
+   durability loss. Interacts with the Recovery & food section below and any
+   future graveyard/release mechanics.
+
+## Valley of Trials (v0.20.0)
+
+Zone data sourcing: foreverwiki.net (Wowhead blocks scraping, 403). All mob /
+NPC / item ids, names, levels, reactions, drop tables and coordinates were
+verified against foreverwiki creature/NPC/item pages (fetched with a browser
+User-Agent) on 2026-12-13. `location.wowheadZoneId: 14` (Durotar) verified via
+web search — foreverwiki's own map id (1411) is its internal numbering, not
+Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
+
+- [ ] **Invented mob gold brackets** — verified from foreverwiki: Vile
+   Familiar [2, 7] and Sarkoth [0, 0]. **Invented** conservative brackets:
+   Mottled Boar [0, 2], Scorpid Worker [0, 3], Lazy Peon [0, 4]; critters
+   (Adder, Hare) [0, 0]. Re-check against Forever loot tables when
+   available. (Mob health/xp use the §CONFIG formulas `25+15×maxLevel` /
+   `15×maxLevel` — same unverifiable formula as the other zones.)
+- [ ] **spawnCount basis differs from v0.19.0** — the Elwynn/Goldshire
+   counts came from forevermastery "N spawn points" pages; the Valley counts
+   are foreverwiki **in-box counts** ("N/N here" semantics): Boar 64,
+   Scorpid 55, Vile Familiar 35, Lazy Peon 14, Adder 4, Hare 8, Sarkoth 1
+   (unique). Same UI semantics, different source basis.
+- [ ] **Quest chain deferred** — `quests: []`; the 10 Valley quest givers
+   exist with empty `questIds` and `implemented: false` (only
+   `q.implemented` gates quests, so inert givers are harmless). See the
+   follow-up item under Player feedback.
+- [ ] **Nodes/forage deferred** — `nodes: []` (no Copper Vein equivalents
+   verified yet in the Valley box).
+- [ ] **Vendor wares deferred** — Kzan Thornslash / Huklah / Rarc are typed
+   `"vendor"` + `repairs: true` + `implemented: true` (repairs work); their
+   shop arrays are empty because foreverwiki lists **pack pricing** ("25c
+   for 5") which the shop schema (one price per item) doesn't model. Wares
+   to add once pack pricing is handled or prices are normalized:
+   Duokna — Rough Arrow 10c/200, Tough Hunk of Bread 25c/5, Refreshing Spring
+   Water 25c/5, Light Shot 10c/200, Crude Throwing Axe 42c…; Zlagk — Tough
+   Jerky 25c/5, Refreshing Spring Water 25c/5, Ice Cold Milk 1s 25c/5, Melon
+   Juice 5s/5, Moonberry Juice 20s/5…
+- [ ] **Skinning-only drops skipped** — mobs like the Scorpid have hide/
+   meat drops, but there's no skinning profession yet, so only non-skin
+   loot is in the tables. Revisit with the skinning profession.
+- [ ] **Food items without `use` effects** — Tough Jerky / Chunk of Boar
+   Meat / Melon Juice etc. are loot-only: foreverwiki lists no food effects,
+   so no `use` field (no HP buff on consume yet for these).
+- [ ] **NPC dialogue is authored flavor text** — foreverwiki NPC pages carry
+   no quote field; every `dialogue` string in the zone file was written for
+   the prototype, not extracted.
+- [ ] **`implemented` flag semantics diverge between files** — in the
+   Valley, NPCs whose advertised function works are `true` (Frang warrior
+   trainer, Mai'ah mage trainer, Norzsh mining trainer, the 3 repairers) —
+   same as Goldshire's Lyria Du Lac. But the two Abbey class trainers
+   (Khelden Bremen, Llane Beshere) carry `false` from before the trainer
+   flow existed (spec §4.1 calls them "implemented" — data is authoritative:
+   `implemented: false`). The flag only gates quests, not trainers, so this
+   is cosmetic; normalize when convenient.
+- [ ] **Mobs excluded from the zone data** — Den Grunt, Raider Jhash,
+   Raider Kerr, Darkspear Elite, Shen'dorei Windwell, Dire Mottled Boar,
+   Elder Mottled Boar, Minor Manifestation of Fire, Valley Spirit Healer
+   (its wowheadId 6491 collides with the Northshire Spirit Healer), Rune
+   Broker (id unverified), Thedda (lv 6, foreverwiki type "Unknown"). Add
+   later with id-collision handling.
+- [x] **No race/class gating needed** — only warrior and mage classes exist
+   so far, both open to Orcs; races have no racial traits yet. Race→zone
+   pairing is data-driven via `races[].startingLocation`.
 
 ## Mage (v0.11.0)
 
@@ -379,8 +458,9 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 ## Known scope exclusions (decided, not bugs)
 
 - Rockslicer (item 872) throwing axe: ignored (out of scope).
-- Two locations: Northshire Abbey + Goldshire. Northshire Valley stays a
-  locked exit (no data). Elwynn nodes: Copper Vein + Poor Copper Vein (abbey)
-  and Copper Vein (Goldshire) only.
+- Three locations: Northshire Abbey + Goldshire + Valley of Trials. Northshire
+  Valley stays a locked exit (no data). Elwynn nodes: Copper Vein + Poor
+  Copper Vein (abbey) and Copper Vein (Goldshire) only; Valley of Trials has
+  no nodes yet.
 - Quest 91752 "The Big Picture": contents known (see above) but the kobold
   mine is in Northshire Valley — out of prototype scope.

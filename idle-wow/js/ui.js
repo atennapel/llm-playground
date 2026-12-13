@@ -591,7 +591,7 @@
             '<span class="quest-progress">' + esc(questStatusLine(q)) + '</span>' +
             '</li>';
         }).join('')
-      : '<li class="quest-locked">No quests in progress. Talk to the people of Elwynn Forest.</li>';
+      : '<li class="quest-locked">No quests in progress. Talk to the locals.</li>';
 
     const done = state.completedQuests;
     const wrap = $('#questlog-completed-wrap');
@@ -1470,7 +1470,7 @@
       GameState.reset();
       state = GameState.newState();
       closeCharacters();
-      log('A new adventure begins in Elwynn Forest.');
+      log('A new adventure begins.');
       showView('location');
       openCreation();
     } else {
@@ -1486,7 +1486,7 @@
     state = GameState.newState();
     save(); // blank active save; the roster keeps the previous character(s)
     closeCharacters();
-    log('You stand in Northshire Abbey, Elwynn Forest.');
+    log('A new adventure begins.');
     showView('location');
     openCreation();
   }
@@ -1505,8 +1505,8 @@
         '</button>';
     }).join('');
 
-    // Race cards (Human only for now). No icon: the item-icon CDN has no
-    // race portraits, so these render text-only (see docs/TODO.md).
+    // Race cards. No icon: the item-icon CDN has no race portraits, so
+    // these render text-only (see docs/TODO.md).
     $('#create-races').innerHTML = (DATA.races || []).map(function (r) {
       const sel = pickedRace === r.id;
       return '<button type="button" class="class-card' + (sel ? ' selected' : '') +
@@ -1556,6 +1556,9 @@
     p.class = pickedClass;
     const cls = GameData.classById(pickedClass);
     const race = GameData.raceById(pickedRace);
+    // Races pick their starting zone (v0.20.0: Human → Northshire Abbey,
+    // Orc → Valley of Trials). Falls back to the base location.
+    p.location = (race && race.startingLocation) || 'northshire-abbey';
     p.skills = (cls.startingSkills || []).slice();
     // Mages begin with a full mana pool (v0.11.0); others carry none.
     p.mana = pickedClass === 'mage' ? Mechanics.manaMax(p) : 0;
@@ -1564,6 +1567,8 @@
     $('#creation-overlay').classList.add('hidden');
     log('Welcome, ' + p.name + ' the ' + (race ? race.name + ' ' : '') + cls.name + '!',
       'log-level');
+    const loc = GameData.locationById(p.location);
+    if (loc) log('You begin your journey in ' + loc.name + ', ' + loc.zone + '.');
     showView('location');
   }
 
@@ -1667,10 +1672,10 @@
       // roster with the resumed character.
       GameState.save(state);
       const loc = GameData.locationById(state.player.location);
-      log('Welcome back to ' + (loc ? loc.name : 'Elwynn Forest') + '.');
+      log('Welcome back' + (loc ? ' to ' + loc.name + '.' : '.'));
     } else {
       state = GameState.newState();
-      log('You stand in Northshire Abbey, Elwynn Forest.');
+      log('A new adventure awaits — choose your race, class, and name.');
       log('Talk to the people below, or fight the creatures of the valley.');
     }
     showView('location');

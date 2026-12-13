@@ -41,9 +41,9 @@ window.GameState = (function () {
         inventory: {}, // item key -> count (unequipped items only)
         equipment: newEquipment(), // slot -> item key | null
         durability: {}, // item key -> current durability (items with dura only)
-        location: 'northshire-abbey',
+        location: 'northshire-abbey', // overwritten at creation from the race's startingLocation (v0.20.0)
         class: null, // 'warrior' — chosen on first play; null = unclassed
-        race: null, // 'human' — chosen at creation (v0.9.0); null = unchosen
+        race: null, // 'human' or 'orc' — chosen at creation (v0.9.0); null = unchosen
         skills: [], // skill ids (starting skills added when class is chosen)
         professions: { mining: null } // null = not learned; number = skill level
       },

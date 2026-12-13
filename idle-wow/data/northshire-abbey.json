@@ -1896,7 +1896,15 @@
       "id": "human",
       "name": "Human",
       "wowheadRaceId": 1,
-      "description": "Adaptable and ambitious. The humans of Stormwind guard the gateway to Elwynn Forest \u2014 the only race playable in this prototype."
+      "startingLocation": "northshire-abbey",
+      "description": "Adaptable and ambitious. The humans of Stormwind guard the gateway to Elwynn Forest."
+    },
+    {
+      "id": "orc",
+      "name": "Orc",
+      "wowheadRaceId": 2,
+      "startingLocation": "valley-of-trials",
+      "description": "Strong-willed and proud. The orcs of Durotar begin their journey in the Valley of Trials \u2014 the Horde's foothold in the blistering desert."
     }
   ],
   "skills": [

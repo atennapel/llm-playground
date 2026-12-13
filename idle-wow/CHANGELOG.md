@@ -10,6 +10,25 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-13
+
+### Added
+
+- **Orc race + Valley of Trials starting zone** — character creation now
+  offers Human and Orc. Races carry a `startingLocation` (data-driven race →
+  zone pairing): Human characters begin at Northshire Abbey, Orcs in the
+  Valley of Trials (Durotar), with a `You begin your journey in …` arrival
+  log line. New `data/valley-of-trials.json` (foreverwiki-sourced; verified
+  ids/levels/drops/coords — invented values caveated in TODO): 7 mobs
+  (Mottled Boar, Scorpid Worker, Vile Familiar, unique Sarkoth with his
+  Mangled Claw drop, Lazy Peon, plus Adder & Hare critters) with live
+  populations, 26 NPCs (10 inert quest givers pending the quest chain,
+  Frang/Mai'ah class trainers, Norzsh mining trainer, Kzan/Huklah/Rarc
+  repairers, flavor vendors), and 11 items. The Valley's only exit (Razor
+  Hill) is locked, so it is a dead-end start zone for now; the quest chain,
+  nodes, and vendor wares are deferred (TODO). Zone picture is a crop of
+  foreverwiki's Durotar map.
+
 ## [0.19.0] - 2026-12-13
 
 ### Added

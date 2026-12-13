@@ -13,7 +13,8 @@ window.GameData = (function () {
   // only one that must carry classes/skills/professions.
   const FILES = [
     'data/northshire-abbey.json',
-    'data/goldshire.json'
+    'data/goldshire.json',
+    'data/valley-of-trials.json'
   ];
 
   async function fetchJson(path) {

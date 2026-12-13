@@ -16,11 +16,14 @@ The player stands in a location and sees a list of the NPCs and mobs present.
 They click an NPC to talk to them and accept quests. They click a mob to fight
 it, gaining XP and items. Each location has exits to other locations.
 
-The prototype implements the core loop for two locations — Northshire Abbey and
-Goldshire:
+The prototype implements the core loop for three locations — Northshire Abbey
+and Goldshire (the Human starting area), plus the Valley of Trials (the Orc
+starting zone in Durotar):
 
-1. Create a character on first start: name, gender, race (Human), and class
-   (Warrior).
+1. Create a character on first start: name, gender, race (Human or Orc), and
+   class (Warrior or Mage). New characters begin in their race's starting
+   zone (`races[].startingLocation`): Human → Northshire Abbey, Orc → Valley
+   of Trials.
 2. Browse the NPCs and mobs at the location.
 3. Talk to NPCs, accept and turn in quests; buy class skills from trainers;
    buy/sell gear at vendors; learn professions (Mining) from trainers.
@@ -31,7 +34,9 @@ Goldshire:
    your mining skill.
 7. Track quest objectives (kills / collections / talks) and complete the
    Northshire quest chain (ending with Report to Goldshire).
-8. Travel between unlocked locations (Northshire Abbey ↔ Goldshire).
+8. Travel between unlocked locations (Northshire Abbey ↔ Goldshire; the
+   Valley of Trials currently has only a locked exit, so it is a dead-end
+   start zone).
 9. Progress persists in `localStorage`.
 
 The game is text- and button-based. Combat is a live overlay session with
@@ -42,8 +47,8 @@ CSS animations; ticks still run).
 
 ### Goals (prototype)
 
-- Two playable locations: Northshire Abbey and Goldshire, with free travel
-  between them (§5.8).
+- Three playable locations: Northshire Abbey, Goldshire, and the Valley of
+  Trials (Orc starting zone), with free travel between the Elwynn pair (§5.8).
 - Real data from Wowhead Forever: NPCs (with quests), mobs (levels, health),
   quests (objectives, XP, money, item rewards), items (stats, vendor costs,
   sell prices, slots, durability).
@@ -63,8 +68,9 @@ CSS animations; ticks still run).
 - **Idle/offline mechanics** (auto-repeat combat, offline progress, mob respawn
   timers). The prototype is click-driven; the data model and architecture leave
   room for these later.
-- Further locations/zones beyond the two (the Northshire Valley exit stays
-  locked; no data for it yet).
+- Further locations/zones beyond the three (the Northshire Valley exit stays
+  locked; no data for it yet; the Valley of Trials' Razor Hill exit stays
+  locked; the Valley quest chain, nodes, and vendor wares are deferred).
 - Spirit healing services, auction house, bag slots, item quality tiers, set
   bonuses, enchantments. Item "use" effects exist for profession books
   (§5.12), food, and mana drinks (§5.7). Class trainers are implemented for
@@ -80,6 +86,13 @@ All game data is sourced from **https://www.wowhead.com/forever** (WoW Forever
 private-server database). Northshire Abbey is not a separate zone on Wowhead
 Forever — it is part of **Elwynn Forest (zone id 12)**; the abbey's NPCs are
 identified by map coordinates (cluster at roughly x 47–52, y 39–43).
+
+The Valley of Trials data instead comes from **foreverwiki.net** (v0.20.0):
+Wowhead blocks direct scraping (403), but foreverwiki serves the same Forever
+data (creature/NPC/item pages, zone maps at `/maps/<id>.jpg`) and can be
+fetched with a browser User-Agent. foreverwiki's own map/zone numbering
+(differs from Wowhead's) is noted in `docs/TODO.md`; the valley file carries
+`wowheadZoneId: 14` (Durotar), verified separately.
 
 ### Extraction notes (verified 2026-02)
 
@@ -105,7 +118,7 @@ requests and prefer direct page loads.
 
 > Data is © Blizzard Entertainment via Wowhead. Fan project, non-commercial.
 
-## 4. Prototype scope: Elwynn Forest (two locations)
+## 4. Prototype scope: starting areas (three locations)
 
 ### 4.1 Northshire Abbey (`northshire-abbey`)
 
@@ -144,6 +157,27 @@ Fiction note: the abbey "location" includes the surrounding valley where the
 kobolds and wolves roam, consistent with the quests (given at the abbey,
 completed in the valley). Goldshire is the town south of the Abbey; travel
 between the two is free (§5.8).
+
+### 4.3 Valley of Trials (`valley-of-trials`) — v0.20.0
+
+The Orc starting zone (Durotar, `wowheadZoneId: 14`; data from foreverwiki —
+see §3). Zone skeleton only; quest chain deferred (`quests: []`):
+
+- **7 mobs**: Mottled Boar (Lv 1–2), Scorpid Worker (Lv 3), Vile Familiar
+  (Lv 3–4), Sarkoth (Lv 4, unique — drops Mangled Claw), Lazy Peon (Lv 4),
+  plus critters Adder and Hare; reactions from foreverwiki's "Friendly to"
+  field (Mottled Boar / Scorpid Worker / Adder / Hare / Lazy Peon neutral,
+  Vile Familiar / Sarkoth hostile),
+- **26 NPCs**: 10 quest givers (inert until the quest chain lands), class
+  trainers Frang (warrior) and Mai'ah (mage), mining trainer Norzsh,
+  repairers/vendors Kzan Thornslash, Huklah, Rarc (repairs work; shop arrays
+  empty — foreverwiki's pack pricing doesn't fit the shop schema, see
+  TODO.md), and flavor vendors (Duokna, Zlagk) and inert NPCs,
+- **11 items**: valley quest/vendor goods + reused Refreshing Spring Water;
+  Sarkoth's Mangled Claw is a quest-type drop (maxcount 1),
+- **no nodes yet** (`nodes: []`), **exits**: Razor Hill (locked) — the
+  Valley is currently a dead-end start zone; no exit links it to Elwynn,
+- picture: crop of foreverwiki's Durotar zone map.
 
 ## 5. Game mechanics
 
@@ -264,7 +298,8 @@ Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 
 **Mob populations (v0.19.0).** Every mob type has a live population
 (`spawnCount` in the data — the spawn-point counts forevermastery publishes
-for the NPC). The location list shows `n/N here`; `[Fight]` is disabled and
+for the NPC; the Valley of Trials counts instead come from foreverwiki's
+in-box "N/N here" figures — see TODO.md). The location list shows `n/N here`; `[Fight]` is disabled and
 the log explains once the type is depleted. A victory decrements the
 population (`Mechanics.killMob`, state in `state.mobs` keyed by wowheadId,
 per character like node states); emptying a type starts a
@@ -335,14 +370,18 @@ Unlocked exits render as Travel buttons; locked ones stay disabled with a
 game gates travel via flight paths etc.), instant, and blocked during combat
 (the overlay blocks input anyway; `travelTo` also guards defensively).
 
-The prototype ships two locations:
+The prototype ships three locations:
 
 - **northshire-abbey** → Goldshire (unlocked), Northshire Valley (locked).
 - **goldshire** → Northshire Abbey (unlocked), Northshire Valley (locked).
+- **valley-of-trials** → Razor Hill (locked) — no exit links it to Elwynn
+  yet, so it is a dead-end start zone (v0.20.0).
 
 The player's current location is persisted (`player.location`); old saves
 without the field are migrated back to the abbey (no SAVE_VERSION bump —
-see §6.7). Future locations add a data file and flip the relevant exit flags.
+see §6.7). New characters start in their race's starting zone
+(`races[].startingLocation`, §6.5) — set at creation, not via travel. Future
+locations add a data file and flip the relevant exit flags.
 
 ### 5.9 Character creation and the roster
 
@@ -351,14 +390,19 @@ creation overlay asks for:
 
 - **Name** (free text, required).
 - **Gender** (male / female radio, required).
-- **Race** (card buttons; **Human** only for now, required). Data-driven from
-  the `races` array; no racial traits yet (sets up future `reqrace`).
+- **Race** (card buttons; Human and Orc, required). Data-driven from the
+  `races` array; each race carries a `startingLocation` (§6.5) — the new
+  character begins the adventure there (Human → Northshire Abbey, Orc →
+  Valley of Trials). No racial traits yet (sets up future `reqrace`); no
+  class gating per race yet (Warrior and Mage are both open to both races).
 - **Class** (card buttons; Warrior and Mage, required).
 
 `[Begin Adventure]` is disabled until all four are filled. On confirm, the
-character is added to the roster and becomes active; the header shows
-`<class icon> Name (Race Class)`. The overlay cannot be dismissed without
-choosing. Existing saves without a `race` are migrated to `'human'`.
+character is added to the roster and becomes active, placed in the race's
+starting zone (welcome + `You begin your journey in <location>, <zone>.` log
+lines); the header shows `<class icon> Name (Race Class)`. The overlay cannot
+be dismissed without choosing. Existing saves without a `race` are migrated
+to `'human'`.
 
 The active character lives under `idlewow.save.v1`; **completed** characters
 are mirrored to a roster under `idlewow.chars.v1` (the active one is kept out
@@ -525,6 +569,9 @@ Static data lives in **one JSON file per location**:
   `races`, `skills`, `professions`) plus the Northshire Abbey location content.
 - `data/goldshire.json` — location content only (`location`, `npcs`, `mobs`,
   `items`, `quests`, `nodes`); no globals.
+- `data/valley-of-trials.json` — location content only, same shape as
+  Goldshire's (v0.20.0); `source` points at foreverwiki, `quests: []` and
+  `nodes: []` for now (deferred — see TODO.md).
 
 `js/data.js` fetches all files at startup, tags every per-location entry with
 its source `location` id, and merges everything into one flat dataset. The UI
@@ -684,8 +731,11 @@ Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
   "id": "human",
   "name": "Human",
   "wowheadRaceId": 1,
+  "startingLocation": "northshire-abbey",  // location id new characters of this race begin in (v0.20.0)
   "description": "Adaptable and ambitious. …"
 }
+// Orc: { "id": "orc", "name": "Orc", "wowheadRaceId": 2,
+//        "startingLocation": "valley-of-trials", ... }
 
 // skills[]  (warrior values scaled from Wowhead Forever rank-1 abilities;
 //            mage values captured from the Forever-tuned spellbook pages;
@@ -824,8 +874,8 @@ picture. Overlays (combat, character creation) are the only modals.
 ### 7.0 Character creation overlay
 
 Shown on first start (and when choosing **New Character** from the roster).
-Fields: name input, gender radios, race cards (name + description; Human
-only, no icon), class cards (icon + name + resource + description).
+Fields: name input, gender radios, race cards (name + description; Human and
+Orc, no icon), class cards (icon + name + resource + description).
 `[Begin Adventure]` stays disabled until valid; invalid submits show an
 inline error. The overlay covers the whole screen and blocks the game behind
 it.
@@ -1225,4 +1275,10 @@ scope).
       Krighton offer repairs only.
 - [ ] Goldshire mobs fight + drop loot; the Goldshire Copper Vein mines.
 - [ ] Works on mobile-width viewport (columns stack).
+- [ ] Orc + Valley of Trials (v0.20.0): creation offers Human and Orc; an Orc
+      character begins in the Valley of Trials (Durotar) with the arrival log
+      line; the Valley lists 7 mobs with `n/N here` populations (Sarkoth is
+      unique and drops the Mangled Claw), 26 NPCs (Frang/Mai'ah class-train,
+      Norzsh teaches Mining, Kzan/Huklah/Rarc repair), and 11 items; the Razor
+      Hill exit is locked; Human characters still start at the abbey.
 - [x] No console errors; `prefers-reduced-motion` disables CSS animations.
