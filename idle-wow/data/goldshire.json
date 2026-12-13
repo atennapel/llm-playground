@@ -324,7 +324,11 @@
       "icon": "assets/icons/inv_misc_food_39.jpg",
       "cost": 132,
       "sellprice": 6,
-      "reqLevel": 5
+      "reqLevel": 5,
+      "use": {
+        "hp": 244,
+        "sec": 21
+      }
     },
     {
       "key": "ice-cold-milk",
@@ -335,7 +339,11 @@
       "icon": "assets/icons/inv_drink_milk_01.jpg",
       "cost": 132,
       "sellprice": 6,
-      "reqLevel": 5
+      "reqLevel": 5,
+      "use": {
+        "mana": 437,
+        "sec": 21
+      }
     },
     {
       "key": "coarse-thread",
@@ -386,7 +394,11 @@
       "icon": "assets/icons/inv_misc_food_19.jpg",
       "cost": 26,
       "sellprice": 1,
-      "reqLevel": 1
+      "reqLevel": 1,
+      "use": {
+        "hp": 61,
+        "sec": 18
+      }
     },
     {
       "key": "blacksmith-hammer",

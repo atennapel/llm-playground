@@ -23,7 +23,8 @@ window.GameState = (function () {
         gender: null, // 'male' | 'female'
         level: 1,
         xp: 0,
-        hp: 100, // maxHp(1); kept in sync by mechanics.applyXp / rest
+        hp: 100, // maxHp(1); kept in sync by mechanics.applyXp / regenTick
+        feed: null, // active food buff { perSec, hpLeft, frac, until } | null (v0.10.0)
         money: 0, // copper
         inventory: {}, // item key -> count (unequipped items only)
         equipment: newEquipment(), // slot -> item key | null
@@ -105,6 +106,9 @@ window.GameState = (function () {
     // Race field added in v0.9.0: existing characters are Human (the only
     // playable race). No SAVE_VERSION bump — backfilled here.
     if (typeof s.player.race === 'undefined') s.player.race = 'human';
+    // Feed buff added in v0.10.0 (passive regen + food). No SAVE_VERSION
+    // bump — old saves simply start without an active buff.
+    if (typeof s.player.feed === 'undefined') s.player.feed = null;
     s.version = SAVE_VERSION;
   }
 

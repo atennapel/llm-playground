@@ -601,7 +601,11 @@
       "icon": "assets/icons/inv_drink_07.jpg",
       "cost": 26,
       "sellprice": 1,
-      "reqLevel": 1
+      "reqLevel": 1,
+      "use": {
+        "mana": 151,
+        "sec": 18
+      }
     },
     {
       "key": "soft-fur-lined-shoes",
@@ -955,7 +959,11 @@
       "icon": "assets/icons/inv_misc_food_11.jpg",
       "cost": 26,
       "sellprice": 1,
-      "reqLevel": 1
+      "reqLevel": 1,
+      "use": {
+        "hp": 61,
+        "sec": 18
+      }
     },
     {
       "key": "skinning-knife",

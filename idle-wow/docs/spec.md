@@ -149,7 +149,8 @@ between the two is free (§5.8).
 
 The main screen shows:
 
-- Player status bar: level, HP, XP (current/needed), money.
+- Player status bar: level, HP (with a `(+N/s)` suffix while a food buff is
+  active), XP (current/needed), money.
 - Location name + flavor description.
 - **People** list: every friendly NPC with a `[Talk]` button.
 - **Creatures** list: sorted by level, with level range, health, and a
@@ -160,7 +161,7 @@ The main screen shows:
   disabled with a tooltip reason until Mining is learned, a Mining Pick is
   carried, and the skill requirement is met (§5.12).
 - **Exits**: buttons; locked ones are disabled with a "(locked)" hint.
-- Action bar: `[Quest Log]`, `[Inventory]`, `[Rest]`.
+- Action bar: `[Quest Log]`, `[Inventory]`.
 - Log area: scrolling text log of combat results, dialog, and events.
 
 ### 5.2 Talking to NPCs
@@ -242,8 +243,8 @@ Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
   (~1.5–2× the required count; e.g. 40–60% chance per kill for quest mobs).
 - Loot goes directly to the inventory; `collect` objectives progress
   automatically. New items get a fresh durability entry (§5.11).
-- Inventory view lists items with quantities, icons, and stats; equip/sell
-  actions; quest items are marked.
+- Inventory view lists items with quantities, icons, and stats (edibles also
+  show their `use` effect); equip/use/sell actions; quest items are marked.
 - Money is accumulated; shown in copper/silver/gold (100c = 1s, 100s = 1g).
 
 ### 5.6 Leveling
@@ -253,12 +254,25 @@ Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 - On level up: full HP restore, max HP +10, damage +2 (per §5.4 formulas).
 - Level-up is logged.
 
-### 5.7 Rest and recovery
+### 5.7 Recovery: passive regen and food
 
-`[Rest]` restores HP to max, free and unlimited (the prototype has no death
-penalty beyond the 25% HP retreat rule). It is a hearth thing: only available
-at Northshire Abbey — the button is disabled elsewhere (§5.8 travel makes
-Goldshire a real trip, and inns are future work).
+The prototype has no death penalty beyond the 25% HP retreat rule, and no
+`[Rest]` button (removed in v0.10.0): recovery is passive and item-driven.
+
+- **Passive regen**: out of combat only, the player regenerates
+  `max(1, 1% of max HP)` per second, in every location. Regen never runs
+  during combat (the one-second idle tick guards on the combat session).
+- **Food**: edibles have a `use: { hp, sec }` effect — a heal-over-time buff
+  (`Mechanics.useFood`). Using food at full HP is refused ("you are already at
+  full health"); using food while feeding replaces the active buff. The buff
+  ticks at `hp / sec` whole HP via a fractional accumulator, stacks with
+  passive regen, and is capped at max HP. Its expiry is an absolute timestamp
+  (`until`), so it survives reloads: an expired buff pays out its remainder on
+  the next tick and logs "You finish your meal." While feeding, the header
+  shows `HP x/y (+N/s)`.
+- **Drinks**: `{ mana, sec }` effects exist in data only — the inventory Use
+  button is disabled with a "mana is not implemented yet" tooltip until the
+  Mage class lands (§ future work).
 
 ### 5.8 Exits and travel
 
@@ -533,6 +547,9 @@ kept as metadata. Icons are local paths under `assets/icons/` (downloaded from
   "maxcount": null,              // stack limit (default 99; 1 = unique)
   "reqLevel": 1,                 // equip/use level requirement
   "use": { "prof": "mining", "skillGain": 2 }  // profession-book effect (§5.12)
+  // Edibles instead carry a consumption effect (§5.7):
+  //   "use": { "hp": 61, "sec": 18 }     food: heal-over-time buff
+  //   "use": { "mana": 151, "sec": 18 }  drink: data-only until Mage lands
 }
 ```
 
@@ -630,6 +647,7 @@ Value (JSON):
     "level": 1,
     "xp": 0,
     "hp": 100,
+    "feed": null,                // active food buff { perSec, hpLeft, frac, until } | null (v0.10.0)
     "money": 0,                  // copper
     "inventory": { "melted-candle": 2 },
     "equipment": { "weapon": "bastard-sword" },  // slot => item key
@@ -648,9 +666,9 @@ Value (JSON):
 }
 ```
 
-- Saved after every state-changing action (fight, accept, turn in, rest, loot,
+- Saved after every state-changing action (fight, accept, turn in, loot,
   skill purchase, creation, buy/sell, equip/unequip, repair, mine, learn
-  profession).
+  profession) and by the one-second regen tick while it heals.
 - Loaded at startup; a `[Reset]` button (with confirm) clears the key.
 - Older saves are **migrated in place**, never dropped: v1 → v2 adds
   `equipment`/`durability`; v2 → v3 adds `player.professions` (default
@@ -660,7 +678,8 @@ Value (JSON):
   re-open the creation overlay. Saves without `player.location` (pre-v0.8.0
   multi-location) default to `northshire-abbey`, and saves without
   `player.race` (pre-v0.9.0) default to `human` — both backfilled in
-  `migrate()` without a SAVE_VERSION bump.
+  `migrate()` without a SAVE_VERSION bump. Saves without `player.feed`
+  (pre-v0.10.0) default to `null`, likewise backfilled.
 - Max HP and damage are derived from level (not saved).
 
 ## 7. UI specification
@@ -703,7 +722,7 @@ screen and blocks the game behind it.
 | │ Copper Vein           respawns in 87s              [Depleted]  │ |
 | └────────────────────────────────────────────────────────────────┘ |
 |                                                                     |
-| Exits: [Northshire Valley (locked)] [Goldshire]           [Rest]   |
+| Exits: [Northshire Valley (locked)] [Goldshire]                     |
 +---------------------------------------------------------------------+
 | Log                                                                 |
 | > You attack Kobold Vermin for 10. It attacks you for 5.            |
@@ -986,7 +1005,7 @@ scope).
    data (static lists, no interactions yet).
 3. **NPC dialog + quests** — talk view, accept/turn-in, quest log with live
    objective progress.
-4. **Combat** — fight resolution, XP/leveling, loot, money, rest; log output.
+4. **Combat** — fight resolution, XP/leveling, loot, money; log output.
 5. **Persistence** — localStorage save/load/reset.
 6. **Deploy** — GitHub Pages from `main`; verify at
    `https://atennapel.github.io/llm-playground/idle-wow/`.
@@ -1003,7 +1022,8 @@ scope).
 - [x] Fighting Kobold Vermin: tick-based session, rage builds per hit,
       Heroic Strike / Battle Shout usable mid-fight, grants XP + loot; kill
       progress increments quest 7.
-- [x] Withdraw keeps session HP; defeat sets HP to 25%; Rest restores to max.
+- [x] Withdraw keeps session HP; defeat sets HP to 25%. (Rest was removed in
+      v0.10.0 — recovery is passive regen + food, §5.7.)
 - [x] Khelden Bremen shows the Warrior skill shop; level/affordability gating;
       buying deducts copper and adds the skill.
 - [x] Collecting 8 Tough Wolf Meat from Timber Wolves completes quest 33.
@@ -1025,7 +1045,15 @@ scope).
       Travel buttons that move the player (blocked during combat).
 - [ ] Goldshire shows only its own NPCs/mobs/nodes; the location persists
       across reloads; the location picture + caption update per location.
-- [ ] Rest is disabled away from Northshire Abbey.
+- [x] Passive regen: +1 HP/s out of combat (all locations), none during
+      combat; `[Rest]` button is gone.
+- [x] Food: eating at <max HP logs the effect and shows `(+N/s)` in the
+      header; heal-over-time stacks with regen and caps at max; eating at full
+      HP is refused (item kept); a second meal replaces the first; an active
+      feed survives reloads and pays its remainder at expiry ("You finish your
+      meal.").
+- [x] Drinks: inventory Use button disabled with "mana is not implemented
+      yet" tooltip; mana `use` effects are data-only.
 - [ ] Quest chain 15 → 21 (req 15) → 54 (req 21): 54 is accepted at the
       abbey, turned in at Marshal Dughan in Goldshire → Pikeman Shield.
 - [ ] Goldshire vendors work: Farley (food/drink), Tharynn (supplies/tools),

@@ -108,7 +108,10 @@
     }
     $('#hdr-location').textContent = '— ' + currentLocation().name;
     $('#hdr-level').textContent = 'Lv ' + p.level;
-    $('#hdr-hp').textContent = 'HP ' + p.hp + '/' + Mechanics.maxHp(p.level);
+    const maxHp = Mechanics.maxHp(p.level);
+    let hpText = 'HP ' + p.hp + '/' + maxHp;
+    if (p.feed) hpText += ' (+' + (Math.round(p.feed.perSec * 10) / 10) + '/s)';
+    $('#hdr-hp').textContent = hpText;
     $('#hdr-xp').textContent = 'XP ' + p.xp + '/' + Mechanics.xpNeeded(p.level);
     $('#hdr-money').textContent = fmtMoney(p.money);
   }
@@ -187,10 +190,6 @@
       }
       return '<button disabled>' + esc(x.name) + ' (locked)</button>';
     }).join(' ');
-
-    // Rest is a hearth thing: only available back at Northshire Abbey.
-    const restBtn = document.querySelector('[data-action="rest"]');
-    if (restBtn) restBtn.disabled = loc.id !== 'northshire-abbey';
   }
 
   // One row per mining node: charges left (or respawn countdown), skill
@@ -501,14 +500,23 @@
           if (item && item.type === 'quest') {
             meta = ' <span class="entity-meta">[Quest]</span>';
           } else if (item) {
-            const uprof = item.use ? GameData.professionById(item.use.prof) : null;
+            const uprof = item.use && item.use.prof
+              ? GameData.professionById(item.use.prof) : null;
+            const isFood = !!(item.use && typeof item.use.hp === 'number');
+            const isMana = !!(item.use && typeof item.use.mana === 'number');
             const bits = [];
             if (item.slot) bits.push(itemStatsLine(item, p.durability[key]));
             if (typeof item.sellprice === 'number') bits.push('sells for ' + fmtMoney(item.sellprice));
             if (item.use) {
-              bits.push(uprof
-                ? 'use: +' + item.use.skillGain + ' ' + uprof.name
-                : 'use: teaches ' + item.use.prof + ' (not available)');
+              if (isFood) {
+                bits.push('use: +' + item.use.hp + ' HP over ' + item.use.sec + 's');
+              } else if (isMana) {
+                bits.push('use: +' + item.use.mana + ' mana over ' + item.use.sec + 's — not yet');
+              } else {
+                bits.push(uprof
+                  ? 'use: +' + item.use.skillGain + ' ' + uprof.name
+                  : 'use: teaches ' + item.use.prof + ' (not available)');
+              }
             }
             meta = bits.length ? ' <span class="entity-meta">' + bits.join(' · ') + '</span>' : '';
             if (item.slot) {
@@ -519,10 +527,16 @@
                 '>Equip</button> ';
             }
             if (item.use) {
+              // Usable now: profession books (trained prof) and food. Mana
+              // drinks and unknown-prof books stay disabled with a tooltip.
+              const useOk = uprof || isFood;
+              const useTitle = useOk ? '' : ' disabled title="' + esc(
+                isMana
+                  ? 'mana is not implemented yet'
+                  : item.use.prof + ' is not available in this prototype'
+              ) + '"';
               actions += '<button data-action="useitem" data-key="' + esc(key) + '"' +
-                (uprof ? '' : ' disabled title="' + esc(item.use.prof) +
-                  ' is not available in this prototype"') +
-                '>Use</button> ';
+                useTitle + '>Use</button> ';
             }
             if (typeof item.sellprice === 'number') {
               actions += '<button data-action="sellsimple" data-key="' + esc(key) + '">Sell — ' +
@@ -730,6 +744,21 @@
     const p = state.player;
     const item = GameData.itemByKey(key);
     if (!item) return;
+    // Food with an HP effect (v0.10.0): start the heal-over-time buff.
+    if (item.use && typeof item.use.hp === 'number') {
+      const f = Mechanics.useFood(p, item);
+      if (!f.ok) {
+        log('Cannot use ' + item.name + ': ' + f.reason + '.', 'log-bad');
+        renderLog();
+        return;
+      }
+      if (f.replaced) log('You put away what you were eating.');
+      log('You eat a ' + item.name + '. (+' + item.use.hp + ' HP over ' +
+        item.use.sec + 's)', 'log-item');
+      save();
+      render();
+      return;
+    }
     const r = Mechanics.useProfessionBook(p, item, GameData.professionById);
     if (!r.ok) {
       log('Cannot use ' + item.name + ': ' + r.reason + '.', 'log-bad');
@@ -1082,23 +1111,6 @@
     if (view === 'npc') renderNpc(); else render();
   }
 
-  function rest() {
-    if (state.player.location !== 'northshire-abbey') {
-      log('You can only rest at the hearth in Northshire Abbey.');
-      return;
-    }
-    const p = state.player;
-    const max = Mechanics.maxHp(p.level);
-    if (p.hp >= max) {
-      log('You are already fully rested.');
-      return;
-    }
-    p.hp = max;
-    log('You rest at the abbey. HP restored to ' + max + '.');
-    save();
-    render();
-  }
-
   // Travel to another location (exits are data-driven; see docs/spec.md §5.8).
   function travelTo(locId) {
     if (combat) return; // safety net — the combat overlay blocks input anyway
@@ -1205,7 +1217,9 @@
 
   function onClick(e) {
     const btn = e.target.closest('button[data-action]');
-    if (!btn || btn.disabled) return;
+    // The listener is wired before init() finishes loading data/state, so a
+    // click during that window would hit renderers with state === null.
+    if (!btn || btn.disabled || !state) return;
     const action = btn.dataset.action;
 
     if (action === 'reset') resetGame();
@@ -1219,7 +1233,6 @@
     else if (action === 'backtonpc') showView(currentNpcId ? 'npc' : 'location');
     else if (action === 'questlog') showView('questlog');
     else if (action === 'inventory') showView('inventory');
-    else if (action === 'rest') rest();
     else if (action === 'travel') travelTo(btn.dataset.id);
     else if (action === 'mine') doMine(btn.dataset.node);
     else if (action === 'learnprof') learnProfession(btn.dataset.prof);
@@ -1298,9 +1311,21 @@
       log('Talk to the people below, or fight the creatures of the valley.');
     }
     showView('location');
-    // Ore node respawn countdowns refresh once a second on the location view.
+    // One-second idle tick: passive out-of-combat regen (v0.10.0) plus ore
+    // node respawn countdowns (location view only). Regen runs on every
+    // non-combat view; the feed buff's absolute `until` survives reloads.
     setInterval(function () {
-      if (view === 'location' && !combat) renderNodes();
+      if (combat) return;
+      const r = Mechanics.regenTick(state.player);
+      if (r.feedDone) {
+        log('You finish your meal.');
+        renderLog();
+      }
+      if (r.healed > 0 || r.feedDone) {
+        save();
+        renderHeader();
+      }
+      if (view === 'location') renderNodes();
     }, 1000);
     // Fresh (or pre-class) saves must pick name, gender, race, and class first.
     if (!state.player.class) openCreation();

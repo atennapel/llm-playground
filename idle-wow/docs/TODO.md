@@ -41,25 +41,23 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   (inconsistent with the vendor/sell path at `ui.js:694`). Fix together with
   the quest-item-removal bug above: consume on turn-in, and decide whether
   excess drops should still count/land.
-- [ ] **Passive out-of-combat health regeneration instead of Rest button** —
-  remove the Rest button; health should regenerate over time when not in
-  combat (WoW-style passive regen). Needs: a regen rate (e.g. % max HP per
-  second/tick) and a tick while idle (there is already a 1s `setInterval` on
-  the location view to hook into). Supersedes the "Rest is
-  Northshire-abbey-only" design decision below — regen should work in every
-  location.
-- [ ] **Food/drink consumption boosts health regeneration** — in WoW, eating
-  (e.g. bread) restores HP and speeds regeneration. Currently
-  `useItemFromPack` (ui.js) only handles profession books; all edible items
-  do nothing. Implement: a `use` effect in the item data (e.g.
-  `use: { regenBonus, durationSec }` or heal-over-time), consume 1 on use,
-  and stack with the passive OOC regen above (temporary boosted rate while a
-  buff is active — persisted in the save so it survives reload). Candidate
-  items in current data: Tough Hunk of Bread, Shiny Red Apple, Dalaran Sharp,
-  Ice Cold Milk, Refreshing Spring Water. Design decision pending: Tough Wolf
-  Meat is edible in real WoW but is a quest item here — skip it for now (see
-  the quest-item bugs above). Buff indicator in the UI: nice-to-have, keep it
-  minimal (log line + maybe a duration readout).
+- [x] **Passive out-of-combat health regeneration instead of Rest button** —
+  DONE in v0.10.0: Rest button removed entirely; `Mechanics.regenTick` heals
+  `max(1, 1% max HP)` per second, out of combat only, in every location
+  (hooked into the one-second idle tick; guarded by the combat session). Rate
+  constants live in `CONFIG` (`regenPctPerSec`, `regenMinPerTick`). Supersedes
+  the "Rest is Northshire-abbey-only" design decision below.
+- [x] **Food/drink consumption boosts health regeneration** — DONE in v0.10.0
+  as heal-over-time food + data-only drinks: edibles carry
+  `use: { hp, sec }` (`Mechanics.useFood`); eating at full HP is refused, a
+  second meal replaces the first, the buff ticks whole HP via a fractional
+  accumulator, stacks with passive regen, caps at max, and survives reloads
+  via an absolute `until` timestamp (expired buff pays its remainder, logs
+  "You finish your meal."). Header shows `HP x/y (+N/s)` while feeding.
+  Drinks carry `use: { mana, sec }` — data only; the inventory Use button is
+  disabled with a "mana is not implemented yet" tooltip until the Mage class
+  lands. Tough Wolf Meat skipped (quest item). See the Recovery & food section
+  below for value provenance.
 - [ ] **New class: Mage (mana-based)** — the game currently has exactly one
   class (warrior, resource: Rage). Add Mage:
   - Class data in the base JSON (`classes` array): id `mage`, resource Mana,
@@ -85,13 +83,25 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   (No race icon exists in the item-icon CDN, so the card is text-only.)
   Sets up future `reqrace` enforcement (quest 91772's blob already carries
   Dwarf/Gnome/Night Elf restrictions the engine can't check today).
-  creation overlay; only **Human** for now (others can be listed grayed/
-  "(soon)" or simply absent). Needs: a `races` array in the base data (Human:
-  name, icon, description), `player.race` in the save with a migrate default
-  (`'human'` for existing saves), and validation in `updateCreateValidity`.
-  No racial traits yet — selection + data field only. Sets up future
-  `reqrace` enforcement (quest 91772's blob already carries Dwarf/Gnome/Night
-  Elf restrictions the engine can't check today).
+
+## Recovery & food (v0.10.0)
+
+- [ ] **Passive regen rate = 1% max HP/s (min 1)** — invented for pacing;
+  Wowhead Forever documents no out-of-combat regen rate. Verify.
+- [x] **Food/drink effect values — verbatim from WoW *Classic* tooltips**
+  (wowhead.com/classic item pages), because Wowhead Forever does not document
+  eating effects at all: Tough Hunk of Bread (4540) and Shiny Red Apple (4536)
+  "Restores 61 health over 18 sec" → `{hp: 61, sec: 18}`; Dalaran Sharp (414)
+  "Restores 244 health over 21 sec" → `{hp: 244, sec: 21}`; Ice Cold Milk
+  (1179) "Restores 437 mana over 21 sec" → `{mana: 437, sec: 21}`;
+  Refreshing Spring Water (159) "Restores 151 mana over 18 sec" →
+  `{mana: 151, sec: 18}`. Verify whether Forever reuses Classic values.
+- [ ] **Forever-side drink hints not used** — the Forever milk page hints
+  `manargn: 130` and spring water `53` (regen-while-drinking amounts?), plus
+  a 1000 ms cooldown; ignored in favor of the Classic heal-over-time model.
+  Revisit when mana lands with the Mage class.
+- [ ] **Tough Wolf Meat (750) skipped** — edible in real WoW but a quest item
+  here (Q33 objective); no `use` effect. Revisit with the quest-item bugs.
 
 ## Mining (v0.6.0)
 
@@ -212,10 +222,9 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 - [ ] **Travel is free and unlimited** — design decision; the real game gates
   travel (flight paths, etc.). The Goldshire → Northshire Valley exit stays
   locked (no data yet).
-- [ ] **Rest is Northshire-abbey-only** — design decision (hearth); the real
-  game has inns in every town. The Rest button is disabled elsewhere.
-  **Superseded** by the Player feedback item "Passive out-of-combat health
-  regeneration instead of Rest button".
+- [x] **Rest is Northshire-abbey-only** — OBSOLETE: the Rest button was
+  removed entirely in v0.10.0 in favor of passive OOC regen + food (§ Recovery
+  & food below); recovery works in every location.
 - [ ] **Goldshire picture is a generic zone screenshot** — `assets/
   elwynn-forest.jpg` is Wowhead screenshot 1307575 (Elwynn Forest zone), not
   a Goldshire-specific shot. Replace with a real Goldshire picture later.

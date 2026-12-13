@@ -35,7 +35,10 @@ window.Mechanics = (function () {
     maxArmorMitigation: 0.3, // …capped at 30%
     // Mining
     miningSkillCap: 15,      // mining skill maxes at 15 in this prototype
-    mineToolKey: 'mining-pick' // the one required tool
+    mineToolKey: 'mining-pick', // the one required tool
+    // Recovery & food (v0.10.0)
+    regenPctPerSec: 0.01,   // passive OOC regen: 1% of max HP per tick…
+    regenMinPerTick: 1      // …but at least 1 HP so low levels regen too
   };
 
   function randInt(rng, min, max) {
@@ -624,6 +627,83 @@ window.Mechanics = (function () {
     };
   }
 
+  // ----- Passive regen & food (v0.10.0) -----
+
+  // One tick of out-of-combat recovery: passive regen (a flat % of max HP,
+  // minimum 1) plus any active feeding buff (item heal spread over time, paid
+  // out in whole HP via a fractional accumulator). Mutates player.hp and
+  // player.feed. The feed's absolute `until` timestamp makes it survive
+  // reloads — an expired buff pays out its remainder on the next tick.
+  // Returns { healed, feedDone }. Callers must guard: OOC only (no combat).
+  function regenTick(player, now) {
+    now = now || Date.now();
+    const max = maxHp(player.level);
+    let healed = 0;
+    let feedDone = false;
+
+    if (player.feed) {
+      const f = player.feed;
+      if (now >= f.until) {
+        // Buff ran out (maybe while the game was closed) — pay the remainder.
+        const rest = Math.min(f.hpLeft, max - player.hp);
+        if (rest > 0) {
+          player.hp += rest;
+          healed += rest;
+        }
+        player.feed = null;
+        feedDone = true;
+      } else {
+        f.frac += f.perSec;
+        let amt = Math.floor(f.frac);
+        f.frac -= amt;
+        amt = Math.min(amt, f.hpLeft, max - player.hp);
+        if (amt > 0) {
+          player.hp += amt;
+          f.hpLeft -= amt;
+          healed += amt;
+        }
+      }
+    }
+
+    // Passive regen stacks with feeding and only runs below max.
+    if (player.hp < max) {
+      const amt = Math.min(
+        Math.max(CONFIG.regenMinPerTick, Math.floor(max * CONFIG.regenPctPerSec)),
+        max - player.hp
+      );
+      player.hp += amt;
+      healed += amt;
+    }
+
+    return { healed: healed, feedDone: feedDone };
+  }
+
+  // Consume one item with a food `use` effect ({ hp, sec }): WoW-style heal
+  // over time. Refuses at full health; replaces any active feeding buff.
+  // Mana drinks ({ mana, sec }) are data-only until the Mage class lands and
+  // never reach here (the inventory Use button stays disabled for them).
+  // Returns { ok, reason?, replaced? }.
+  function useFood(player, item, now) {
+    now = now || Date.now();
+    const use = item && item.use;
+    if (!use || typeof use.hp !== 'number') return { ok: false, reason: 'not food' };
+    if ((player.inventory[item.key] || 0) <= 0) {
+      return { ok: false, reason: 'you do not have one' };
+    }
+    if (player.hp >= maxHp(player.level)) {
+      return { ok: false, reason: 'you are already at full health' };
+    }
+    const replaced = !!player.feed;
+    removeItems(player, item.key, 1);
+    player.feed = {
+      perSec: use.hp / use.sec,
+      hpLeft: use.hp,
+      frac: 0,
+      until: now + use.sec * 1000
+    };
+    return { ok: true, replaced: replaced };
+  }
+
   return {
     CONFIG: CONFIG,
     randInt: randInt,
@@ -656,6 +736,8 @@ window.Mechanics = (function () {
     canMine: canMine,
     mineNode: mineNode,
     learnProfession: learnProfession,
-    useProfessionBook: useProfessionBook
+    useProfessionBook: useProfessionBook,
+    regenTick: regenTick,
+    useFood: useFood
   };
 })();

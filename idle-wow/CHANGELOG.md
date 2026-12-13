@@ -10,6 +10,43 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-13
+
+### Added
+
+- **Passive out-of-combat health regeneration.** The player regenerates
+  `max(1, 1% of max HP)` per second while out of combat, in every location
+  (rates tunable via `CONFIG.regenPctPerSec` / `CONFIG.regenMinPerTick`).
+- **Food and drink effects.** Edibles now carry a `use: { hp, sec }`
+  heal-over-time effect (values verbatim from WoW Classic tooltips, since
+  Wowhead Forever documents no eating effects): Tough Hunk of Bread and
+  Shiny Red Apple (+61 HP / 18s), Dalaran Sharp (+244 HP / 21s). Eating is
+  refused at full HP, replaces any active meal, stacks with passive regen,
+  caps at max HP, and survives reloads (an expired meal pays out its
+  remainder and logs "You finish your meal."). While feeding, the header
+  shows `HP x/y (+N/s)`.
+- Drinks (Ice Cold Milk, Refreshing Spring Water) carry `use: { mana, sec }`
+  effects, but mana is not implemented yet: their inventory **Use** button is
+  disabled with a tooltip. This activates with the Mage class.
+
+### Changed
+
+- Inventory entries for edibles show their use effect
+  (`use: +61 HP over 18s`) and a **Use** button.
+- The one-second idle tick now also drives regen and ore-node respawns.
+- `player.feed` is stored in the save (backfilled to `null` for older saves;
+  no SAVE_VERSION bump).
+
+### Removed
+
+- **The Rest button is gone.** Recovery is now passive regen + food (§5.7 of
+  the spec), which replaces the old "Rest is Northshire-abbey-only" design.
+
+### Fixed
+
+- Clicking any button while the game is still loading no longer throws
+  (`onClick` guards against a null state).
+
 ## [0.9.0] - 2026-12-13
 
 ### Added
