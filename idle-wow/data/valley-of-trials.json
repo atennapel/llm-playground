@@ -28,8 +28,25 @@
         68.33
       ],
       "dialogue": "Another green orc eager for battle? Good. The Valley wearies of cowards \u2014 show it your teeth.",
-      "questIds": [],
-      "implemented": false
+      "questIds": [
+        788,
+        789,
+        2383,
+        3065,
+        3082,
+        3083,
+        3084,
+        3085,
+        3086,
+        3087,
+        3088,
+        3089,
+        3090,
+        97279,
+        98575,
+        98576
+      ],
+      "implemented": true
     },
     {
       "wowheadId": 9796,
@@ -41,7 +58,9 @@
         67.23
       ],
       "dialogue": "The peons grumble, the scorpids bite, and the boars charge anything that moves. Keep your wits about you.",
-      "questIds": [],
+      "questIds": [
+        4402
+      ],
       "implemented": false
     },
     {
@@ -54,8 +73,11 @@
         62.58
       ],
       "dialogue": "Rest a moment, orc. The desert is harsh, and the Valley is harsher still.",
-      "questIds": [],
-      "implemented": false
+      "questIds": [
+        790,
+        804
+      ],
+      "implemented": true
     },
     {
       "wowheadId": 3145,
@@ -67,8 +89,12 @@
         69.15
       ],
       "dialogue": "The old magic still hums in this dry land. Care to listen?",
-      "questIds": [],
-      "implemented": false
+      "questIds": [
+        792,
+        794,
+        805
+      ],
+      "implemented": true
     },
     {
       "wowheadId": 10176,
@@ -80,8 +106,10 @@
         68.53
       ],
       "dialogue": "I've seen a hundred orcs come through here. Only a few leave their mark.",
-      "questIds": [],
-      "implemented": false
+      "questIds": [
+        4641
+      ],
+      "implemented": true
     },
     {
       "wowheadId": 11943,
@@ -106,8 +134,11 @@
         69.0
       ],
       "dialogue": "The Horde remembers those who bleed for it. Have you bled yet, orc?",
-      "questIds": [],
-      "implemented": false
+      "questIds": [
+        1485,
+        1499
+      ],
+      "implemented": true
     },
     {
       "wowheadId": 11378,
@@ -119,7 +150,10 @@
         68.65
       ],
       "dialogue": "Keep your peons lazy and your eyes open. That is how one survives Durotar.",
-      "questIds": [],
+      "questIds": [
+        5441,
+        6394
+      ],
       "implemented": false
     },
     {
@@ -132,7 +166,10 @@
         69.17
       ],
       "dialogue": "The earth speaks, orc. Few listen. Earth sapta carry its memory \u2014 handle them with respect.",
-      "questIds": [],
+      "questIds": [
+        1463,
+        1516
+      ],
       "implemented": false
     },
     {
@@ -650,8 +687,795 @@
       "type": "quest",
       "icon": "assets/icons/134294.png",
       "maxcount": 1
+    },
+    {
+      "key": "soft-wool-boots",
+      "wowheadId": 4915,
+      "name": "Soft Wool Boots",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/132539.png",
+      "slot": "feet",
+      "armor": 7,
+      "sellprice": 7,
+      "dura": 20
+    },
+    {
+      "key": "battleworn-leather-gloves",
+      "wowheadId": 4914,
+      "name": "Battleworn Leather Gloves",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/132939.png",
+      "slot": "hands",
+      "armor": 21,
+      "sellprice": 5,
+      "dura": 16
+    },
+    {
+      "key": "soft-wool-belt",
+      "wowheadId": 4919,
+      "name": "Soft Wool Belt",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/132492.png",
+      "slot": "waist",
+      "armor": 6,
+      "sellprice": 5,
+      "dura": 14
+    },
+    {
+      "key": "battleworn-cape",
+      "wowheadId": 4920,
+      "name": "Battleworn Cape",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/133763.png",
+      "slot": "back",
+      "armor": 5,
+      "sellprice": 7
+    },
+    {
+      "key": "soft-wool-vest",
+      "wowheadId": 4916,
+      "name": "Soft Wool Vest",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/135018.png",
+      "slot": "chest",
+      "armor": 10,
+      "sellprice": 9,
+      "dura": 40
+    },
+    {
+      "key": "battleworn-chain-leggings",
+      "wowheadId": 4917,
+      "name": "Battleworn Chain Leggings",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/134583.png",
+      "slot": "legs",
+      "armor": 58,
+      "sellprice": 14,
+      "dura": 40
+    },
+    {
+      "key": "primitive-club",
+      "wowheadId": 4924,
+      "name": "Primitive Club",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/133485.png",
+      "slot": "weapon",
+      "dmgMin": 3,
+      "dmgMax": 6,
+      "speed": 2.1,
+      "dps": 2.14,
+      "sellprice": 25,
+      "dura": 30
+    },
+    {
+      "key": "primitive-hand-blade",
+      "wowheadId": 4925,
+      "name": "Primitive Hand Blade",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/135641.png",
+      "slot": "weapon",
+      "dmgMin": 2,
+      "dmgMax": 5,
+      "speed": 1.7,
+      "dps": 2.06,
+      "sellprice": 25,
+      "dura": 20
+    },
+    {
+      "key": "primitive-hatchet",
+      "wowheadId": 4923,
+      "name": "Primitive Hatchet",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/135419.png",
+      "slot": "weapon",
+      "dmgMin": 3,
+      "dmgMax": 6,
+      "speed": 2.2,
+      "dps": 2.05,
+      "sellprice": 25,
+      "dura": 30
+    },
+    {
+      "key": "primitive-walking-stick",
+      "wowheadId": 5778,
+      "name": "Primitive Walking Stick",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/135139.png",
+      "slot": "weapon",
+      "dmgMin": 6,
+      "dmgMax": 10,
+      "speed": 3.1,
+      "dps": 2.58,
+      "sellprice": 30,
+      "dura": 35
     }
   ],
-  "quests": [],
+  "quests": [
+    {
+      "id": 787,
+      "name": "The New Horde",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 3144,
+      "turnIn": 3143,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Offered by Eitrigg in Orgrimmar (outside the prototype zone) \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 788,
+      "name": "Cutting Teeth",
+      "level": 2,
+      "reqLevel": 1,
+      "giver": 3143,
+      "turnIn": 3143,
+      "xp": 170,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 100,
+        "darkspear": 100
+      },
+      "itemChoices": [
+        "soft-wool-boots",
+        "battleworn-leather-gloves"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": 3098,
+          "count": 10
+        }
+      ],
+      "summary": "Slay 10 Mottled Boars around the Valley of Trials, then return to Gornek.",
+      "implemented": true
+    },
+    {
+      "id": 789,
+      "name": "Sting of the Scorpid",
+      "level": 3,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3143,
+      "xp": 250,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 100,
+        "darkspear": 100
+      },
+      "itemChoices": [
+        "soft-wool-belt",
+        "battleworn-cape"
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "target": "scorpid-worker-tail",
+          "count": 10
+        }
+      ],
+      "summary": "Collect 10 Scorpid Worker Tails from the scorpids of the Valley of Trials, then return to Gornek.",
+      "implemented": true
+    },
+    {
+      "id": 790,
+      "name": "Sarkoth",
+      "level": 5,
+      "reqLevel": 1,
+      "giver": 3287,
+      "turnIn": 3287,
+      "xp": 450,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 100,
+        "darkspear": 100
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "collect",
+          "target": "sarkoths-mangled-claw",
+          "count": 1
+        }
+      ],
+      "summary": "Collect Sarkoth's Mangled Claw from the sarkoth hunting the valley, then return to Hana'zua.",
+      "implemented": true
+    },
+    {
+      "id": 792,
+      "name": "Vile Familiars",
+      "level": 4,
+      "reqLevel": 2,
+      "giver": 3145,
+      "turnIn": 3145,
+      "xp": 445,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 150,
+        "darkspear": 150
+      },
+      "itemChoices": [
+        "primitive-club",
+        "primitive-hand-blade",
+        "primitive-hatchet",
+        "primitive-walking-stick"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": 3101,
+          "count": 12
+        }
+      ],
+      "summary": "Slay 12 Vile Familiars roaming near the Den, then return to Zureetha Fargaze.",
+      "implemented": true
+    },
+    {
+      "id": 794,
+      "name": "Burning Blade Medallion",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 3145,
+      "turnIn": 3145,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Requires the Burning Blade Medallion dropped by Yarrog Baneshadow (outside the prototype area) \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 804,
+      "name": "Sarkoth (part 2)",
+      "level": 5,
+      "reqLevel": 1,
+      "reqQuest": 790,
+      "giver": 3287,
+      "turnIn": 3143,
+      "xp": 110,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 25,
+        "darkspear": 25
+      },
+      "itemChoices": [
+        "soft-wool-vest",
+        "battleworn-chain-leggings"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3143
+        }
+      ],
+      "summary": "Return to Gornek in the Valley of Trials with word of Sarkoth's fate.",
+      "implemented": true
+    },
+    {
+      "id": 805,
+      "name": "Report to Sen'jin Village",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 3145,
+      "turnIn": 3188,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Turn-in at Master Gadrin in Sen'jin Village (outside the prototype zone) \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 1463,
+      "name": "Earth Sapta (Horde)",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 5887,
+      "turnIn": 5887,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Part of the Call of Earth sapta chain \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 1485,
+      "name": "Vile Familiars (part 1)",
+      "level": 4,
+      "reqLevel": 1,
+      "giver": 5765,
+      "turnIn": 5765,
+      "xp": 355,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "collect",
+          "target": "vile-familiar-head",
+          "count": 6
+        }
+      ],
+      "summary": "Collect 6 Vile Familiar Heads from the vile familiars of the valley, then return to Ruzan.",
+      "implemented": true
+    },
+    {
+      "id": 1499,
+      "name": "Vile Familiars (part 2)",
+      "level": 4,
+      "reqLevel": 1,
+      "reqQuest": 1485,
+      "giver": 5765,
+      "turnIn": 3145,
+      "xp": 35,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 10,
+        "darkspear": 10
+      },
+      "itemChoices": [
+        "primitive-hand-blade",
+        "primitive-walking-stick"
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3145
+        }
+      ],
+      "summary": "Speak with Zureetha Fargaze about the vile familiars.",
+      "implemented": true
+    },
+    {
+      "id": 1516,
+      "name": "Call of Earth (Horde, part 1)",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 5887,
+      "turnIn": 5887,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Requires Felstalker Hooves from a mob outside the prototype area \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 2383,
+      "name": "Simple Parchment",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3153,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3153
+        }
+      ],
+      "summary": "Deliver the Simple Parchment to Frang in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3065,
+      "name": "Simple Tablet",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3153,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "darkspear": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3153
+        }
+      ],
+      "summary": "Deliver the Simple Tablet to Frang in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3082,
+      "name": "Etched Tablet",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3154,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "darkspear": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3154
+        }
+      ],
+      "summary": "Deliver the Etched Tablet to Jen'shan in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3083,
+      "name": "Encrypted Tablet",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3155,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "darkspear": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3155
+        }
+      ],
+      "summary": "Deliver the Encrypted Tablet to Rwag in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3084,
+      "name": "Rune-Inscribed Tablet",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3157,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "darkspear": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3157
+        }
+      ],
+      "summary": "Deliver the Rune-Inscribed Tablet to Shikrik in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3085,
+      "name": "Hallowed Tablet",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3707,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "darkspear": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3707
+        }
+      ],
+      "summary": "Deliver the Hallowed Tablet to Ken'jai in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3086,
+      "name": "Glyphic Tablet",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 5884,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "darkspear": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 5884
+        }
+      ],
+      "summary": "Deliver the Glyphic Tablet to Mai'ah in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3087,
+      "name": "Etched Parchment",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3154,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3154
+        }
+      ],
+      "summary": "Deliver the Etched Parchment to Jen'shan in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3088,
+      "name": "Encrypted Parchment",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3155,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3155
+        }
+      ],
+      "summary": "Deliver the Encrypted Parchment to Rwag in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3089,
+      "name": "Rune-Inscribed Parchment",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3157,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3157
+        }
+      ],
+      "summary": "Deliver the Rune-Inscribed Parchment to Shikrik in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 3090,
+      "name": "Tainted Parchment",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3156,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3156
+        }
+      ],
+      "summary": "Deliver the Tainted Parchment to Nartok in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 4402,
+      "name": "Galgar's Cactus Apple Surprise",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 9796,
+      "turnIn": 9796,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Gather-type quest (Cactus Apples) \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 4641,
+      "name": "Your Place In The World",
+      "level": 1,
+      "reqLevel": 1,
+      "giver": 10176,
+      "turnIn": 3143,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 50,
+        "darkspear": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3143
+        }
+      ],
+      "summary": "Speak with Gornek in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 5441,
+      "name": "Lazy Peons",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 11378,
+      "turnIn": 11378,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Requires the 'Peons Awoken' blackjack mechanic \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 5843,
+      "name": "Welcome! (Horde, Durotar)",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 0,
+      "turnIn": 11943,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Granted by using the Valley of Trials Gift Voucher \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 6394,
+      "name": "Thazz'ril's Pick",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 11378,
+      "turnIn": 11378,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Gather-type quest (Thazz'ril's Pick object) \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 97279,
+      "name": "Wayward Weapons",
+      "level": 0,
+      "reqLevel": 0,
+      "giver": 3143,
+      "turnIn": 3159,
+      "xp": 0,
+      "money": 0,
+      "reputation": null,
+      "itemChoices": null,
+      "objectives": [],
+      "summary": "Gather-type quest (Abandoned Training Weapons) \u2014 not implemented in prototype.",
+      "implemented": false
+    },
+    {
+      "id": 98575,
+      "name": "Tainted Tablet",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 3156,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "darkspear": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3156
+        }
+      ],
+      "summary": "Deliver the Tainted Tablet to Nartok in the Valley of Trials.",
+      "implemented": true
+    },
+    {
+      "id": 98576,
+      "name": "Glyphic Parchment",
+      "level": 1,
+      "reqLevel": 1,
+      "reqQuest": 788,
+      "giver": 3143,
+      "turnIn": 5884,
+      "xp": 40,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 50
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 5884
+        }
+      ],
+      "summary": "Deliver the Glyphic Parchment to Mai'ah in the Valley of Trials.",
+      "implemented": true
+    }
+  ],
   "nodes": []
 }

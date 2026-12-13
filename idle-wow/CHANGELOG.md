@@ -10,6 +10,25 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-13
+
+### Added
+
+- **Valley of Trials quest chain** — 31 quests in `data/valley-of-trials.json`
+  (foreverwiki-verified names, levels, steps, prereqs, XP): 21 implemented
+  (Cutting Teeth, Sting of the Scorpid, Sarkoth parts 1–2, Vile Familiars
+  792 + Ruzan's parts 1–2, Your Place In The World, and 12
+  tablet/parchment delivery quests from Gornek to the class trainers) +
+  10 skeleton entries for deferred quests. 5 quest givers flipped
+  `implemented: true` (Gornek offers 16 ids; Kaltunk, Hana'zua, Zureetha
+  Fargaze, Ruzan wire theirs); the 7 class trainers are turn-in-only;
+  Galgar/Canaga/Thazz'ril stay inert with skeleton ids only. 10 quest
+  reward items (armor/weapon choices — foreverwiki-verified stats,
+  sellprices, duras, icons). Tablet/parchment quests are approximated as
+  talk objectives (no accept-grants-item support — TODO.md); 1499's
+  "one of: Piercing the Veil" prereq approximated with `reqQuest: 1485`;
+  quest money is 0 everywhere (foreverwiki: "Money unknown").
+
 ## [0.20.0] - 2026-12-13
 
 ### Added

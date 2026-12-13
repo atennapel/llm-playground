@@ -70,7 +70,7 @@ CSS animations; ticks still run).
   room for these later.
 - Further locations/zones beyond the three (the Northshire Valley exit stays
   locked; no data for it yet; the Valley of Trials' Razor Hill exit stays
-  locked; the Valley quest chain, nodes, and vendor wares are deferred).
+  locked; the Valley's nodes and vendor wares are deferred).
 - Spirit healing services, auction house, bag slots, item quality tiers, set
   bonuses, enchantments. Item "use" effects exist for profession books
   (§5.12), food, and mana drinks (§5.7). Class trainers are implemented for
@@ -158,23 +158,34 @@ kobolds and wolves roam, consistent with the quests (given at the abbey,
 completed in the valley). Goldshire is the town south of the Abbey; travel
 between the two is free (§5.8).
 
-### 4.3 Valley of Trials (`valley-of-trials`) — v0.20.0
+### 4.3 Valley of Trials (`valley-of-trials`) — v0.20.0, quests v0.21.0
 
 The Orc starting zone (Durotar, `wowheadZoneId: 14`; data from foreverwiki —
-see §3). Zone skeleton only; quest chain deferred (`quests: []`):
+see §3). The quest chain landed in v0.21.0:
 
 - **7 mobs**: Mottled Boar (Lv 1–2), Scorpid Worker (Lv 3), Vile Familiar
   (Lv 3–4), Sarkoth (Lv 4, unique — drops Mangled Claw), Lazy Peon (Lv 4),
   plus critters Adder and Hare; reactions from foreverwiki's "Friendly to"
   field (Mottled Boar / Scorpid Worker / Adder / Hare / Lazy Peon neutral,
   Vile Familiar / Sarkoth hostile),
-- **26 NPCs**: 10 quest givers (inert until the quest chain lands), class
-  trainers Frang (warrior) and Mai'ah (mage), mining trainer Norzsh,
-  repairers/vendors Kzan Thornslash, Huklah, Rarc (repairs work; shop arrays
-  empty — foreverwiki's pack pricing doesn't fit the shop schema, see
-  TODO.md), and flavor vendors (Duokna, Zlagk) and inert NPCs,
-- **11 items**: valley quest/vendor goods + reused Refreshing Spring Water;
-  Sarkoth's Mangled Claw is a quest-type drop (maxcount 1),
+- **26 NPCs**: 10 quest givers — 5 wired with quests and flipped
+  `implemented: true` (Gornek offers 16, Hana'zua 2, Zureetha Fargaze 3,
+  Kaltunk 1, Ruzan 2), 3 carry deferred skeleton ids but stay inert (Galgar,
+  Canaga, Thazz'ril); the 7 class trainers (Frang, Jen'shan, Rwag, Nartok,
+  Shikrik, Ken'jai, Mai'ah) are turn-in-only for the tablet/parchment
+  quests, plus mining trainer Norzsh, repairers/vendors Kzan Thornslash,
+  Huklah, Rarc (repairs work; shop arrays empty — foreverwiki's pack
+  pricing doesn't fit the shop schema, see TODO.md), and flavor vendors
+  (Duokna, Zlagk) and inert NPCs,
+- **21 items**: the 11 v0.20.0 quest/vendor goods (Sarkoth's Mangled Claw
+  is a quest-type drop, maxcount 1) + 10 v0.21.0 quest reward items (armor
+  and weapon choices such as Soft Wool Boots and Primitive Club,
+  foreverwiki-verified stats/icons),
+- **31 quests** (21 implemented + 10 skeletons for deferred quests): the
+  Valley opening chain — Cutting Teeth → Sting of the Scorpid, Sarkoth
+  (parts 1–2), Vile Familiars (792 + Ruzan's parts 1–2), Your Place In The
+  World, and 12 tablet/parchment delivery quests from Gornek to the class
+  trainers (approximated as talk objectives — see TODO.md),
 - **no nodes yet** (`nodes: []`), **exits**: Razor Hill (locked) — the
   Valley is currently a dead-end start zone; no exit links it to Elwynn,
 - picture: crop of foreverwiki's Durotar zone map.
@@ -1279,6 +1290,16 @@ scope).
       character begins in the Valley of Trials (Durotar) with the arrival log
       line; the Valley lists 7 mobs with `n/N here` populations (Sarkoth is
       unique and drops the Mangled Claw), 26 NPCs (Frang/Mai'ah class-train,
-      Norzsh teaches Mining, Kzan/Huklah/Rarc repair), and 11 items; the Razor
-      Hill exit is locked; Human characters still start at the abbey.
+      Norzsh teaches Mining, Kzan/Huklah/Rarc repair), and 21 items (10 of
+      them v0.21.0 quest rewards); the Razor Hill exit is locked; Human
+      characters still start at the abbey.
+- [x] Valley quest chain (v0.21.0, smoke-tested): Gornek offers Cutting
+      Teeth (kill 10 Mottled Boars → reward choice + Orgrimmar/Darkspear
+      rep); Sting of the Scorpid gated behind Cutting Teeth (collect 10
+      Scorpid Worker Tails); Sarkoth claw turn-in at Hana'zua unlocks part 2
+      (talk Gornek); Zureetha's Vile Familiars needs level 2; Ruzan's Vile
+      Familiars part 1 → part 2 talk at Zureetha; the 12 tablet/parchment
+      quests deliver to the Valley trainers (talk objectives, gated behind
+      Cutting Teeth); skeleton quests are never offered; all objective
+      targets, reward keys, and icons resolve (152-check smoke suite).
 - [x] No console errors; `prefers-reduced-motion` disables CSS animations.

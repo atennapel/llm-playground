@@ -125,13 +125,17 @@ feedback / UI & bug tasks are tracked in the **Player feedback** section below.
    the race's starting zone and logs the arrival. New
    `data/valley-of-trials.json`: 7 mobs, 26 NPCs, 11 items (foreverwiki-
    sourced — see the Valley of Trials section below for verified-vs-
-   invented values). Quest chain **deferred** (next release).
-- [ ] **Valley of Trials quest chain** — the 26 NPCs include 10 quest
-   givers with `implemented: false` and empty `questIds`. The Valley's
-   starting quests (pull from foreverwiki NPC pages, verify ids) go into a
-   `quests` array in `data/valley-of-trials.json` and the givers get
-   wired. Also deferred: valley mining nodes/forage, vendor wares
-   (see section below).
+   invented values). Quest chain shipped in v0.21.0 (next item).
+- [x] **Valley of Trials quest chain** — DONE in v0.21.0: 31 quests in
+   `data/valley-of-trials.json` — 21 implemented (9 core + 12
+   tablet/parchment delivery quests) + 10 skeleton entries for deferred
+   quests, plus 10 reward items (foreverwiki-verified stats/icons). Giver
+   wiring: Gornek (16 quest ids), Kaltunk, Hana'zua, Zureetha Fargaze, and
+   Ruzan flipped to `implemented: true`; the 7 class trainers are
+   turn-in-only for the tablet quests. Tablet/parchment quests are
+   approximated as plain talk objectives (no accept-grants-item support —
+   see the Valley section below). Also still deferred: valley mining
+   nodes/forage, vendor wares (see section below).
 - [ ] **Decide player death handling** — there is no death system yet: at
    0 HP a fight ends in `defeat` and the player survives at 25% max HP
    (`CONFIG.defeatHpFrac`), `stats.defeats` increments, and they stay where
@@ -143,8 +147,20 @@ feedback / UI & bug tasks are tracked in the **Player feedback** section below.
    the zone data for now — see the Valley section below), corpse retrieval,
    durability loss. Interacts with the Recovery & food section below and any
    future graveyard/release mechanics.
+- [ ] **Race icons on the character creation screen** — the race picker cards
+   are text-only (no race icon exists in the item-icon CDN — see the race-
+   selection item above). Add small race icons in front of the race names;
+   source them (e.g. wowhead/wowdb race icons or foreverwiki race pages) and
+   render them on the creation cards.
+- [ ] **Images for mobs, NPCs, and resource nodes** — the Creatures/People
+   lists and the mining nodes are text-only (icons exist only for classes,
+   skills, professions, and items today). Add portraits/icons: mob & NPC
+   icons in front of their names in the lists, and a resource-node icon in
+   the location view (Copper Vein now; future nodes like an Iron Deposit
+   too). foreverwiki carries creature/object icons — fetch under the same
+   `assets/icons/<id>.png` convention used for items; verify ids first.
 
-## Valley of Trials (v0.20.0)
+## Valley of Trials (v0.20.0, v0.21.0)
 
 Zone data sourcing: foreverwiki.net (Wowhead blocks scraping, 403). All mob /
 NPC / item ids, names, levels, reactions, drop tables and coordinates were
@@ -164,10 +180,52 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
    are foreverwiki **in-box counts** ("N/N here" semantics): Boar 64,
    Scorpid 55, Vile Familiar 35, Lazy Peon 14, Adder 4, Hare 8, Sarkoth 1
    (unique). Same UI semantics, different source basis.
-- [ ] **Quest chain deferred** — `quests: []`; the 10 Valley quest givers
-   exist with empty `questIds` and `implemented: false` (only
-   `q.implemented` gates quests, so inert givers are harmless). See the
-   follow-up item under Player feedback.
+- [x] **Quest chain** — DONE in v0.21.0: 31 quests in `quests` (21
+   implemented + 10 skeletons). Giver wiring: Gornek 3143 (16 ids incl. the
+   97279 skeleton), Kaltunk 10176, Hana'zua 3287, Zureetha Fargaze 3145
+   (incl. 794/805 skeletons), Ruzan 5765 — all five flipped
+   `implemented: true`; skeleton-only givers Galgar 9796, Canaga 5887, and
+   Thazz'ril 11378 carry their deferred ids but stay `implemented: false`
+   (inert — only `q.implemented` gates the UI). The 7 class trainers are
+   turn-in-only. 10 reward items added (foreverwiki-verified stats,
+   sellprices, duras, icons). Quest names/levels/prereqs/steps and XP from
+   the foreverwiki quest pages; reward-item stats from the foreverwiki item
+   pages.
+- [ ] **Tablet/parchment quests approximated as talk objectives** — the 12
+   delivery quests (2383, 3065, 3082–3090, 98575, 98576) really grant a
+   tablet/parchment item on accept that the player carries to a trainer;
+   the engine has no accept-grants-item support, so they are plain talk
+   objectives ("Deliver the … to <trainer>"). The tablet items themselves
+   are not in the data — the foreverwiki ids on those pages are **quest**
+   ids, not item ids.
+- [ ] **Deferred Valley quests (10 skeletons)** — `implemented: false`
+   placeholders with descriptive summaries: 787 The New Horde (giver Eitrigg
+   3144 in Orgrimmar, out of zone), 794 Burning Blade Medallion (needs the
+   Yarrog Baneshadow drop, outside the area), 805 Report to Sen'jin Village
+   (turn-in Master Gadrin 3188, out of zone), 1463 Earth Sapta + 1516 Call
+   of Earth part 1 (Canaga's sapta chain; 1516 needs Felstalker Hooves from
+   a mob outside the area), 4402 Galgar's Cactus Apple Surprise, 6394
+   Thazz'ril's Pick, 97279 Wayward Weapons (gather-type), 5441 Lazy Peons
+   (needs the "Peons Awoken" blackjack mechanic), 5843 Welcome! (granted by
+   using the Valley of Trials Gift Voucher item — placeholder `giver: 0`,
+   turn-in Magga 11943). Out-of-zone givers/turn-ins (Eitrigg 3144, Master
+   Gadrin 3188) have no NPC entries; the dangling ids in the skeletons are
+   safe (`validate()` does no reference checks, skeletons are never
+   offered).
+- [ ] **1499 prereq approximated** — foreverwiki lists Vile Familiars
+   (part 2)'s prerequisite as "one of: Piercing the Veil (1470)"; the data
+   uses `reqQuest: 1485` (Vile Familiars part 1, same chain) because 1470
+   is out of scope.
+- [ ] **1485 spell reward skipped** — Vile Familiars (part 1) really
+   rewards a spell (id 688); there is no spell-grant-on-quest-completion
+   mechanic, so the quest grants XP only.
+- [ ] **Quest money = 0 everywhere** — foreverwiki shows "Money unknown"
+   for every Valley quest; all 21 implemented quests carry `money: 0`
+   (recorded as unverifiable rather than invented).
+- [ ] **"Darkspear" displays as "Darkspear"** — faction keys are
+   `orgrimmar`/`darkspear` and `factionName()` just capitalizes the key, so
+   the real faction name "Darkspear Trolls" shows as "Darkspear". Cosmetic;
+   fix with a faction display-name map when convenient.
 - [ ] **Nodes/forage deferred** — `nodes: []` (no Copper Vein equivalents
    verified yet in the Valley box).
 - [ ] **Vendor wares deferred** — Kzan Thornslash / Huklah / Rarc are typed
