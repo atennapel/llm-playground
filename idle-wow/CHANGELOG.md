@@ -10,6 +10,29 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-13
+
+### Fixed
+
+- **Quest items were never removed on quest completion (TODO bug).**
+  `completeQuest` now hands in each collect objective for real: it removes
+  exactly the required count via `Mechanics.removeItems` and logs
+  "You hand over N × …".
+- **Inventory quest-item count could exceed the quest-text count (TODO bug).**
+  Unified rule: excess quest-item drops do **not** land.
+  - Quest items only drop while an active quest still needs them, capped at
+    the remaining need (new `collectNeedFor` helper), in both loot paths
+    (combat and mining). Side effect: Garrick's Head (100% drop) no longer
+    drops unless "Peace at Last" (Q6) is active.
+  - `progressCollect` counts the amount actually granted, so quest progress
+    stays truthful even when the pack is full.
+  - Tough Wolf Meat stays non-edible on purpose (eating it would break Q33).
+- **Turn-in log lines appeared only after the next action** (found in
+  playtesting): `completeQuest` re-rendered the NPC view with a bare
+  `renderNpc()`, skipping `renderLog()` — it now calls the full `render()`,
+  so the hand-over/reward/complete lines and the pinned banner update
+  immediately.
+
 ## [0.11.0] - 2026-12-13
 
 ### Added

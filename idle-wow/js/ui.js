@@ -714,7 +714,13 @@
     log('You mine the ' + node.name + '.');
     for (const drop of r.loot) {
       const item = GameData.itemByKey(drop.key);
-      const added = Mechanics.grantItems(p, drop.key, drop.count, GameData.itemByKey);
+      // Same quest-item cap as combat loot (v0.11.1).
+      let wanted = drop.count;
+      if (item && item.type === 'quest') {
+        wanted = Math.min(drop.count, collectNeedFor(drop.key));
+        if (wanted <= 0) continue;
+      }
+      const added = Mechanics.grantItems(p, drop.key, wanted, GameData.itemByKey);
       if (added > 0) {
         log('You get ' + (item ? item.name : drop.key) + ' ×' + added + '.', 'log-item');
         progressCollect(drop.key, added);
@@ -1030,10 +1036,22 @@
         log('You pick up ' + fmtMoney(loot.money) + '.', 'log-item');
       }
       for (const drop of loot.items) {
-        const added = Mechanics.grantItems(p, drop.key, drop.count, GameData.itemByKey);
         const item = GameData.itemByKey(drop.key);
-        log('Loot: ' + (item ? item.name : drop.key) + ' ×' + added + '.', 'log-item');
-        progressCollect(drop.key, drop.count);
+        // Quest items only land up to what an active quest still needs
+        // (v0.11.1); excess drops simply don't drop. Progress counts the
+        // amount actually granted (pack-full safe).
+        let wanted = drop.count;
+        if (item && item.type === 'quest') {
+          wanted = Math.min(drop.count, collectNeedFor(drop.key));
+          if (wanted <= 0) continue;
+        }
+        const added = Mechanics.grantItems(p, drop.key, wanted, GameData.itemByKey);
+        if (added > 0) {
+          log('Loot: ' + (item ? item.name : drop.key) + ' ×' + added + '.', 'log-item');
+          progressCollect(drop.key, added);
+        } else {
+          log('Your pack is full — the ' + (item ? item.name : drop.key) + ' is lost.', 'log-bad');
+        }
       }
       progressKill(mob.wowheadId);
     } else if (s.result === 'defeat') {
@@ -1092,6 +1110,27 @@
     }
   }
 
+  // Remaining collect need of an item across all active quests (v0.11.1).
+  // Quest items only drop — and only up to — what an active quest still
+  // needs, so the pack count always matches the quest text; turn-in then
+  // consumes exactly the required amount (completeQuest).
+  function collectNeedFor(itemKey) {
+    let need = 0;
+    for (const key in state.quests) {
+      const q = GameData.questById(Number(key));
+      if (!q) continue;
+      const progress = state.quests[key].progress;
+      for (const o of q.objectives) {
+        if (o.type === 'collect' && o.target === itemKey) {
+          const k = Mechanics.questKey('collect', itemKey);
+          const count = typeof o.count === 'number' ? o.count : 1;
+          need += Math.max(0, count - (progress[k] || 0));
+        }
+      }
+    }
+    return need;
+  }
+
   function checkQuestReady(q, progress) {
     if (Mechanics.isQuestReady(q, progress) && state.quests[q.id].state !== 'ready') {
       state.quests[q.id].state = 'ready';
@@ -1126,6 +1165,19 @@
 
   function completeQuest(q, choiceKey) {
     const p = state.player;
+    // Hand in collect items (v0.11.1): the quest takes exactly what it
+    // asked for; anything beyond that never landed in the first place.
+    for (const o of q.objectives || []) {
+      if (o.type === 'collect') {
+        const count = typeof o.count === 'number' ? o.count : 1;
+        const removed = Mechanics.removeItems(p, o.target, count);
+        if (removed > 0) {
+          const item = GameData.itemByKey(o.target);
+          log('You hand over ' + removed + ' × ' +
+            (item ? item.name : o.target) + '.', 'log-item');
+        }
+      }
+    }
     if (q.money > 0) {
       p.money += q.money;
       log('Reward: ' + fmtMoney(q.money) + '.', 'log-item');
@@ -1144,8 +1196,9 @@
     pendingTurnIn = null;
     save();
 
-    // If a reward choice was pending, re-render the NPC view to clear it.
-    if (view === 'npc') renderNpc(); else render();
+    // Re-render (render() also refreshes the log banner; a bare renderNpc()
+    // would skip renderLog() and leave the turn-in lines unshown — v0.11.1).
+    render();
   }
 
   // Travel to another location (exits are data-driven; see docs/spec.md §5.8).

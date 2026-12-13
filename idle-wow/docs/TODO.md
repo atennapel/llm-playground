@@ -17,11 +17,11 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   - XP as a **purple bar** below it;
   - style both like WoW's unit frame bars;
   - move the Quest Log / Inventory utility buttons up into the header area.
-- [ ] **Bug: quest items are not removed on quest completion** — collect
-  objectives (Q33 Wolves Across the Border: Tough Wolf Meat ×8; Q91743
-  Rascally Rodents: Stolen Books ×8) leave their quest items in the pack after
-  turn-in. Remove the required counts from the inventory when the quest is
-  completed (only what the objective asked for).
+- [x] **Bug: quest items are not removed on quest completion** — DONE in
+  v0.11.1: `completeQuest` removes exactly the required count of each
+  collect objective via `Mechanics.removeItems` (logs "You hand over N ×
+  …"), fixed together with the excess-drop bug below (unified quest-item
+  rule, see the item below).
 - [ ] **Quest-state icons on questgivers** — show an icon in front of each NPC
   (in the People list), first match wins, in order of priority:
   1. **Yellow question mark** — has a quest to hand in (turn-in at this NPC);
@@ -33,14 +33,17 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   5. Nothing.
   (Icons should reuse the existing icon pipeline; consider small inline SVGs
   since no Wowhead icons exist for these.)
-- [ ] **Bug: quest-item count in inventory ≠ count in quest text** — drops past
-  the objective target keep going into the pack while the quest status line
-  caps its display (`ui.js` `questStatusLine` uses `Math.min(progress, need)`),
-  e.g. quest says 8/8 but inventory shows ×11. Also `progressCollect` at
-  `ui.js:968` counts `drop.count` instead of the `added` actually granted
-  (inconsistent with the vendor/sell path at `ui.js:694`). Fix together with
-  the quest-item-removal bug above: consume on turn-in, and decide whether
-  excess drops should still count/land.
+- [x] **Bug: quest-item count in inventory ≠ count in quest text** — DONE in
+  v0.11.1 with a unified rule (decision: excess drops do **not** land):
+  - Quest items only drop while an active quest still needs them, capped at
+    the remaining need (`ui.js` `collectNeedFor`); excess/superfluous drops
+    simply don't drop (also fixes Garrick's Head dropping without Q6 active).
+    Applied in both loot paths (combat `finishCombat` + `doMine`).
+  - `progressCollect` now counts the `added` actually granted (pack-full
+    safe), not `drop.count`.
+  - Pack count can therefore never exceed quest progress; turn-in removes
+    exactly the required count (see bug above). `questStatusLine`'s
+    `Math.min` cap stays as a display safety net.
 - [x] **Passive out-of-combat health regeneration instead of Rest button** —
   DONE in v0.10.0: Rest button removed entirely; `Mechanics.regenTick` heals
   `max(1, 1% max HP)` per second, out of combat only, in every location
@@ -150,8 +153,11 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   a 1000 ms cooldown; ignored in favor of the Classic heal-over-time model
   (which is what landed in v0.11.0 — `Mechanics.useDrink`). Still unused;
   revisit if Forever's drink model turns out to differ.
-- [ ] **Tough Wolf Meat (750) skipped** — edible in real WoW but a quest item
-  here (Q33 objective); no `use` effect. Revisit with the quest-item bugs.
+- [x] **Tough Wolf Meat (750) skipped** — RESOLVED with the v0.11.1
+  quest-item fixes: it stays a non-edible quest item (only drops while Q33
+  is active, exactly 8 can land, consumed on turn-in). Edible in real WoW,
+  but letting players eat quest items would break Q33, so the `use` effect
+  stays out.
 
 ## Mining (v0.6.0)
 

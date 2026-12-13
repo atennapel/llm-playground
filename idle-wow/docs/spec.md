@@ -194,8 +194,12 @@ Quest lifecycle: `available → active → ready → completed`.
   - `collect` — loot N of item X (progresses on drop).
   - `talk` — speak with NPC X (progresses on dialog open).
 - All objectives must be complete for the quest to become `ready`.
+- `collect` items only drop while the quest is active, and only up to the
+  remaining need (`collectNeedFor` in `ui.js`) — excess drops don't land in
+  the pack, so the pack count always matches the quest text.
 - Turning in grants XP, money, and (if present) a **reward choice**: the player
-  picks one item from the choice list via buttons.
+  picks one item from the choice list via buttons. Turn-in consumes exactly
+  the required count of each collect objective.
 - Only one instance of each quest exists (no repeats).
 - Quests with objectives that require leaving the prototype area (e.g. "Report
   to Goldshire") are included in data but flagged `implemented: false` and not
@@ -250,7 +254,9 @@ Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 - Quest-item drops are tuned so the expected kills per objective are reasonable
   (~1.5–2× the required count; e.g. 40–60% chance per kill for quest mobs).
 - Loot goes directly to the inventory; `collect` objectives progress
-  automatically. New items get a fresh durability entry (§5.11).
+  automatically. New items get a fresh durability entry (§5.11). Quest items
+  (type `quest`) are capped to what active quests still need before being
+  granted — see §5.3.
 - Inventory view lists items with quantities, icons, and stats (edibles also
   show their `use` effect); equip/use/sell actions; quest items are marked.
 - Money is accumulated; shown in copper/silver/gold (100c = 1s, 100s = 1g).
