@@ -10,6 +10,30 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-13
+
+### Added
+
+- **New quest mechanic: use-object objectives** — quest objects can now
+  carry a `useQuest` link and show a **Use** button in the Resources
+  list. Using one advances the matching `use:<objectId>` objective of the
+  active quest; the object is destroyed for good (one charge, no
+  respawn). Without an active quest wanting it, the object is left
+  untouched. New `GameData.nodeByWowheadId()` lookup powers the objective
+  display ("Destroy 1 × Attack Plan: …").
+- **Thwarting Kolkar Aggression** (786) playable in Sen'jin Village —
+  Lar Prowltusk (now implemented) asks for the destruction of the three
+  **Attack Plans** hidden in Kolkar Crag: Valley of Trials (object
+  3189), Sen'jin Village (3190) and Orgrimmar (3192), each a one-shot
+  quest object per foreverwiki. Reward: 700 XP (Forever-measured),
+  +100 Orgrimmar / +100 Darkspear rep, and a choice of two cloth rewards;
+  money unknown → 0 (convention, `docs/TODO.md`).
+- **Two new reward items** with real foreverwiki icons — **Seasoned
+  Fighter's Cloak** (4933, Back, 8 armor, sells 48c; foreverwiki publishes
+  no durability, so it ships without one) and **Heavy Cord Bracers**
+  (6062, Wrist, 8 armor, durability 16, sells 28c). Both bind-on-pickup
+  quest rewards, verified on their item pages.
+
 ## [0.32.0] - 2026-12-13
 
 ### Added

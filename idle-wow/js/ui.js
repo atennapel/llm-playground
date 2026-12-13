@@ -292,6 +292,24 @@
         }
       }
       const gather = !!n.gather;
+      if (n.useQuest) {
+        // One-shot quest object (v0.33.0): e.g. the three Attack Plans in
+        // Kolkar Crag. "Use" is enabled only while an active quest still
+        // wants this object; once used it is destroyed for good.
+        const consumed = !!(st && st.charges <= 0);
+        const wanted = useNeedFor(n.wowheadId) > 0;
+        const useMeta = '<span class="entity-meta">Quest object · Kolkar Crag</span>';
+        let useAction;
+        if (consumed) {
+          useAction = '<button disabled>Destroyed</button>';
+        } else if (wanted) {
+          useAction = '<button data-action="use" data-node="' + esc(n.key) + '">Use</button>';
+        } else {
+          useAction = '<button disabled title="No quest needs this — yet.">Leave it</button>';
+        }
+        return '<li><span class="entity-name">' + esc(n.name) + '</span>' +
+          useMeta + useAction + '</li>';
+      }
       const meta = readyInMs > 0
         ? '<span class="entity-meta node-spent">respawns in ' +
             Math.ceil(readyInMs / 1000) + 's</span>'
@@ -324,6 +342,11 @@
     if (o.type === 'collect') {
       const item = GameData.itemByKey(o.target);
       return { need: count, verb: 'Collect', name: item ? item.name : o.target };
+    }
+    if (o.type === 'use') {
+      // Quest object (v0.33.0): target is the object's wowheadId.
+      const node = GameData.nodeByWowheadId(o.target);
+      return { need: count, verb: 'Destroy', name: node ? node.name : ('object #' + o.target) };
     }
     // talk
     const npc = GameData.npcById(o.target);
@@ -976,6 +999,53 @@
     render();
   }
 
+  // Using a quest object (v0.33.0): e.g. the three Attack Plans hidden
+  // in Kolkar Crag. One-shot — the object is destroyed and never comes
+  // back (charges 1, respawnSec 0). Only the quest the object belongs to
+  // advances; with no active quest the object is left untouched.
+  function doUseObject(nodeKey) {
+    const node = GameData.nodeByKey(nodeKey);
+    if (!node || combat || !node.useQuest) return;
+    const q = GameData.questById(node.useQuest);
+    if (!q) return;
+    const entry = state.quests[q.id];
+    const k = Mechanics.questKey('use', node.wowheadId);
+    if (!entry) {
+      log('There is no reason to touch the ' + node.name +
+        ' — it is left untouched.');
+      renderLog();
+      return;
+    }
+    let want = null;
+    for (const o of q.objectives || []) {
+      if (o.type === 'use' && o.target === node.wowheadId) { want = o; break; }
+    }
+    const count = want ? (typeof want.count === 'number' ? want.count : 1) : 0;
+    const have = entry.progress[k] || 0;
+    if (!want || have >= count) {
+      log('The ' + node.name + ' is of no use to you right now — ' +
+        'it is left untouched.');
+      renderLog();
+      return;
+    }
+    if (!state.nodes[nodeKey]) {
+      state.nodes[nodeKey] = { charges: node.charges, readyAt: 0 };
+    }
+    const st = state.nodes[nodeKey];
+    if (st.charges <= 0) {
+      log('The ' + node.name + ' is already destroyed.');
+      renderLog();
+      return;
+    }
+    st.charges -= 1;
+    if (st.charges <= 0) st.readyAt = 0; // one-shot: gone for good
+    entry.progress[k] = have + 1;
+    log('You destroy the ' + node.name + '.', 'log-good');
+    checkQuestReady(q, entry.progress);
+    save();
+    render();
+  }
+
   function learnProfession(profId) {
     const prof = GameData.professionById(profId);
     if (!prof) return;
@@ -1411,6 +1481,25 @@
     return need;
   }
 
+  // Remaining `use` need of an object across all active quests
+  // (v0.33.0) — gates the "Use" button on quest objects.
+  function useNeedFor(objectId) {
+    let need = 0;
+    for (const key in state.quests) {
+      const q = GameData.questById(Number(key));
+      if (!q) continue;
+      const progress = state.quests[key].progress;
+      for (const o of q.objectives) {
+        if (o.type === 'use' && o.target === objectId) {
+          const k = Mechanics.questKey('use', objectId);
+          const count = typeof o.count === 'number' ? o.count : 1;
+          need += Math.max(0, count - (progress[k] || 0));
+        }
+      }
+    }
+    return need;
+  }
+
   function checkQuestReady(q, progress) {
     if (Mechanics.isQuestReady(q, progress) && state.quests[q.id].state !== 'ready') {
       state.quests[q.id].state = 'ready';
@@ -1762,6 +1851,7 @@
     else if (action === 'travel') travelTo(btn.dataset.id);
     else if (action === 'mine') doMine(btn.dataset.node);
     else if (action === 'gather') doGather(btn.dataset.node);
+    else if (action === 'use') doUseObject(btn.dataset.node);
     else if (action === 'learnprof') learnProfession(btn.dataset.prof);
     else if (action === 'useitem') useItemFromPack(btn.dataset.key);
     else if (action === 'accept') acceptQuest(Number(btn.dataset.quest));

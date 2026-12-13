@@ -97,8 +97,10 @@
         74.4
       ],
       "dialogue": "Sen'jin's eyes are always open, orc. The sea watches too \u2014 keep the makrura off our shores.",
-      "questIds": [],
-      "implemented": false
+      "questIds": [
+        786
+      ],
+      "implemented": true
     },
     {
       "wowheadId": 11814,
@@ -549,6 +551,29 @@
       "type": "junk",
       "icon": "assets/icons/133721.png",
       "sellprice": 38
+    },
+    {
+      "key": "seasoned-fighters-cloak",
+      "wowheadId": 4933,
+      "name": "Seasoned Fighter's Cloak",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/133760.png",
+      "slot": "back",
+      "armor": 8,
+      "sellprice": 48
+    },
+    {
+      "key": "heavy-cord-bracers",
+      "wowheadId": 6062,
+      "name": "Heavy Cord Bracers",
+      "quality": 1,
+      "type": "reward",
+      "icon": "assets/icons/132606.png",
+      "slot": "wrist",
+      "armor": 8,
+      "sellprice": 28,
+      "dura": 16
     }
   ],
   "quests": [
@@ -616,6 +641,40 @@
       ],
       "summary": "Master Vornal equips you with 10 \u00d7 Really Sticky Glue. Collect 4 Intact Makrura Eyes and 8 Crawler Mucus, then return the glue and your specimens to him.",
       "implemented": true
+    },
+    {
+      "id": 786,
+      "name": "Thwarting Kolkar Aggression",
+      "level": 8,
+      "reqLevel": 5,
+      "giver": 3140,
+      "turnIn": 3140,
+      "xp": 700,
+      "money": 0,
+      "reputation": {
+        "orgrimmar": 100,
+        "darkspear": 100
+      },
+      "itemChoices": [
+        "seasoned-fighters-cloak",
+        "heavy-cord-bracers"
+      ],
+      "objectives": [
+        {
+          "type": "use",
+          "target": 3189
+        },
+        {
+          "type": "use",
+          "target": 3190
+        },
+        {
+          "type": "use",
+          "target": 3192
+        }
+      ],
+      "summary": "Lar Prowltusk overheard the Kolkar centaurs planning a three-tiered attack on Durotar. Destroy the three Attack Plans hidden in Kolkar Crag \u2014 Valley of Trials, Sen'jin Village and Orgrimmar \u2014 then return to him.",
+      "implemented": true
     }
   ],
   "nodes": [
@@ -658,6 +717,33 @@
           "max": 1
         }
       ]
+    },
+    {
+      "key": "attack-plan-valley-of-trials",
+      "wowheadId": 3189,
+      "name": "Attack Plan: Valley of Trials",
+      "useQuest": 786,
+      "charges": 1,
+      "respawnSec": 0,
+      "loot": []
+    },
+    {
+      "key": "attack-plan-senjin-village",
+      "wowheadId": 3190,
+      "name": "Attack Plan: Sen'jin Village",
+      "useQuest": 786,
+      "charges": 1,
+      "respawnSec": 0,
+      "loot": []
+    },
+    {
+      "key": "attack-plan-orgrimmar",
+      "wowheadId": 3192,
+      "name": "Attack Plan: Orgrimmar",
+      "useQuest": 786,
+      "charges": 1,
+      "respawnSec": 0,
+      "loot": []
     }
   ]
 }

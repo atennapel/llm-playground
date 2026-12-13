@@ -401,12 +401,48 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
    (egg drop rate unknown), 96876 Ukor's Lost Pack (turn-in coords sit
    outside the zone box), 96873 A Pain in the Neck, 2161 A Peon's Burden,
    97225 Forgotten Loa Idols, 96821 Legging It, 808 Minshina's Skull,
-   823 Report to Orgnil, 786 Thwarting Kolkar Aggression, 2936 The
-   Spider God. Also deferred: the remaining vendor/service NPCs not in
-   the roster (Trayexir, Zansoa, K'waii, Hai'zan, Miao'zan), Tai'tasi's
-   and Mishiki's actual services (vendor / herbalism training), and herb
-   nodes (Earthroot, Peacebloom, Silverleaf, Ridgeshade Creeper pages
-   already fetched).
+   823 Report to Orgnil, 2936 The Spider God. (786 Thwarting Kolkar
+   Aggression shipped in v0.33.0.) Also deferred: the remaining
+   vendor/service NPCs not in the roster (Trayexir, Zansoa, K'waii,
+   Hai'zan, Miao'zan), Tai'tasi's and Mishiki's actual services (vendor /
+   herbalism training), and herb nodes (Earthroot, Peacebloom,
+   Silverleaf, Ridgeshade Creeper pages already fetched).
+
+## Sen'jin Village (v0.33.0)
+
+- [ ] **786 money unknown → 0** — foreverwiki publishes "Money unknown"
+   for Thwarting Kolkar Aggression; shipped `money: 0` per the
+   unknown-money convention. XP (700) is Forever-measured; rep (+100/100)
+   and the two reward items are verified.
+- [ ] **Attack Plan placement is modeled, not published** — the three
+   Attack Plan objects (3189 Valley of Trials, 3190 Sen'jin Village,
+   3192 Orgrimmar) each have "Locations 1" on their foreverwiki object
+   pages, but no coordinates are published ("Map image not available
+   yet"). Object ids, the "Use it" role and the quest link are verified;
+   their placement inside the Sen'jin zone file (narratively Kolkar Crag,
+   west of the village, per the quest text) is our modeling choice.
+- [ ] **Seasoned Fighter's Cloak ships without durability** — foreverwiki
+   publishes no durability for item 4933 (the Heavy Cord Bracers page
+   does: 16/16). The engine skips durability tracking for items without
+   `dura`, so the cloak neither decays nor needs repairs.
+- [ ] **Use-object mechanic scope** — v0.33.0 adds one-shot `useQuest`
+   nodes with a Use button gated on an active `use:<objectId>` objective.
+   Objects are destroyed permanently (charges 1, respawnSec 0). No
+   "use object" quest *start* exists yet (relevant to 96876 below), and
+   no respawning/interactive objects beyond these three ship.
+- [ ] **97223 Bloodtalon Matriarch — still blocked on drop rates** — the
+   Matriarch (NPC 268530, level 9, hostile) has exactly one spawn point
+   at (68.8, 71.8), inside the Sen'jin zone box. But foreverwiki lists
+   all 22 of its drops — including the quest's Bloodtalon Matriarch Eggs
+   (item 277128, unique quest item, "Rate not yet measured") — as
+   "Rate not yet measured", so the curated-loot policy skips them all.
+   Revisit if/when the rates are measured.
+- [ ] **96876 Ukor's Lost Pack — two blockers** — the pack (item 275722)
+   is a "Quest drop" from Ukorsbane with unknown quantity/rarity
+   ("Rate not yet measured"), and starting the quest requires *using the
+   item* ("Using it begins the quest"), a mechanic the engine does not
+   have yet (only object-use exists, as of v0.33.0). Ukorsbane's spawn
+   location was not fetched. Deferred on both counts.
 
 ## Mage (v0.11.0)
 

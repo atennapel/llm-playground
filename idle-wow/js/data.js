@@ -113,6 +113,12 @@ window.GameData = (function () {
     return data && (data.nodes || []).find(function (n) { return n.key === key; });
   }
 
+  // By foreverwiki/wowhead object id — used by `use` quest objectives
+  // (v0.33.0), whose targets are object ids, not node keys.
+  function nodeByWowheadId(id) {
+    return data && (data.nodes || []).find(function (n) { return n.wowheadId === id; });
+  }
+
   function professionById(id) {
     return data && (data.professions || []).find(function (p) { return p.id === id; });
   }
@@ -157,6 +163,7 @@ window.GameData = (function () {
     classById: classById,
     raceById: raceById,
     nodeByKey: nodeByKey,
+    nodeByWowheadId: nodeByWowheadId,
     professionById: professionById,
     locationById: locationById,
     npcsAt: npcsAt,
