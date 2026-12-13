@@ -208,9 +208,12 @@ Quest lifecycle: `available → active → ready → completed`.
 - `collect` items only drop while the quest is active, and only up to the
   remaining need (`collectNeedFor` in `ui.js`) — excess drops don't land in
   the pack, so the pack count always matches the quest text.
-- Turning in grants XP, money, and (if present) a **reward choice**: the player
-  picks one item from the choice list via buttons. Turn-in consumes exactly
-  the required count of each collect objective.
+- Turning in grants XP, money, faction **reputation** (the quest's
+  `reputation` map, e.g. `{ stormwind: 100 }`; tracked per character in
+  `player.reputation` and listed in the quest log), and (if present) a
+  **reward choice**: the player picks one item from the choice list via
+  buttons. Turn-in consumes exactly the required count of each collect
+  objective.
 - Only one instance of each quest exists (no repeats).
 - Quests with objectives that require leaving the prototype area (e.g. "Report
   to Goldshire") are included in data but flagged `implemented: false` and not
@@ -583,7 +586,7 @@ Location-only files carry the same `location`/`npcs`/`mobs`/`items`/`quests`/
   "turnIn": 197,                 // npc.wowheadId it is turned in to
   "xp": 170,
   "money": 25,                   // copper
-  "reputation": { "stormwind": 100 },   // flavor; not implemented
+  "reputation": { "stormwind": 100 },   // faction => points; awarded on turn-in (v0.16.0)
   "itemChoices": null,           // or [[<itemId>, <count>], …] — player picks one
   "objectives": [
     { "type": "kill", "target": 6, "count": 10 },     // target = mob.wowheadId
@@ -729,6 +732,7 @@ Value (JSON):
     "mana": 0,                   // current mana; mages only (v0.11.0)
     "drink": null,               // active drink buff { perSec, manaLeft, frac, until } | null (v0.11.0)
     "money": 0,                  // copper
+    "reputation": { "stormwind": 435 }, // faction => standing points (v0.16.0)
     "inventory": { "melted-candle": 2 },
     "equipment": { "weapon": "bastard-sword" },  // slot => item key
     "durability": { "bastard-sword": 30 },       // item key => current points
@@ -762,7 +766,9 @@ Value (JSON):
   `player.race` (pre-v0.9.0) default to `human` — both backfilled in
   `migrate()` without a SAVE_VERSION bump. Saves without `player.feed`
   (pre-v0.10.0) default to `null`, likewise backfilled. Saves without
-  `player.mana`/`player.drink` (pre-v0.11.0) default to `0`/`null`, likewise.
+  `player.mana`/`player.drink` (pre-v0.11.0) default to `0`/`null`,
+  likewise. Saves without `player.reputation` (pre-v0.16.0) default to
+  `{}`, likewise.
 - Max HP and damage are derived from level (not saved).
 
 **Character roster key:** `idlewow.chars.v1` holds an array of full save
@@ -903,7 +909,8 @@ items are excluded — see §5.11).
 ### 7.3 Quest log view
 
 Lists active and ready quests with full objective progress and summaries;
-completed quests are listed separately (collapsed). `[Back]`.
+completed quests are listed separately (collapsed); a **Reputation** section
+lists every faction with standing above zero (v0.16.0). `[Back]`.
 
 ### 7.4 Inventory view
 

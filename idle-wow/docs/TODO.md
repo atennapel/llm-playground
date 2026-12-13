@@ -289,8 +289,11 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   assumed copper**; Wowhead shows a bare "55"). The Wowhead quest blob also
   carries `reqclass`/`reqrace` restrictions (Dwarf/Gnome/Night Elf) that the
   prototype can't enforce.
-- [ ] **Quest reputation is data-only** — Q54 records `{stormwind: 50}` and
-  other quests record rep, but the engine ignores `reputation` entirely.
+- [x] **Quest reputation** — DONE in v0.16.0: turn-in awards each quest's
+  `reputation` map (Q54 `{stormwind: 50}` etc.) to `player.reputation`,
+  per character; backfilled by `migrate()` (no SAVE_VERSION bump). Log
+  line per faction + a Reputation section in the quest log. Standing has
+  no effects yet (no rep-gated vendors in the prototype).
 - [ ] **Rares skipped** — Elwynn/Goldshire rares (Thuros Lightfingers 61,
   Morgaine the Sly 99, Teremus the Devourer 7846, Wandering Swordsman 203079)
   are not in the roster; the prototype has no elite/rare flag.

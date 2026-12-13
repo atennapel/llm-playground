@@ -223,6 +223,9 @@ h3 { color: var(--accent); font-size: 15px; margin: 14px 0 6px; }
 .completed-wrap { margin-top: 10px; }
 .completed-wrap summary { cursor: pointer; color: var(--text-dim); }
 
+/* Reputation section in the quest log (v0.16.0). */
+.rep-wrap { margin-top: 10px; }
+
 /* ---------- Buttons ---------- */
 
 button {

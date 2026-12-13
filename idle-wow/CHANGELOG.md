@@ -10,6 +10,20 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-13
+
+### Added
+
+- **Quest reputation is awarded and tracked.** Turn-in now applies each
+  quest's `reputation` map (e.g. Kobold Camp Cleanup → +100 Stormwind) to
+  the character: a log line per faction gained, plus a **Reputation**
+  section in the quest log listing every faction above zero. Standing is
+  per character — saved with the character and mirrored into the roster;
+  old saves get an empty map backfilled in `migrate()` (no SAVE_VERSION
+  bump). Previously the `reputation` field was data-only and ignored by
+  the engine. (Reputation has no effects yet — no rep-gated vendors in
+  the prototype.)
+
 ## [0.15.0] - 2026-12-13
 
 ### Added

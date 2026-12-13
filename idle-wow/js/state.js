@@ -37,6 +37,7 @@ window.GameState = (function () {
         mana: 0, // mages only (v0.11.0); kept in sync by applyXp / regenTick / useSkill
         drink: null, // active drink buff { perSec, manaLeft, frac, until } | null (v0.11.0)
         money: 0, // copper
+        reputation: {}, // faction key -> standing points (v0.16.0); quest turn-ins award these
         inventory: {}, // item key -> count (unequipped items only)
         equipment: newEquipment(), // slot -> item key | null
         durability: {}, // item key -> current durability (items with dura only)
@@ -129,6 +130,11 @@ window.GameState = (function () {
     // existing (warrior) characters simply carry an empty mana pool.
     if (typeof s.player.mana !== 'number') s.player.mana = 0;
     if (typeof s.player.drink === 'undefined') s.player.drink = null;
+    // Reputation added in v0.16.0 (quest rewards). No SAVE_VERSION bump —
+    // old saves simply start with no standing anywhere.
+    if (!s.player.reputation || typeof s.player.reputation !== 'object') {
+      s.player.reputation = {};
+    }
     // Roster identity added in v0.14.0 (character switcher). Old saves get a
     // fresh id on first load; the roster itself is seeded by the UI at boot.
     if (!s.player.id) s.player.id = newCharacterId();

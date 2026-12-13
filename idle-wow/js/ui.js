@@ -41,6 +41,12 @@
     return parts.join(' ');
   }
 
+  // Faction data key -> display name ("stormwind" -> "Stormwind"). All WoW
+  // faction keys are single words, so capitalizing is enough (v0.16.0).
+  function factionName(key) {
+    return key.charAt(0).toUpperCase() + key.slice(1);
+  }
+
   // Wowhead icon as an <img> (paths are local assets, see data JSON).
   // ?v= cache-buster keeps icons fresh across releases (bump with version).
   function iconImg(path, alt, cls) {
@@ -551,6 +557,15 @@
     $('#questlog-completed').innerHTML = done.map(function (id) {
       const q = GameData.questById(id);
       return q ? '<li><span class="quest-name">' + esc(q.name) + '</span> <span class="quest-done">✓</span></li>' : '';
+    }).join('');
+
+    // Reputation (v0.16.0): only factions with standing above zero.
+    const rep = state.player.reputation || {};
+    const factions = Object.keys(rep).filter(function (f) { return rep[f] > 0; });
+    $('#questlog-rep-wrap').classList.toggle('hidden', factions.length === 0);
+    $('#questlog-rep').innerHTML = factions.map(function (f) {
+      return '<li><span class="quest-name">' + esc(factionName(f)) + '</span> ' +
+        '<span class="quest-progress">' + rep[f] + '</span></li>';
     }).join('');
   }
 
@@ -1264,6 +1279,16 @@
     if (q.money > 0) {
       p.money += q.money;
       log('Reward: ' + fmtMoney(q.money) + '.', 'log-item');
+    }
+    // Reputation (v0.16.0): faction standings awarded on turn-in.
+    if (q.reputation) {
+      for (const faction in q.reputation) {
+        const amount = q.reputation[faction] || 0;
+        if (amount <= 0) continue;
+        p.reputation[faction] = (p.reputation[faction] || 0) + amount;
+        log('Reward: +' + amount + ' reputation with ' +
+          factionName(faction) + '.', 'log-item');
+      }
     }
     if (choiceKey) {
       Mechanics.grantItems(p, choiceKey, 1, GameData.itemByKey);
