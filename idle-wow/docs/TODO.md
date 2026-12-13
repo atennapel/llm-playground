@@ -4,7 +4,89 @@ Data points in the game that are **not** verbatim Wowhead Forever data:
 invented values, guesses, or design decisions. Correct these against the real
 game / source when possible. (Everything else in `data/northshire-abbey.json`
 and `data/goldshire.json` comes from wowhead.com/forever pages extracted
-2026-12-11/12.)
+2026-12-11/12.) Player feedback / UI & bug tasks are tracked in the
+**Player feedback** section below.
+
+## Player feedback (2026-12-13)
+
+- [ ] **WoW-style level / HP / XP header** — the current "Lv X HP x/y XP x/y"
+  text line is not visible enough. Redesign the top of the screen:
+  - the level inside of a circle, placed before (horizontally) the two bars;
+  - HP as a **red bar** at the top, covering almost the entire screen width;
+  - XP as a **purple bar** below it;
+  - style both like WoW's unit frame bars.
+- [ ] **Bug: quest items are not removed on quest completion** — collect
+  objectives (Q33 Wolves Across the Border: Tough Wolf Meat ×8; Q91743
+  Rascally Rodents: Stolen Books ×8) leave their quest items in the pack after
+  turn-in. Remove the required counts from the inventory when the quest is
+  completed (only what the objective asked for).
+- [ ] **Quest-state icons on questgivers** — show an icon in front of each NPC
+  (in the People list), first match wins, in order of priority:
+  1. **Yellow question mark** — has a quest to hand in (turn-in at this NPC);
+  2. **Yellow exclamation mark** — has a quest available to accept here;
+  3. **Gray question mark** — has a quest picked up but not completed yet
+     (active quest tied to this NPC);
+  4. **Gray exclamation mark** — has a quest that is not yet available for the
+     player's level;
+  5. Nothing.
+  (Icons should reuse the existing icon pipeline; consider small inline SVGs
+  since no Wowhead icons exist for these.)
+- [ ] **Move utility buttons to the top** — the Quest Log, Inventory (etc.)
+  buttons should live at the top of the screen, in the header area, instead of
+  their current position.
+- [ ] **Bug: quest-item count in inventory ≠ count in quest text** — drops past
+  the objective target keep going into the pack while the quest status line
+  caps its display (`ui.js` `questStatusLine` uses `Math.min(progress, need)`),
+  e.g. quest says 8/8 but inventory shows ×11. Also `progressCollect` at
+  `ui.js:968` counts `drop.count` instead of the `added` actually granted
+  (inconsistent with the vendor/sell path at `ui.js:694`). Fix together with
+  the quest-item-removal bug above: consume on turn-in, and decide whether
+  excess drops should still count/land.
+- [ ] **Passive out-of-combat health regeneration instead of Rest button** —
+  remove the Rest button; health should regenerate over time when not in
+  combat (WoW-style passive regen). Needs: a regen rate (e.g. % max HP per
+  second/tick) and a tick while idle (there is already a 1s `setInterval` on
+  the location view to hook into). Supersedes the "Rest is
+  Northshire-abbey-only" design decision below — regen should work in every
+  location.
+- [ ] **Food/drink consumption boosts health regeneration** — in WoW, eating
+  (e.g. bread) restores HP and speeds regeneration. Currently
+  `useItemFromPack` (ui.js) only handles profession books; all edible items
+  do nothing. Implement: a `use` effect in the item data (e.g.
+  `use: { regenBonus, durationSec }` or heal-over-time), consume 1 on use,
+  and stack with the passive OOC regen above (temporary boosted rate while a
+  buff is active — persisted in the save so it survives reload). Candidate
+  items in current data: Tough Hunk of Bread, Shiny Red Apple, Dalaran Sharp,
+  Ice Cold Milk, Refreshing Spring Water. Design decision pending: Tough Wolf
+  Meat is edible in real WoW but is a quest item here — skip it for now (see
+  the quest-item bugs above). Buff indicator in the UI: nice-to-have, keep it
+  minimal (log line + maybe a duration readout).
+- [ ] **New class: Mage (mana-based)** — the game currently has exactly one
+  class (warrior, resource: Rage). Add Mage:
+  - Class data in the base JSON (`classes` array): id `mage`, resource Mana,
+    icon + description; the creation overlay already maps `DATA.classes`, so
+    the card should appear automatically (verify pickclass with two classes).
+  - Mana mechanics parallel to rage: a mana pool sized by level, **passive
+    regeneration** (hook the same tick as the OOC HP regen; decide in/out of
+    combat rates), and spell costs.
+  - Spells: Mage starting spell(s) + trainer-taught spells (Fireball,
+    Frostbolt, …) as `skills`-style data with mana costs; reuse the combat
+    overlay's `useskill` buttons. Needs a **Mage trainer NPC** — check
+    wowhead.com/forever for an Elwynn/Goldshire mage trainer (none captured
+    yet; warrior's is Lyria Du Lac 913).
+  - Drinks regenerate mana faster: extend the food/drink `use` effect above
+    with a `mana` restore/boost (Dalaran Sharp, Ice Cold Milk, Refreshing
+    Spring Water are the natural candidates).
+  - Design decision pending: Mage auto-attack weapon (staff? starts with one?)
+    and whether warriors/mages share the `weapon` slot.
+- [ ] **Race selection at character creation** — add a race picker to the
+  creation overlay; only **Human** for now (others can be listed grayed/
+  "(soon)" or simply absent). Needs: a `races` array in the base data (Human:
+  name, icon, description), `player.race` in the save with a migrate default
+  (`'human'` for existing saves), and validation in `updateCreateValidity`.
+  No racial traits yet — selection + data field only. Sets up future
+  `reqrace` enforcement (quest 91772's blob already carries Dwarf/Gnome/Night
+  Elf restrictions the engine can't check today).
 
 ## Mining (v0.6.0)
 
@@ -127,6 +209,8 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   locked (no data yet).
 - [ ] **Rest is Northshire-abbey-only** — design decision (hearth); the real
   game has inns in every town. The Rest button is disabled elsewhere.
+  **Superseded** by the Player feedback item "Passive out-of-combat health
+  regeneration instead of Rest button".
 - [ ] **Goldshire picture is a generic zone screenshot** — `assets/
   elwynn-forest.jpg` is Wowhead screenshot 1307575 (Elwynn Forest zone), not
   a Goldshire-specific shot. Replace with a real Goldshire picture later.
