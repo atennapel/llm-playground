@@ -1270,8 +1270,9 @@
       const item = GameData.itemByKey(choiceKey);
       log('Reward: ' + (item ? item.name : choiceKey) + '.', 'log-item');
     }
-    const levels = Mechanics.applyXp(p, q.xp);
-    log('Quest complete: ' + q.name + '! +' + q.xp + ' XP.', 'log-good');
+    const xp = Mechanics.questXp(q);
+    const levels = Mechanics.applyXp(p, xp);
+    log('Quest complete: ' + q.name + '! +' + xp + ' XP.', 'log-good');
     if (levels > 0) log('Level up! You are now level ' + p.level + '.', 'log-level');
 
     delete state.quests[q.id];

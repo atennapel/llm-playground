@@ -157,8 +157,10 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   implemented money-paying quests (both Northshire, Lv 1–2) pay 42c total
   and mobs drop 0–11c; the real game backfills trainer gold with dungeons
   and longer quest chains. If playtesting feels too grindy: implement quest
-  91772's 55c reward, add sell-to-vendor income for loot, or raise mob money
-  drops. Skills stay optional, so progression is not blocked either way.
+  91772's 55c reward, add sell-to-vendor income for loot, or raise
+  `CONFIG.mobMoneyMult` (v0.15.0 added `mobMoneyMult`/`mobXpMult`/`questXpMult`
+  knobs, all `1` = Forever). Skills stay optional, so progression is not
+  blocked either way.
 
 ## Recovery & food (v0.10.0)
 

@@ -10,6 +10,19 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
+### Added
+
+- **Reward modifiers — global tuning knobs for money and XP.** Three new
+  `CONFIG` multipliers scale every reward at its source: `mobMoneyMult`
+  (mob money drops), `mobXpMult` (mob XP awards, applied after the gray-XP
+  penalty), and `questXpMult` (quest XP awards, via a new `Mechanics.questXp`
+  helper so the completion log shows the modified amount). All default to `1`
+  — matching WoW: Forever — so this is a no-op until tuned; future rebalancing
+  is a one-line change instead of editing every mob and quest. Item-drop odds
+  and the RNG stream are untouched.
+
 ## [0.14.1] - 2026-12-13
 
 ### Changed

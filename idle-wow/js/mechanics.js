@@ -28,6 +28,10 @@ window.Mechanics = (function () {
     // Gray XP penalty
     grayDelta: 3,         // playerLevel > mob.maxLevel + 3
     grayXpFactor: 0.25,
+    // Reward modifiers (v0.15.0) — global multipliers; Forever = 1
+    mobMoneyMult: 1,      // × mob money drops (rollLoot)
+    mobXpMult: 1,         // × mob XP awards (mobXp)
+    questXpMult: 1,       // × quest XP awards (questXp)
     // Equipment & vendors
     duraLossChance: 0.1,     // per hit taken: chance each equipped dura item loses 1 point
     repairCostPerPoint: 1,   // copper per missing durability point
@@ -81,7 +85,12 @@ window.Mechanics = (function () {
     if (playerLevel > mob.maxLevel + CONFIG.grayDelta) {
       xp = Math.floor(xp * CONFIG.grayXpFactor);
     }
-    return xp;
+    return Math.floor(xp * CONFIG.mobXpMult);
+  }
+
+  // Quest XP award: raw quest XP × the global quest-XP modifier (v0.15.0).
+  function questXp(quest) {
+    return Math.floor((quest.xp || 0) * CONFIG.questXpMult);
   }
 
   // ----- Combat (tick-based session) -----
@@ -434,7 +443,7 @@ window.Mechanics = (function () {
       }
     }
     const drop = mob.moneyDrop || [0, 0];
-    const money = randInt(rng, drop[0], drop[1]);
+    const money = Math.floor(randInt(rng, drop[0], drop[1]) * CONFIG.mobMoneyMult);
     return { items: items, money: money };
   }
 
@@ -897,6 +906,7 @@ window.Mechanics = (function () {
     canUseSkill: canUseSkill,
     rollLoot: rollLoot,
     applyXp: applyXp,
+    questXp: questXp,
     questKey: questKey,
     isQuestReady: isQuestReady,
     weaponDps: weaponDps,

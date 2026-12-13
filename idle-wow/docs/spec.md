@@ -1005,9 +1005,13 @@ the changelog.
   `createCombat(mob, player) → session`, `combatTick(session, mob, player, rng)
   → lines`, `useSkill(session, skill, mob, player, rng) → lines | null`,
   `canUseSkill(session, skill)`, plus `maxHp`, `mobHealth`, `mobXp`,
-  `applyXp`, `rollLoot`. Unit-testable in isolation; the UI drives the timers.
+  `questXp`, `applyXp`, `rollLoot`. Unit-testable in isolation; the UI drives
+  the timers.
 - All tunable constants (damage formulas, XP curve, loot chances, rage rates,
   tick durations) live in one `CONFIG` object at the top of `mechanics.js`.
+  Reward scaling is centralized too: `mobMoneyMult`, `mobXpMult`, and
+  `questXpMult` (all `1` = WoW: Forever) multiply mob money, mob XP, and quest
+  XP at their sources (v0.15.0).
 - Rendering is a simple render-per-view function re-drawn from state (no
   virtual DOM needed at this scale).
 
