@@ -109,7 +109,7 @@ server-rendered HTML and can be extracted from a browser session:
 | Creature health | Creature NPC page | Injected line `Health: <n>` (e.g. Kobold Vermin = 55) |
 | Quest objectives/rewards summary | Quest page `…/forever/quest=<id>` | `<meta name="description">` (e.g. "Kill 10 Kobold Vermin, then return to Marshal McBride… +100 reputation with Stormwind") and `Listview` blocks |
 | Item names/qualities | Any page with items | `WH.Gatherer.addData(3, 16, {...})` blocks (id → `name_enus`, `quality`, `icon`, …) |
-| Item combat/vendor data | Item tooltip JSON (`jsonequip`) | `slotbak` (slot ids → mapped to game slots), `sellprice` (copper); vendor buy costs come verbatim from the Forever shop "Cost" column |
+| Item combat/vendor data | Item tooltip JSON (`jsonequip`) | `slotbak` (slot ids → mapped to game slots), `sellprice` (copper); vendor buy costs come verbatim from the Forever shop "Cost" column — pack deals ("Xc for N") are stored as `{key, count, price}` shop entries (§5.11) |
 | Icons & pictures | `wow.zamimg.com` (not behind the WAF) | `https://wow.zamimg.com/images/wow/icons/large/<iconName>.jpg`; downloaded once to `assets/icons/` (no hotlinking) |
 
 **Extraction is a one-time, offline process.** The game never calls Wowhead at
@@ -176,14 +176,19 @@ see §3). The quest chain landed in v0.21.0:
   Shikrik, Ken'jai, Mai'ah) are turn-in-only for the tablet/parchment
   quests, plus mining trainer Norzsh (v0.22.0: also sells Mining Pick,
   Blacksmith Hammer, and Apprentice's Mining Pack — foreverwiki single
-  prices), repairers/vendors Kzan Thornslash,
-  Huklah, Rarc (repairs work; shop arrays empty — foreverwiki's pack
-  pricing doesn't fit the shop schema, see TODO.md), and flavor vendors
-  (Duokna, Zlagk) and inert NPCs,
-- **21 items**: the 11 v0.20.0 quest/vendor goods (Sarkoth's Mangled Claw
+  prices), repairers/vendors Kzan Thornslash (v0.23.0: 8 weapons at
+  foreverwiki prices, a few copper below the Abbey's global costs), Huklah
+  and Rarc (repairs work; wares deferred — their foreverwiki lists are ~20
+  Classic armor pieces not yet in the DB, see TODO.md), and flavor vendors
+  Duokna (v0.23.0: arrow/shot 200-packs, bread/water 5-packs, throwing
+  tools, tool bags) and Zlagk (v0.23.0: 12 food/drink packs of 5) plus
+  inert NPCs,
+- **30 items**: the 11 v0.20.0 quest/vendor goods (Sarkoth's Mangled Claw
   is a quest-type drop, maxcount 1) + 10 v0.21.0 quest reward items (armor
   and weapon choices such as Soft Wool Boots and Primitive Club,
-  foreverwiki-verified stats/icons),
+  foreverwiki-verified stats/icons) + 9 v0.23.0 Zlagk food/drink wares
+  (Melon Juice through Roasted Quail — foreverwiki-verified use effects,
+  level requirements, sell prices, and icons),
 - **31 quests** (21 implemented + 10 skeletons for deferred quests): the
   Valley opening chain — Cutting Teeth → Sting of the Scorpid, Sarkoth
   (parts 1–2), Vile Familiars (792 + Ruzan's parts 1–2), Your Place In The
@@ -366,7 +371,8 @@ The prototype has no death penalty beyond the 25% HP retreat rule, and no
   regenerate mana `max(1, 1% of max mana)` per second (v0.11.0). Regen never
   runs during combat (the one-second idle tick guards on the combat session).
 - **Food**: edibles have a `use: { hp, sec }` effect — a heal-over-time buff
-  (`Mechanics.useFood`). Using food at full HP is refused ("you are already at
+  (`Mechanics.useFood`). Eating requires the item's `reqLevel` (v0.23.0).
+  Using food at full HP is refused ("you are already at
   full health"); using food while feeding replaces the active buff. The buff
   ticks at `hp / sec` whole HP via a fractional accumulator, stacks with
   passive regen, and is capped at max HP. Its expiry is an absolute timestamp
@@ -375,7 +381,8 @@ The prototype has no death penalty beyond the 25% HP retreat rule, and no
   shows `x/y HP (+N/s)`.
 - **Drinks (v0.11.0)**: `{ mana, sec }` effects work exactly like food — a
   mana-over-time buff (`Mechanics.useDrink`), but **mages only** (other
-  classes are refused: "only mages can drink for mana"). Refused at full
+  classes are refused: "only mages can drink for mana") and subject to the
+  item's `reqLevel` (v0.23.0). Refused at full
   mana; a second drink replaces the first; ticks whole mana via a fractional
   accumulator, caps at max, and survives reloads via the same absolute-`until`
   scheme as `player.feed` (stored as `player.drink`). While drinking, the
@@ -508,15 +515,22 @@ first rank is rank 2 at Lv 22), so the prototype keeps its invented 100c.
 
 ### 5.11 Vendors, equipment, and durability
 
-- **Vendors:** NPCs with a `shop` array (item keys) open a shop view from their
-  dialog ("Browse wares"). Buy prices are the verbatim Wowhead Forever "Cost"
-  column (copper, `cost`); sell prices come from real item `sellprice` data.
-  Northshire has four shopkeepers (e.g. Janos Hammerknuckle — weapons and
-  repairs; Brother Danil — supplies). NPCs flagged `repairs: true` also offer
-  "Repair all".
-- **Buying:** copper is deducted; the item goes to the inventory and gets a
-  fresh durability entry. Stack limits: `maxcount` (default 99); the buy button
-  disables with "Pack full" at the cap and when unaffordable.
+- **Vendors:** NPCs with a `shop` array open a shop view from their dialog
+  ("Browse wares"). Shop entries are either plain item keys (one unit at the
+  global `cost`), `{key, price}` (vendor-specific price — e.g. Kzan sells
+  the Shortsword for 54c where the Abbey's global cost is 56c), or
+  `{key, count, price}` (**pack deals**, foreverwiki's "Xc for N" — the
+  price buys `count` units at once, e.g. Duokna's Rough Arrow "10c for 200").
+  Packs are **all-or-nothing**: refused unless the full price is affordable
+  and the remaining stack room is ≥ `count` (no partial fills). Sell prices
+  come from real item `sellprice` data. Northshire has four shopkeepers
+  (e.g. Janos Hammerknuckle — weapons and repairs; Brother Danil —
+  supplies). NPCs flagged `repairs: true` also offer "Repair all".
+- **Buying:** copper is deducted; items go to the inventory and get a fresh
+  durability entry. Stack limits: `maxcount` (default 99; foreverwiki gives
+  arrows/shots 200 and food/drink 20); the buy button disables at the cap
+  ("Pack full"), when the remaining room is below a pack's `count` ("Not
+  enough pack room"), and when unaffordable.
 - **Selling:** any pack item with a `sellprice` (quest items never have one)
   can be sold from the shop's Sell list or directly from the inventory.
   Equipped items are *not* in the pack, so they cannot be sold until unequipped
@@ -649,7 +663,8 @@ Location-only files carry the same `location`/`npcs`/`mobs`/`items`/`quests`/
   "type": "questgiver",          // questgiver | trainer | vendor | repairer | spirithealer | neutral
   "trainsClass": null,           // e.g. "warrior" => shows skill shop for warriors
   "trainsProfession": null,      // e.g. "mining" => shows profession panel (§5.12)
-  "shop": null,                  // vendor: array of item keys (buy list)
+  "shop": null,                  // vendor: buy list — item key strings or
+                                 //   {key, price?, count?} objects (§5.11)
   "repairs": false,              // vendor: offers "Repair all"
   "coords": [48.8, 41.6],        // Wowhead map coords (flavor/reference only)
   "dialogue": "The kobolds grow bolder by the day…",  // static flavor
@@ -1003,8 +1018,8 @@ below the quests and opens the **shop view** (replaces the NPC view, with a
 | Weapons and repairs.                                               |
 |                                                                     |
 | Buy:                                                               |
-| • [icon] Bastard Sword — 5g 98s 91c          [Buy — 5g 98s 91c]    |
-| • [icon] Rough Arrow ×20 — 2c ea.            [Buy — 10c]           |
+| • [icon] Bastard Sword — 1g 9s 9c       [Buy — 1g 9s 9c]          |
+| • [icon] Shortsword — 56c               [Buy — 56c]               |
 |                                                                     |
 | Sell:                                                              |
 | • [icon] Melted Candle ×1 — 1c               [Sell — 1c]           |
@@ -1013,9 +1028,11 @@ below the quests and opens the **shop view** (replaces the NPC view, with a
 +---------------------------------------------------------------------+
 ```
 
-Buy rows show price and disable when unaffordable or at the stack cap
-("Pack full"). Sell rows list every pack item with a sell price (equipped
-items are excluded — see §5.11).
+Buy rows show price and disable when unaffordable, at the stack cap ("Pack
+full"), or when the remaining stack room is below a pack deal's `count`
+("Not enough pack room"); pack rows are labelled "Buy 5 — 25c" (v0.23.0,
+§5.11). Sell rows list every pack item with a sell price (equipped items are
+excluded — see §5.11).
 
 ### 7.3 Quest log view
 

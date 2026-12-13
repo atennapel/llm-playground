@@ -231,15 +231,28 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
    120s respawn) with foreverwiki's loot table, and Norzsh (267328) now also
    sells Mining Pick / Blacksmith Hammer / Apprentice's Mining Pack, so the
    pick is obtainable in-Valley. Caveats in the Valley mining section below.
-- [ ] **Vendor wares deferred** — Kzan Thornslash / Huklah / Rarc are typed
-   `"vendor"` + `repairs: true` + `implemented: true` (repairs work); their
-   shop arrays are empty because foreverwiki lists **pack pricing** ("25c
-   for 5") which the shop schema (one price per item) doesn't model. Wares
-   to add once pack pricing is handled or prices are normalized:
-   Duokna — Rough Arrow 10c/200, Tough Hunk of Bread 25c/5, Refreshing Spring
-   Water 25c/5, Light Shot 10c/200, Crude Throwing Axe 42c…; Zlagk — Tough
-   Jerky 25c/5, Refreshing Spring Water 25c/5, Ice Cold Milk 1s 25c/5, Melon
-   Juice 5s/5, Moonberry Juice 20s/5…
+- [x] **Valley vendor wares** — DONE in v0.23.0: the shop schema now models
+   foreverwiki's **pack pricing** ("Xc for N" = the price buys a stack of N
+   units at once) — `npc.shop` entries are legacy key strings (1 unit at the
+   global `cost`), `{key, price}` (vendor-specific price), or
+   `{key, count, price}` (pack deal). Packs are all-or-nothing (refused when
+   unaffordable or when stack room < count). Added: Duokna (3158, 11 wares),
+   Zlagk (3882, 12 packs of 5 — incl. 9 newly defined food/drink items with
+   foreverwiki-verbatim use effects/reqLevels/icons), and Kzan Thornslash
+   (3159, 8 weapons a few copper below the Abbey's global costs). Stack caps
+   aligned with foreverwiki (arrows/shots 200, food/drink 20); item `use`
+   effects are now `reqLevel`-gated like equipment. Caveats: foreverwiki's
+   "must remain seated while eating/drinking" is not modeled (no seat
+   mechanic); its fractional mana figures (Melon Juice 835.2, Sweet Nectar
+   1344.6) are rounded to ints per the existing convention; Abbey's
+   tough-hunk-of-bread keeps its Wowhead-Classic use (61hp/18s) while
+   foreverwiki's Valley bread/jerky say 17hp/18s — both kept as-sourced.
+- [ ] **Huklah / Rarc wares deferred** — these two repairers (3160/3161)
+   list 12 + 8 Classic armor pieces on foreverwiki (e.g. Dirty Leather Vest
+   62c, Rusted Chain Vest 77c, Dented Buckler 34c) whose item ids are absent
+   from the DB — ~20 new armor definitions (stats, `slotbak` mapping,
+   durability, icons) needed. Repairs keep working meanwhile. Revisit with
+   the armor content pass.
 - [ ] **Skinning-only drops skipped** — mobs like the Scorpid have hide/
    meat drops, but there's no skinning profession yet, so only non-skin
    loot is in the tables. Revisit with the skinning profession.

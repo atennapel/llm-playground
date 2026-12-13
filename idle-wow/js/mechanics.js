@@ -547,6 +547,43 @@ window.Mechanics = (function () {
     return { ok: true, cost: item.cost };
   }
 
+  // Normalize a vendor shop entry (v0.23.0). Entries are either legacy
+  // plain strings (key, one unit at the global item.cost) or objects
+  // { key, price?, count? }: `price` overrides the global cost for this
+  // vendor, and `count` > 1 models foreverwiki's pack deals ("Xc for N"
+  // buys N units at once). Returns { key, price, count } with price null
+  // when the entry carries no explicit price, or null if out of range.
+  function shopEntryOf(npc, idx) {
+    const e = npc && npc.shop ? npc.shop[idx] : null;
+    if (!e) return null;
+    if (typeof e === 'string') return { key: e, price: null, count: 1 };
+    return {
+      key: e.key,
+      price: typeof e.price === 'number' ? e.price : null,
+      count: typeof e.count === 'number' && e.count > 0 ? e.count : 1
+    };
+  }
+
+  // Buy one shop entry (single item or pack deal) from a vendor. Packs are
+  // all-or-nothing: refused unless the full count is affordable AND the pack
+  // has room for every unit (no partial fills). Returns
+  // { ok, reason?, cost?, count? }.
+  function buyShopEntry(player, npc, idx, itemOf) {
+    const e = shopEntryOf(npc, idx);
+    if (!e) return { ok: false, reason: 'not for sale' };
+    const item = itemOf ? itemOf(e.key) : null;
+    if (!item) return { ok: false, reason: 'not for sale' };
+    const price = e.price !== null ? e.price : item.cost;
+    if (typeof price !== 'number') return { ok: false, reason: 'not for sale' };
+    if (player.money < price) return { ok: false, reason: 'not enough money' };
+    const room = stackLimit(item) - (player.inventory[item.key] || 0);
+    if (room <= 0) return { ok: false, reason: 'your pack is full of these' };
+    if (room < e.count) return { ok: false, reason: 'not enough pack room' };
+    player.money -= price;
+    grantItems(player, e.key, e.count, itemOf);
+    return { ok: true, cost: price, count: e.count };
+  }
+
   // Sell one of an inventory item back to a vendor. Equipped items must be
   // unequipped first. Returns { ok, reason?, proceeds? }.
   function sellItem(player, key, itemOf) {
@@ -901,12 +938,16 @@ window.Mechanics = (function () {
   }
 
   // Consume one item with a food `use` effect ({ hp, sec }): WoW-style heal
-  // over time. Refuses at full health; replaces any active feeding buff.
+  // over time. Refuses at full health or below the item's level requirement
+  // (v0.23.0); replaces any active feeding buff.
   // Returns { ok, reason?, replaced? }.
   function useFood(player, item, now) {
     now = now || Date.now();
     const use = item && item.use;
     if (!use || typeof use.hp !== 'number') return { ok: false, reason: 'not food' };
+    if (typeof item.reqLevel === 'number' && player.level < item.reqLevel) {
+      return { ok: false, reason: 'requires level ' + item.reqLevel };
+    }
     if ((player.inventory[item.key] || 0) <= 0) {
       return { ok: false, reason: 'you do not have one' };
     }
@@ -927,7 +968,8 @@ window.Mechanics = (function () {
   // Consume one item with a mana `use` effect ({ mana, sec }): the drink
   // counterpart of useFood (v0.11.0). Mages only — every other class has no
   // mana pool to fill (see TODO.md for the Classic-unrestricted variant).
-  // Refuses at full mana; replaces any active drink buff.
+  // Refuses at full mana or below the item's level requirement (v0.23.0);
+  // replaces any active drink buff.
   // Returns { ok, reason?, replaced? }.
   function useDrink(player, item, now) {
     now = now || Date.now();
@@ -935,6 +977,9 @@ window.Mechanics = (function () {
     if (!use || typeof use.mana !== 'number') return { ok: false, reason: 'not a drink' };
     if (player.class !== 'mage') {
       return { ok: false, reason: 'only mages can drink for mana' };
+    }
+    if (typeof item.reqLevel === 'number' && player.level < item.reqLevel) {
+      return { ok: false, reason: 'requires level ' + item.reqLevel };
     }
     if ((player.inventory[item.key] || 0) <= 0) {
       return { ok: false, reason: 'you do not have one' };
@@ -979,6 +1024,8 @@ window.Mechanics = (function () {
     grantItems: grantItems,
     removeItems: removeItems,
     buyItem: buyItem,
+    shopEntryOf: shopEntryOf,
+    buyShopEntry: buyShopEntry,
     sellItem: sellItem,
     equipItem: equipItem,
     unequipItem: unequipItem,

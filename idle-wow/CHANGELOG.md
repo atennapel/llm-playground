@@ -10,6 +10,47 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-13
+
+### Added
+
+- **Valley vendor wares** — three more Valley vendors now sell goods, all
+  prices and items verbatim from foreverwiki:
+  - **Duokna** (general goods): Rough Arrow and Light Shot "10c for 200"
+    packs, Tough Hunk of Bread and Refreshing Spring Water "25c for 5",
+    Crude Throwing Axe / Small Throwing Knife 42c, Mining Pick / Skinning
+    Knife 10c, and the three Apprentice tool bags/pouches 25c.
+  - **Zlagk** (food & drink): twelve packs of 5 — Tough Jerky 25c,
+    Refreshing Spring Water 25c, Ice Cold Milk 1s 25c, Haunch of Meat 1s 25c,
+    Melon Juice 5s, Mutton Chop 5s, Sweet Nectar 10s, Wild Hog Shank 10s,
+    Moonberry Juice 20s, Cured Ham Steak 20s, Morning Glory Dew 40s, and
+    Roasted Quail 40s. Nine of these are newly defined items with
+    foreverwiki-verified use effects, level requirements, sell prices, and
+    icons (drinks are mage-only per §5.7).
+  - **Kzan Thornslash** (weapons): Bastard Sword 1s 4c, Club 54c, Shortsword
+    54c, Short Staff 1s 2c, Hand Axe 82c, Dirk 57c, Broad Axe 1s 7c, Large
+    Club 72c — foreverwiki prices, a few copper below the Abbey's global
+    costs for the same items.
+- **Pack pricing in the shop schema** — `npc.shop` entries can now be plain
+  key strings (legacy: one unit at the global `cost`), `{key, price}`
+  (vendor-specific price), or `{key, count, price}` (foreverwiki pack deals,
+  "Xc for N"). Packs are all-or-nothing: refused unless the full price is
+  affordable and the remaining stack room is ≥ `count`. The shop UI shows
+  "Buy 5 — 25c"-style labels and disables with "Not enough pack room".
+- **Food/drink level gating** — `useFood`/`useDrink` now enforce the item's
+  `reqLevel` (previously only equipping was gated), so Zlagk's level-15–45
+  provisions can't be consumed early.
+- **Stack caps aligned with foreverwiki** — Rough Arrow / Light Shot stack
+  to 200 (exactly one pack); bread, spring water, jerky, and all Zlagk
+  food/drink items stack to 20. Tough Jerky also gains foreverwiki's use
+  effect (17 HP over 18s).
+
+### Changed
+
+- foreverwiki's fractional mana-restoration figures (Melon Juice "835.2
+  mana over 24s", Sweet Nectar 1344.6) are rounded to the nearest int, per
+  the existing convention (Abbey water 151.2→151, Goldshire milk 436.8→437).
+
 ## [0.22.0] - 2026-12-13
 
 ### Added

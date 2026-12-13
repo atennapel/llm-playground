@@ -723,17 +723,26 @@
       repairWrap.classList.add('hidden');
     }
 
-    // Buy list — vendor inventory.
-    $('#shop-buy-list').innerHTML = npc.shop.map(function (key) {
-      const item = GameData.itemByKey(key);
+    // Buy list — vendor inventory. Entries are legacy strings (one unit at
+    // the global item cost) or { key, price?, count? } objects (v0.23.0):
+    // vendor-specific prices and foreverwiki pack deals ("Xc for N").
+    $('#shop-buy-list').innerHTML = npc.shop.map(function (entry, idx) {
+      const e = Mechanics.shopEntryOf(npc, idx);
+      const item = e ? GameData.itemByKey(e.key) : null;
       if (!item) return '';
-      const stats = itemStatsLine(item, p.durability[key]);
-      const afford = p.money >= item.cost;
-      const full = (p.inventory[key] || 0) >= (item.maxcount || 99);
+      const stats = itemStatsLine(item, p.durability[item.key]);
+      const price = e.price !== null ? e.price : item.cost;
+      const count = e.count;
+      const afford = p.money >= price;
+      const room = (item.maxcount || 99) - (p.inventory[item.key] || 0);
+      const label = count > 1
+        ? 'Buy ' + count + ' — ' + fmtMoney(price)
+        : 'Buy — ' + fmtMoney(price);
       let action;
-      if (full) action = '<span class="quest-locked">Pack full</span>';
-      else action = '<button data-action="buyitem" data-key="' + esc(key) + '"' +
-        (afford ? '' : ' disabled') + '>Buy — ' + fmtMoney(item.cost) + '</button>';
+      if (room <= 0) action = '<span class="quest-locked">Pack full</span>';
+      else if (room < count) action = '<span class="quest-locked">Not enough pack room</span>';
+      else action = '<button data-action="buyitem" data-idx="' + idx + '"' +
+        (afford ? '' : ' disabled') + '>' + label + '</button>';
       return '<li>' +
         iconImg(item.icon, item.name) + ' ' +
         '<span class="entity-name">' + esc(item.name) + '</span>' +
@@ -771,15 +780,18 @@
     showView('shop');
   }
 
-  function buyFromVendor(key) {
-    const item = GameData.itemByKey(key);
+  function buyFromShop(idx) {
+    const npc = GameData.npcById(currentShopId);
+    const e = Mechanics.shopEntryOf(npc, idx);
+    const item = e ? GameData.itemByKey(e.key) : null;
     if (!item) return;
-    const r = Mechanics.buyItem(state.player, item, GameData.itemByKey);
+    const r = Mechanics.buyShopEntry(state.player, npc, idx, GameData.itemByKey);
     if (!r.ok) {
       log('Cannot buy ' + item.name + ': ' + r.reason + '.', 'log-bad');
       return;
     }
-    log('Bought ' + item.name + ' (−' + fmtMoney(r.cost) + ').', 'log-item');
+    log('Bought ' + (r.count > 1 ? r.count + '× ' : '') + item.name +
+      ' (−' + fmtMoney(r.cost) + ').', 'log-item');
     save();
     render();
   }
@@ -1604,7 +1616,7 @@
     else if (action === 'turnin') turnInQuest(Number(btn.dataset.quest));
     else if (action === 'buyskill') buySkill(btn.dataset.skill);
     else if (action === 'openshop') openShop(Number(btn.dataset.id));
-    else if (action === 'buyitem') buyFromVendor(btn.dataset.key);
+    else if (action === 'buyitem') buyFromShop(Number(btn.dataset.idx));
     else if (action === 'sellitem' || action === 'sellsimple') sellToVendor(btn.dataset.key);
     else if (action === 'repairall') repairEverything();
     else if (action === 'equip') equipFromPack(btn.dataset.key);

@@ -420,6 +420,7 @@
       "quality": 1,
       "type": "junk",
       "icon": "assets/icons/inv_drink_milk_01.jpg",
+      "maxcount": 20,
       "cost": 132,
       "sellprice": 6,
       "reqLevel": 5,

@@ -348,7 +348,41 @@
       "dialogue": "Blades for the Horde \u2014 sharp, balanced, and ready. Let me mend yours as well.",
       "questIds": [],
       "implemented": true,
-      "repairs": true
+      "repairs": true,
+      "shop": [
+        {
+          "key": "bastard-sword",
+          "price": 104
+        },
+        {
+          "key": "club",
+          "price": 54
+        },
+        {
+          "key": "shortsword",
+          "price": 54
+        },
+        {
+          "key": "short-staff",
+          "price": 102
+        },
+        {
+          "key": "hand-axe",
+          "price": 82
+        },
+        {
+          "key": "dirk",
+          "price": 57
+        },
+        {
+          "key": "broad-axe",
+          "price": 107
+        },
+        {
+          "key": "large-club",
+          "price": 72
+        }
+      ]
     },
     {
       "wowheadId": 3160,
@@ -389,7 +423,48 @@
       ],
       "dialogue": "Arrows, bread, water \u2014 everything a green orc needs. Mostly.",
       "questIds": [],
-      "implemented": false
+      "implemented": true,
+      "shop": [
+        {
+          "key": "rough-arrow",
+          "count": 200,
+          "price": 10
+        },
+        {
+          "key": "tough-hunk-of-bread",
+          "count": 5,
+          "price": 25
+        },
+        {
+          "key": "refreshing-spring-water",
+          "count": 5,
+          "price": 25
+        },
+        {
+          "key": "light-shot",
+          "count": 200,
+          "price": 10
+        },
+        {
+          "key": "crude-throwing-axe",
+          "price": 42
+        },
+        {
+          "key": "small-throwing-knife",
+          "price": 42
+        },
+        "mining-pick",
+        "skinning-knife",
+        {
+          "key": "apprentices-herb-pouch",
+          "price": 25
+        },
+        {
+          "key": "apprentices-skinning-satchel",
+          "price": 25
+        },
+        "apprentices-mining-pack"
+      ]
     },
     {
       "wowheadId": 3882,
@@ -402,7 +477,69 @@
       ],
       "dialogue": "Meats for the Horde. Tough, but filling \u2014 that is Durotar for you.",
       "questIds": [],
-      "implemented": false
+      "implemented": true,
+      "shop": [
+        {
+          "key": "tough-jerky",
+          "count": 5,
+          "price": 25
+        },
+        {
+          "key": "refreshing-spring-water",
+          "count": 5,
+          "price": 25
+        },
+        {
+          "key": "ice-cold-milk",
+          "count": 5,
+          "price": 125
+        },
+        {
+          "key": "melon-juice",
+          "count": 5,
+          "price": 500
+        },
+        {
+          "key": "moonberry-juice",
+          "count": 5,
+          "price": 2000
+        },
+        {
+          "key": "sweet-nectar",
+          "count": 5,
+          "price": 1000
+        },
+        {
+          "key": "haunch-of-meat",
+          "count": 5,
+          "price": 125
+        },
+        {
+          "key": "mutton-chop",
+          "count": 5,
+          "price": 500
+        },
+        {
+          "key": "wild-hog-shank",
+          "count": 5,
+          "price": 1000
+        },
+        {
+          "key": "cured-ham-steak",
+          "count": 5,
+          "price": 2000
+        },
+        {
+          "key": "morning-glory-dew",
+          "count": 5,
+          "price": 4000
+        },
+        {
+          "key": "roasted-quail",
+          "count": 5,
+          "price": 4000
+        }
+      ]
     }
   ],
   "mobs": [
@@ -620,8 +757,148 @@
       "quality": 1,
       "type": "goods",
       "icon": "assets/icons/133972.png",
+      "maxcount": 20,
       "sellprice": 1,
-      "reqLevel": 1
+      "reqLevel": 1,
+      "use": {
+        "hp": 17,
+        "sec": 18
+      }
+    },
+    {
+      "key": "melon-juice",
+      "wowheadId": 1205,
+      "name": "Melon Juice",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/132796.png",
+      "maxcount": 20,
+      "sellprice": 25,
+      "reqLevel": 15,
+      "use": {
+        "mana": 835,
+        "sec": 24
+      }
+    },
+    {
+      "key": "moonberry-juice",
+      "wowheadId": 1645,
+      "name": "Moonberry Juice",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/132789.png",
+      "maxcount": 20,
+      "sellprice": 100,
+      "reqLevel": 35,
+      "use": {
+        "mana": 332,
+        "sec": 30
+      }
+    },
+    {
+      "key": "sweet-nectar",
+      "wowheadId": 1708,
+      "name": "Sweet Nectar",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/132799.png",
+      "maxcount": 20,
+      "sellprice": 50,
+      "reqLevel": 25,
+      "use": {
+        "mana": 1345,
+        "sec": 27
+      }
+    },
+    {
+      "key": "haunch-of-meat",
+      "wowheadId": 2287,
+      "name": "Haunch of Meat",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/133974.png",
+      "maxcount": 20,
+      "sellprice": 6,
+      "reqLevel": 5,
+      "use": {
+        "hp": 58,
+        "sec": 21
+      }
+    },
+    {
+      "key": "mutton-chop",
+      "wowheadId": 3770,
+      "name": "Mutton Chop",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/133970.png",
+      "maxcount": 20,
+      "sellprice": 25,
+      "reqLevel": 15,
+      "use": {
+        "hp": 115,
+        "sec": 24
+      }
+    },
+    {
+      "key": "wild-hog-shank",
+      "wowheadId": 3771,
+      "name": "Wild Hog Shank",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/133969.png",
+      "maxcount": 20,
+      "sellprice": 50,
+      "reqLevel": 25,
+      "use": {
+        "hp": 162,
+        "sec": 27
+      }
+    },
+    {
+      "key": "cured-ham-steak",
+      "wowheadId": 4599,
+      "name": "Cured Ham Steak",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/133970.png",
+      "maxcount": 20,
+      "sellprice": 100,
+      "reqLevel": 35,
+      "use": {
+        "hp": 232,
+        "sec": 30
+      }
+    },
+    {
+      "key": "morning-glory-dew",
+      "wowheadId": 8766,
+      "name": "Morning Glory Dew",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/134712.png",
+      "maxcount": 20,
+      "sellprice": 200,
+      "reqLevel": 45,
+      "use": {
+        "mana": 489,
+        "sec": 30
+      }
+    },
+    {
+      "key": "roasted-quail",
+      "wowheadId": 8952,
+      "name": "Roasted Quail",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/133971.png",
+      "maxcount": 20,
+      "sellprice": 200,
+      "reqLevel": 45,
+      "use": {
+        "hp": 358,
+        "sec": 30
+      }
     },
     {
       "key": "chunk-of-boar-meat",
