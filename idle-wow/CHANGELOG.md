@@ -10,6 +10,60 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-13
+
+### Added
+
+- **Gathering: quest objects in the Valley of Trials** — the Ore Deposits
+  panel is now a **Resources** panel that also lists ungated gathering
+  nodes (`gather: true`, new `Mechanics.gatherNode`): same charges /
+  respawn / persistence machinery as mining, but no profession, tool, or
+  skill requirement and no skill gain. Three foreverwiki objects shipped:
+  **Cactus Apple** (object 171938 — 3 charges, 60 s respawn),
+  **Thazz'ril's Pick** (object 178087 — *unique*: 1 charge, `respawnSec:
+  0` means it never comes back once taken), and **Abandoned Training
+  Weapon** (object 673476 — 6 charges, 120 s respawn). Objects only yield
+  what an active quest wants — with nothing wanted, a gather click leaves
+  the object untouched, so the unique pick can't be wasted before quest
+  6394. Charge/respawn pacing is invented (foreverwiki publishes none) —
+  tracked in `docs/TODO.md`.
+- **Four deferred Valley quests shipped** (skeletons 10 → 6):
+  - **Galgar's Cactus Apple Surprise** (4402) — collect 10 × Cactus Apple
+    from the cacti; rewards 380 XP, 50c, 200/200 rep, and 10 × **Cactus
+    Apple Surprise** (new food item: 17 hp over 18 s, matching Tough
+    Jerky; the well-fed buff is not modeled, per the Tough Jerky
+    precedent). Galgar flips to an implemented quest giver.
+  - **Lazy Peons** (5441) — slay 5 Lazy Peons; the **Foreman's Blackjack**
+    is handed over on accept and returned on turn-in (new quest
+    `grantItems`/`removeItems` fields). 445 XP, 150/150 rep; foreverwiki
+    lists no money.
+  - **Thazz'ril's Pick** (6394) — recover the unique pick object
+    (prereq: Lazy Peons); 445 XP, 1s 50c, 150/150 rep. Foreman Thazz'ril
+    flips to an implemented quest giver.
+  - **Wayward Weapons** (97279) — collect 6 Abandoned Training Weapons
+    and bring them to Kzan Thornslash in the Den; 170 XP, 100/100 rep.
+    Foreverwiki notes the reward list may be incomplete.
+- **Quest reward plumbing** — quests now support `rewardItems` (fixed
+  grants on turn-in, e.g. the 10 surprises), `grantItems` (handed over on
+  accept, e.g. the blackjack), and `removeItems` (taken back on turn-in).
+  Spec §5.13/§6.3/§6.6 updated.
+- **Five new items** with foreverwiki-verified stats and icons: Cactus
+  Apple (11583), Cactus Apple Surprise (11584), Thazz'ril's Pick (16332),
+  Abandoned Training Weapon (277653), Foreman's Blackjack (16114). Note:
+  foreverwiki serves the same icon (133975) for both cactus items.
+
+### Changed
+
+- Valley quest counts: 31 quests = **25 implemented + 6 skeletons**; 55
+  valley items; 4 valley nodes. The 4402 wiki reward list also shows the
+  three profession books (247840/247841/247846 — already quest 91743's
+  choices in Northshire) with unclear all-or-pick-one semantics; skipped
+  and recorded in `docs/TODO.md`.
+- New test suite `test_v029_gathering.js` (92 checks): gather mechanics
+  (ungated loop, depletion, respawn, unique-node permanence), the four
+  quests' data, item schema/icons, giver flag flips, and UI wiring.
+  Existing suites re-anchored (valley counts, quest splits, version).
+
 ## [0.28.0] - 2026-12-13
 
 ### Changed

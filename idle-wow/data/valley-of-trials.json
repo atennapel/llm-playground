@@ -61,7 +61,7 @@
       "questIds": [
         4402
       ],
-      "implemented": false
+      "implemented": true
     },
     {
       "wowheadId": 3287,
@@ -154,7 +154,7 @@
         5441,
         6394
       ],
-      "implemented": false
+      "implemented": true
     },
     {
       "wowheadId": 5887,
@@ -1404,6 +1404,57 @@
       "sellprice": 6,
       "dura": 25,
       "reqLevel": 1
+    },
+    {
+      "key": "cactus-apple",
+      "wowheadId": 11583,
+      "name": "Cactus Apple",
+      "quality": 1,
+      "type": "quest",
+      "icon": "assets/icons/133975.png",
+      "maxcount": 10
+    },
+    {
+      "key": "cactus-apple-surprise",
+      "wowheadId": 11584,
+      "name": "Cactus Apple Surprise",
+      "quality": 1,
+      "type": "goods",
+      "icon": "assets/icons/133975.png",
+      "maxcount": 20,
+      "sellprice": 1,
+      "reqLevel": 1,
+      "use": {
+        "hp": 17,
+        "sec": 18
+      }
+    },
+    {
+      "key": "thazzrils-pick",
+      "wowheadId": 16332,
+      "name": "Thazz'ril's Pick",
+      "quality": 1,
+      "type": "quest",
+      "icon": "assets/icons/134707.png",
+      "maxcount": 1
+    },
+    {
+      "key": "abandoned-training-weapon",
+      "wowheadId": 277653,
+      "name": "Abandoned Training Weapon",
+      "quality": 1,
+      "type": "quest",
+      "icon": "assets/icons/132410.png",
+      "maxcount": 6
+    },
+    {
+      "key": "foremans-blackjack",
+      "wowheadId": 16114,
+      "name": "Foreman's Blackjack",
+      "quality": 1,
+      "type": "quest",
+      "icon": "assets/icons/133486.png",
+      "maxcount": 1
     }
   ],
   "quests": [
@@ -1921,17 +1972,33 @@
     {
       "id": 4402,
       "name": "Galgar's Cactus Apple Surprise",
-      "level": 0,
-      "reqLevel": 0,
+      "level": 3,
+      "reqLevel": 1,
+      "reqQuest": 788,
       "giver": 9796,
       "turnIn": 9796,
-      "xp": 0,
-      "money": 0,
-      "reputation": null,
+      "xp": 380,
+      "money": 50,
+      "reputation": {
+        "orgrimmar": 200,
+        "darkspear": 200
+      },
       "itemChoices": null,
-      "objectives": [],
-      "summary": "Gather-type quest (Cactus Apples) \u2014 not implemented in prototype.",
-      "implemented": false
+      "rewardItems": [
+        {
+          "item": "cactus-apple-surprise",
+          "count": 10
+        }
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "target": "cactus-apple",
+          "count": 10
+        }
+      ],
+      "summary": "Gather 10 Cactus Apples from the cacti around the Valley of Trials, then return to Galgar.",
+      "implemented": true
     },
     {
       "id": 4641,
@@ -1959,17 +2026,38 @@
     {
       "id": 5441,
       "name": "Lazy Peons",
-      "level": 0,
-      "reqLevel": 0,
+      "level": 4,
+      "reqLevel": 3,
       "giver": 11378,
       "turnIn": 11378,
-      "xp": 0,
+      "xp": 445,
       "money": 0,
-      "reputation": null,
+      "reputation": {
+        "orgrimmar": 150,
+        "darkspear": 150
+      },
       "itemChoices": null,
-      "objectives": [],
-      "summary": "Requires the 'Peons Awoken' blackjack mechanic \u2014 not implemented in prototype.",
-      "implemented": false
+      "grantItems": [
+        {
+          "item": "foremans-blackjack",
+          "count": 1
+        }
+      ],
+      "removeItems": [
+        {
+          "item": "foremans-blackjack",
+          "count": 1
+        }
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": 10556,
+          "count": 5
+        }
+      ],
+      "summary": "Slay 5 Lazy Peons who have stopped working, then return to Foreman Thazz'ril.",
+      "implemented": true
     },
     {
       "id": 5843,
@@ -1989,32 +2077,51 @@
     {
       "id": 6394,
       "name": "Thazz'ril's Pick",
-      "level": 0,
-      "reqLevel": 0,
+      "level": 4,
+      "reqLevel": 3,
+      "reqQuest": 5441,
       "giver": 11378,
       "turnIn": 11378,
-      "xp": 0,
-      "money": 0,
-      "reputation": null,
+      "xp": 445,
+      "money": 150,
+      "reputation": {
+        "orgrimmar": 150,
+        "darkspear": 150
+      },
       "itemChoices": null,
-      "objectives": [],
-      "summary": "Gather-type quest (Thazz'ril's Pick object) \u2014 not implemented in prototype.",
-      "implemented": false
+      "objectives": [
+        {
+          "type": "collect",
+          "target": "thazzrils-pick",
+          "count": 1
+        }
+      ],
+      "summary": "Recover Thazz'ril's Pick, then return it to Foreman Thazz'ril.",
+      "implemented": true
     },
     {
       "id": 97279,
       "name": "Wayward Weapons",
-      "level": 0,
-      "reqLevel": 0,
+      "level": 2,
+      "reqLevel": 1,
       "giver": 3143,
       "turnIn": 3159,
-      "xp": 0,
+      "xp": 170,
       "money": 0,
-      "reputation": null,
+      "reputation": {
+        "orgrimmar": 100,
+        "darkspear": 100
+      },
       "itemChoices": null,
-      "objectives": [],
-      "summary": "Gather-type quest (Abandoned Training Weapons) \u2014 not implemented in prototype.",
-      "implemented": false
+      "objectives": [
+        {
+          "type": "collect",
+          "target": "abandoned-training-weapon",
+          "count": 6
+        }
+      ],
+      "summary": "Collect 6 Abandoned Training Weapons from around the Valley of Trials, then bring them to Kzan Thornslash in the Den.",
+      "implemented": true
     },
     {
       "id": 98575,
@@ -2099,6 +2206,54 @@
         {
           "item": "shadowgem",
           "chance": 0.01,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "key": "valley-cactus-apple",
+      "wowheadId": 171938,
+      "name": "Cactus Apple",
+      "gather": true,
+      "charges": 3,
+      "respawnSec": 60,
+      "loot": [
+        {
+          "item": "cactus-apple",
+          "chance": 1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "key": "valley-thazzrils-pick",
+      "wowheadId": 178087,
+      "name": "Thazz'ril's Pick",
+      "gather": true,
+      "charges": 1,
+      "respawnSec": 0,
+      "loot": [
+        {
+          "item": "thazzrils-pick",
+          "chance": 1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "key": "valley-training-weapons",
+      "wowheadId": 673476,
+      "name": "Abandoned Training Weapon",
+      "gather": true,
+      "charges": 6,
+      "respawnSec": 120,
+      "loot": [
+        {
+          "item": "abandoned-training-weapon",
+          "chance": 1,
           "min": 1,
           "max": 1
         }

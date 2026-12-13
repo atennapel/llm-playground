@@ -751,6 +751,46 @@ window.Mechanics = (function () {
     };
   }
 
+  // ----- Gathering (v0.29.0) -----
+  // Quest-object nodes (cacti, dropped picks, weapon piles): the same
+  // charge/respawn machinery as mining nodes, but ungated — no profession,
+  // tool, or skill check — and no mining skill gain. A node with
+  // respawnSec 0 is a unique object: once depleted it stays gone.
+  function gatherNode(player, node, nodeState, rng, now) {
+    refreshNode(node, nodeState, now);
+    if (nodeState.readyAt && now < nodeState.readyAt) {
+      return { ok: false, reason: 'it has not respawned yet' };
+    }
+    if (nodeState.charges <= 0) {
+      return { ok: false, reason: 'nothing left here' };
+    }
+    // Loot per gather — same shape as the mining rolls.
+    const loot = [];
+    for (const entry of node.loot || []) {
+      if (rng() < entry.chance) {
+        const count = randInt(rng, entry.min, entry.max);
+        if (count > 0) loot.push({ key: entry.item, count: count });
+      }
+    }
+    // Spend one charge; depletion sets the respawn timer (unique objects
+    // with respawnSec 0 never come back).
+    let depleted = false;
+    nodeState.charges -= 1;
+    if (nodeState.charges <= 0) {
+      depleted = true;
+      nodeState.charges = 0;
+      nodeState.readyAt = node.respawnSec > 0
+        ? now + node.respawnSec * 1000
+        : 0;
+    }
+    return {
+      ok: true,
+      loot: loot,
+      depleted: depleted,
+      chargesLeft: nodeState.charges
+    };
+  }
+
   // ----- Mob populations (v0.19.0) -----
   // Each mob type has a live population (mob.spawnCount, from the spawn-point
   // counts forevermastery publishes). State ({ remaining, readyAt }) lives in
@@ -1035,6 +1075,7 @@ window.Mechanics = (function () {
     refreshNode: refreshNode,
     canMine: canMine,
     mineNode: mineNode,
+    gatherNode: gatherNode,
     mobPopulation: mobPopulation,
     killMob: killMob,
     learnProfession: learnProfession,

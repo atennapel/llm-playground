@@ -200,24 +200,22 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
 - [ ] **Tablet/parchment quests approximated as talk objectives** — the 12
    delivery quests (2383, 3065, 3082–3090, 98575, 98576) really grant a
    tablet/parchment item on accept that the player carries to a trainer;
-   the engine has no accept-grants-item support, so they are plain talk
-   objectives ("Deliver the … to <trainer>"). The tablet items themselves
-   are not in the data — the foreverwiki ids on those pages are **quest**
-   ids, not item ids.
-- [ ] **Deferred Valley quests (10 skeletons)** — `implemented: false`
+   the engine has accept-grant support since v0.29.0 (`grantItems`), but
+   the tablet items themselves are not in the data — the foreverwiki ids
+   on those pages are **quest** ids, not item ids — so they remain plain
+   talk objectives ("Deliver the … to <trainer>").
+- [ ] **Deferred Valley quests (6 skeletons)** — `implemented: false`
    placeholders with descriptive summaries: 787 The New Horde (giver Eitrigg
    3144 in Orgrimmar, out of zone), 794 Burning Blade Medallion (needs the
    Yarrog Baneshadow drop, outside the area), 805 Report to Sen'jin Village
    (turn-in Master Gadrin 3188, out of zone), 1463 Earth Sapta + 1516 Call
    of Earth part 1 (Canaga's sapta chain; 1516 needs Felstalker Hooves from
-   a mob outside the area), 4402 Galgar's Cactus Apple Surprise, 6394
-   Thazz'ril's Pick, 97279 Wayward Weapons (gather-type), 5441 Lazy Peons
-   (needs the "Peons Awoken" blackjack mechanic), 5843 Welcome! (granted by
-   using the Valley of Trials Gift Voucher item — placeholder `giver: 0`,
-   turn-in Magga 11943). Out-of-zone givers/turn-ins (Eitrigg 3144, Master
-   Gadrin 3188) have no NPC entries; the dangling ids in the skeletons are
-   safe (`validate()` does no reference checks, skeletons are never
-   offered).
+   a mob outside the area), 5843 Welcome! (granted by using the Valley of
+   Trials Gift Voucher item — placeholder `giver: 0`, turn-in Magga 11943).
+   Out-of-zone givers/turn-ins (Eitrigg 3144, Master Gadrin 3188) have no
+   NPC entries; the dangling ids in the skeletons are safe (`validate()`
+   does no reference checks, skeletons are never offered). (4402, 5441,
+   6394, 97279 shipped in v0.29.0.)
 - [ ] **1499 prereq approximated** — foreverwiki lists Vile Familiars
    (part 2)'s prerequisite as "one of: Piercing the Veil (1470)"; the data
    uses `reqQuest: 1485` (Vile Familiars part 1, same chain) because 1470
@@ -225,9 +223,10 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
 - [ ] **1485 spell reward skipped** — Vile Familiars (part 1) really
    rewards a spell (id 688); there is no spell-grant-on-quest-completion
    mechanic, so the quest grants XP only.
-- [ ] **Quest money = 0 everywhere** — foreverwiki shows "Money unknown"
-   for every Valley quest; all 21 implemented quests carry `money: 0`
-   (recorded as unverifiable rather than invented).
+- [ ] **Quest money mostly 0** — foreverwiki shows "Money unknown" for 23 of
+   the 25 implemented Valley quests (recorded as unverifiable rather than
+   invented); 4402 (50c) and 6394 (1s 50c) are the two with measured money.
+   Northshire quests use measured foreverwiki money (25/17/55c).
 - [x] **"Darkspear" displays as "Darkspear Trolls"** — DONE in v0.25.0:
    `factionName()` now consults a `FACTION_NAMES` override map before
    falling back to capitalization; `darkspear` → "Darkspear Trolls"
@@ -300,6 +299,35 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
 - [x] **No race/class gating needed** — only warrior and mage classes exist
    so far, both open to Orcs; races have no racial traits yet. Race→zone
    pairing is data-driven via `races[].startingLocation`.
+
+## Valley gathering & quest batch (v0.29.0)
+
+- [ ] **Invented gather pacing** — foreverwiki object pages publish no
+   charges or respawn timers. Invented: Cactus Apple (object 171938) 3
+   charges / 60 s respawn; Abandoned Training Weapon (object 673476) 6
+   charges / 120 s respawn. Re-check against Forever object behavior when
+   available.
+- [ ] **Unique-object semantics invented** — Thazz'ril's Pick (object
+   178087) is modeled as `charges: 1, respawnSec: 0` = never respawns;
+   foreverwiki shows exactly 1 location for the object, which motivated
+   the unique treatment, but the permanent-depletion mechanic itself
+   (`Mechanics.gatherNode` leaves `readyAt: 0` when `respawnSec` is 0) is
+   an invention. The UI guards it: gather clicks on a node whose quest
+   items aren't wanted leave it untouched, so the one-time object can't
+   be wasted before accepting quest 6394.
+- [ ] **4402 ambiguous reward books skipped** — foreverwiki's Galgar's
+   Cactus Apple Surprise reward list also shows Mining for Dummies
+   (247840), Wild Harvest (247841), and Pelt Collecting for Beginners
+   (247846) next to the 10 × Cactus Apple Surprise, with unclear
+   all-or-pick-one semantics. The three books already exist in
+   `northshire-abbey.json` as quest 91743's `itemChoices`, so they are
+   skipped for 4402 (which grants only the 10 surprises).
+- [ ] **Shared icon for the two cactus items** — foreverwiki serves icon
+   133975 for both Cactus Apple (item 11583) and Cactus Apple Surprise
+   (item 11584); both items use `assets/icons/133975.png` as published.
+- [ ] **97279 rewards possibly incomplete** — foreverwiki notes Wayward
+   Weapons' "reward list may be incomplete"; shipped with the verified
+   170 XP + 100/100 rep, `money: 0` per the unknown-money convention.
 
 ## Mage (v0.11.0)
 

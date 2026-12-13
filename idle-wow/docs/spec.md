@@ -231,10 +231,13 @@ The main screen shows:
   population left (`n/N here`, v0.19.0 — or a respawn countdown once
   depleted), and a `[Fight]` button; names are colored by difficulty vs. the
   player (green = mob ≤ player level, yellow = 1–2 levels above, red = 3+).
-- **Ore Deposits** list: mining nodes with charges left (or a live respawn
-  countdown) and the mining skill requirement; a `[Mine]` button per node,
-  disabled with a tooltip reason until Mining is learned, a Mining Pick is
-  carried, and the skill requirement is met (§5.12).
+- **Resources** list: mining and gathering nodes with charges left (or a
+  live respawn countdown). Mining nodes show the mining skill requirement
+  and a `[Mine]` button, disabled with a tooltip reason until Mining is
+  learned, a Mining Pick is carried, and the skill requirement is met
+  (§5.12). Gathering nodes (`gather: true`, v0.29.0) show a `[Gather]`
+  button with no requirement; a unique object (`respawnSec: 0`) shows a
+  disabled `[Gone]` button once depleted (§5.13).
 - **Exits**: buttons; locked ones are disabled with a "(locked)" hint.
 - Action bar: `[Quest Log]`, `[Inventory]`.
 - Log area: scrolling text log of combat results, dialog, and events.
@@ -601,6 +604,38 @@ first rank is rank 2 at Lv 22), so the prototype keeps its invented 100c.
 - Invented pacing values (charges = 3, respawn = 120 s, skill cap = 15) are
   tracked in `docs/TODO.md`.
 
+### 5.13 Gathering (quest objects, v0.29.0)
+
+Quest-object nodes (`gather: true`) reuse the mining machinery — charges,
+respawn timer, `state.nodes` persistence — but are **ungated**: no
+profession, tool, or skill check (`Mechanics.gatherNode`, no `canMine`
+equivalent) and no skill gain on depletion. Valley of Trials gathers
+(foreverwiki quest objects):
+
+- **Cactus Apple** (object 171938): 3 charges, 60 s respawn; always drops
+  1 × Cactus Apple (quest item 11583) — feeds quest 4402.
+- **Thazz'ril's Pick** (object 178087): **unique** — 1 charge,
+  `respawnSec: 0` means the object never comes back; always drops
+  Thazz'ril's Pick (item 16332) — feeds quest 6394.
+- **Abandoned Training Weapon** (object 673476): 6 charges, 120 s respawn;
+  always drops 1 × Abandoned Training Weapon (item 277653) — feeds quest
+  97279 (collect 6).
+
+Objects only yield what an active quest wants: if no active quest needs
+the node's quest items (`collectNeedFor` = 0) the `[Gather]` click leaves
+the object untouched — important for unique nodes, where a wasted swing
+would be permanent. Loot that lands follows the same quest-item cap as
+combat/mining loot (§5.5), and turn-in consumes the collected items.
+
+Charge/respawn pacing (3/60 s, 1/never, 6/120 s) is invented — foreverwiki
+publishes neither — and tracked in `docs/TODO.md`.
+
+Quests may also carry item fields beyond `itemChoices` (§6.3):
+`grantItems` (handed over on **accept**, e.g. Foreman's Blackjack for
+quest 5441), `removeItems` (taken back on **turn-in** — the blackjack is
+returned), and `rewardItems` (fixed rewards granted on turn-in, e.g.
+10 × Cactus Apple Surprise for quest 4402).
+
 ## 6. Data model
 
 Static data lives in **one JSON file per location**:
@@ -716,9 +751,16 @@ Location-only files carry the same `location`/`npcs`/`mobs`/`items`/`quests`/
   "money": 25,                   // copper
   "reputation": { "stormwind": 100 },   // faction => points; awarded on turn-in (v0.16.0)
   "itemChoices": null,           // or [[<itemId>, <count>], …] — player picks one
+  "rewardItems": null,           // or [{ "item": "cactus-apple-surprise",
+                                 // "count": 10 }] — fixed grants on turn-in (v0.29.0)
+  "grantItems": null,            // or [{ "item": …, "count": … }] — handed over
+                                 // on accept, e.g. Foreman's Blackjack (v0.29.0)
+  "removeItems": null,           // or [{ "item": …, "count": … }] — taken back
+                                 // on turn-in, e.g. the returned blackjack
   "objectives": [
     { "type": "kill", "target": 6, "count": 10 },     // target = mob.wowheadId
-    { "type": "talk", "target": 197 }                 // target = npc.wowheadId
+    { "type": "talk", "target": 197 },                // target = npc.wowheadId
+    { "type": "collect", "target": "cactus-apple", "count": 10 }  // item key
   ],
   "summary": "Kill 10 Kobold Vermin, then return to Marshal McBride.",
   "implemented": true
@@ -821,14 +863,17 @@ Effect types understood by `mechanics.useSkill`: `heroic-strike`, `buff`
   "desc": "Extract ore from mineral deposits. …"
 }
 
-// nodes[]  (ore deposits in the location)
+// nodes[]  (ore deposits and gathering objects in the location)
 {
   "key": "copper-vein",
   "wowheadId": 1731,             // object id on wowhead.com/forever
   "name": "Copper Vein",
-  "skillReq": 1,                 // minimum mining skill to mine
-  "charges": 3,                  // swings before depletion
-  "respawnSec": 120,             // seconds until the node recharges
+  "skillReq": 1,                 // minimum mining skill to mine (mining nodes)
+  "gather": true,                // absent/false = mining node; true = ungated
+                                 // quest-object node (§5.13, v0.29.0)
+  "charges": 3,                  // swings/gathers before depletion
+  "respawnSec": 120,             // seconds until recharge; 0 on a gather
+                                 // node = unique object, never returns
   "loot": [                      // same shape as mob loot tables (§6.2)
     { "item": "copper-ore", "chance": 0.96, "min": 1, "max": 1 },
     { "item": "rough-stone", "chance": 0.43, "min": 1, "max": 2 }
@@ -955,7 +1000,7 @@ character.
 | │ Janos Hammerknuckle  [Talk]   │  │ …                            │ |
 | └───────────────────────────────┘  └──────────────────────────────┘ |
 |                                                                     |
-| Ore Deposits                                                       |
+| Resources                                                          |
 | ┌────────────────────────────────────────────────────────────────┐ |
 | │ Poor Copper Vein      3/3 charges · Mining 0+         [Mine]   │ |
 | │ Copper Vein           respawns in 87s              [Depleted]  │ |

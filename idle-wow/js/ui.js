@@ -271,12 +271,13 @@
     if (!list) return;
     const nodes = GameData.nodesAt(state.player.location);
     if (!nodes.length) {
-      list.innerHTML = '<li class="quest-locked">No ore deposits here. (Yet.)</li>';
+      list.innerHTML = '<li class="quest-locked">Nothing to mine or gather here. (Yet.)</li>';
       return;
     }
     const now = Date.now();
     list.innerHTML = nodes.map(function (n) {
-      // Effective view state — computed, not mutated (mining mutates on click).
+      // Effective view state — computed, not mutated (mining/gathering
+      // mutates on click).
       const st = state.nodes[n.key];
       let charges = n.charges;
       let readyInMs = 0;
@@ -290,19 +291,24 @@
           charges = st.charges;
         }
       }
+      const gather = !!n.gather;
       const meta = readyInMs > 0
         ? '<span class="entity-meta node-spent">respawns in ' +
             Math.ceil(readyInMs / 1000) + 's</span>'
         : '<span class="entity-meta">' + charges + '/' + n.charges +
-            ' charges · Mining ' + (n.skillReq || 0) + '+</span>';
-      const can = Mechanics.canMine(state.player, n);
+            ' charges' + (gather ? '' : ' · Mining ' + (n.skillReq || 0) + '+') + '</span>';
       let action;
       if (readyInMs > 0) {
         action = '<button disabled>Depleted</button>';
-      } else if (!can.ok) {
-        action = '<button disabled title="' + esc(can.reason) + '">Mine</button>';
+      } else if (gather) {
+        action = charges > 0
+          ? '<button data-action="gather" data-node="' + esc(n.key) + '">Gather</button>'
+          : '<button disabled>Gone</button>';
       } else {
-        action = '<button data-action="mine" data-node="' + esc(n.key) + '">Mine</button>';
+        const can = Mechanics.canMine(state.player, n);
+        action = !can.ok
+          ? '<button disabled title="' + esc(can.reason) + '">Mine</button>'
+          : '<button data-action="mine" data-node="' + esc(n.key) + '">Mine</button>';
       }
       return '<li><span class="entity-name">' + esc(n.name) + '</span>' +
         meta + action + '</li>';
@@ -898,6 +904,68 @@
     render();
   }
 
+  // Gathering a quest object (v0.29.0). Same loot grant + quest cap as
+  // mining, but ungated. Objects only yield what an active quest wants;
+  // if nothing is wanted the object is left untouched — unique nodes
+  // (respawnSec 0) never come back, so a wasted swing would be permanent.
+  function doGather(nodeKey) {
+    const node = GameData.nodeByKey(nodeKey);
+    if (!node || combat) return;
+    const p = state.player;
+    const loot = node.loot || [];
+    const anyWanted = loot.some(function (entry) {
+      const item = GameData.itemByKey(entry.item);
+      return item && item.type === 'quest' && collectNeedFor(entry.item) > 0;
+    });
+    const hasFreeLoot = loot.some(function (entry) {
+      const item = GameData.itemByKey(entry.item);
+      return !item || item.type !== 'quest';
+    });
+    if (!anyWanted && !hasFreeLoot) {
+      log('You have no reason to take anything from the ' + node.name +
+        ' — it is left untouched.');
+      renderLog();
+      return;
+    }
+    if (!state.nodes[nodeKey]) {
+      state.nodes[nodeKey] = { charges: node.charges, readyAt: 0 };
+    }
+    const st = state.nodes[nodeKey];
+    const r = Mechanics.gatherNode(p, node, st, RNG, Date.now());
+    if (!r.ok) {
+      log('Cannot gather from the ' + node.name + ': ' + r.reason + '.', 'log-bad');
+      renderLog();
+      return;
+    }
+    log('You gather from the ' + node.name + '.');
+    for (const drop of r.loot) {
+      const item = GameData.itemByKey(drop.key);
+      // Same quest-item cap as combat loot (v0.11.1).
+      let wanted = drop.count;
+      if (item && item.type === 'quest') {
+        wanted = Math.min(drop.count, collectNeedFor(drop.key));
+        if (wanted <= 0) continue;
+      }
+      const added = Mechanics.grantItems(p, drop.key, wanted, GameData.itemByKey);
+      if (added > 0) {
+        log('You get ' + (item ? item.name : drop.key) + ' ×' + added + '.', 'log-item');
+        progressCollect(drop.key, added);
+      } else {
+        log('Your pack is full — the ' + (item ? item.name : drop.key) + ' is lost.', 'log-bad');
+      }
+    }
+    if (r.depleted) {
+      log(node.respawnSec > 0
+        ? 'The ' + node.name + ' is depleted — it reforms in ~' + node.respawnSec + 's.'
+        : 'The ' + node.name + ' is gone for good.');
+    } else {
+      log('It holds ' + r.chargesLeft + ' more charge' +
+        (r.chargesLeft === 1 ? '' : 's') + '.');
+    }
+    save();
+    render();
+  }
+
   function learnProfession(profId) {
     const prof = GameData.professionById(profId);
     if (!prof) return;
@@ -1316,6 +1384,15 @@
     if (q.reqQuest && state.completedQuests.indexOf(q.reqQuest) === -1) return;
     state.quests[questId] = { state: 'active', progress: {} };
     log('Quest accepted: ' + q.name + '.', 'log-item');
+    // Items handed over on accept (v0.29.0): e.g. Foreman's Blackjack.
+    const p = state.player;
+    for (const g of q.grantItems || []) {
+      const item = GameData.itemByKey(g.item);
+      const added = Mechanics.grantItems(p, g.item, g.count || 1, GameData.itemByKey);
+      if (added > 0) {
+        log('You receive ' + (item ? item.name : g.item) + ' ×' + added + '.', 'log-item');
+      }
+    }
     save();
     render();
   }
@@ -1349,6 +1426,15 @@
         }
       }
     }
+    // Items returned on turn-in (v0.29.0): e.g. the Foreman's Blackjack.
+    for (const r of q.removeItems || []) {
+      const removed = Mechanics.removeItems(p, r.item, r.count || 1);
+      if (removed > 0) {
+        const item = GameData.itemByKey(r.item);
+        log('You return ' + removed + ' × ' +
+          (item ? item.name : r.item) + '.', 'log-item');
+      }
+    }
     if (q.money > 0) {
       p.money += q.money;
       log('Reward: ' + fmtMoney(q.money) + '.', 'log-item');
@@ -1361,6 +1447,15 @@
         p.reputation[faction] = (p.reputation[faction] || 0) + amount;
         log('Reward: +' + amount + ' reputation with ' +
           factionName(faction) + '.', 'log-item');
+      }
+    }
+    // Fixed reward items (v0.29.0): e.g. 10 × Cactus Apple Surprise.
+    for (const r of q.rewardItems || []) {
+      const item = GameData.itemByKey(r.item);
+      const added = Mechanics.grantItems(p, r.item, r.count || 1, GameData.itemByKey);
+      if (added > 0) {
+        log('Reward: ' + added + ' × ' +
+          (item ? item.name : r.item) + '.', 'log-item');
       }
     }
     if (choiceKey) {
@@ -1614,6 +1709,7 @@
     else if (action === 'inventory') showView('inventory');
     else if (action === 'travel') travelTo(btn.dataset.id);
     else if (action === 'mine') doMine(btn.dataset.node);
+    else if (action === 'gather') doGather(btn.dataset.node);
     else if (action === 'learnprof') learnProfession(btn.dataset.prof);
     else if (action === 'useitem') useItemFromPack(btn.dataset.key);
     else if (action === 'accept') acceptQuest(Number(btn.dataset.quest));
