@@ -1831,7 +1831,7 @@
       "class": "warrior",
       "reqLevel": 4,
       "rageCost": 10,
-      "priceCopper": 25,
+      "priceCopper": 100,
       "desc": "Wounds the target, causing them to bleed for 5 damage every 2 seconds for 8 seconds.",
       "effect": {
         "type": "rend",
@@ -1847,7 +1847,7 @@
       "class": "warrior",
       "reqLevel": 4,
       "rageCost": 0,
-      "priceCopper": 40,
+      "priceCopper": 100,
       "desc": "Charge an enemy, stunning it for 1 second and generating 15 Rage. Can only be used once per battle.",
       "effect": {
         "type": "charge",
@@ -1864,7 +1864,7 @@
       "class": "warrior",
       "reqLevel": 6,
       "rageCost": 20,
-      "priceCopper": 60,
+      "priceCopper": 100,
       "desc": "Blast enemies with thunder, dealing 75% damage and slowing their attacks by 25% for 4 seconds.",
       "effect": {
         "type": "thunderclap",
@@ -1881,7 +1881,7 @@
       "class": "warrior",
       "reqLevel": 8,
       "rageCost": 10,
-      "priceCopper": 60,
+      "priceCopper": 200,
       "desc": "Maim the enemy for full damage, giving them a 50% chance to miss for 3 seconds.",
       "effect": {
         "type": "hamstring",
@@ -1898,7 +1898,7 @@
       "class": "warrior",
       "reqLevel": 1,
       "rageCost": 10,
-      "priceCopper": 80,
+      "priceCopper": 10,
       "desc": "The warrior shouts, increasing melee damage by 30% for 5 seconds.",
       "effect": {
         "type": "buff",
@@ -1930,7 +1930,7 @@
       "class": "warrior",
       "reqLevel": 14,
       "rageCost": 10,
-      "priceCopper": 150,
+      "priceCopper": 1500,
       "desc": "Reduces the target's melee damage by 30% for 5 seconds.",
       "effect": {
         "type": "demoralize",
@@ -1979,7 +1979,7 @@
       "class": "mage",
       "reqLevel": 4,
       "manaCost": 25,
-      "priceCopper": 50,
+      "priceCopper": 100,
       "desc": "Hurl a bolt of frost at the enemy for 18\u201321 Frost damage, slowing their attacks by 40% for 5 rounds.",
       "effect": {
         "type": "frostbolt",
@@ -2030,7 +2030,7 @@
       "class": "mage",
       "reqLevel": 10,
       "manaCost": 55,
-      "priceCopper": 300,
+      "priceCopper": 400,
       "desc": "Burst frost in all directions, dealing 21\u201324 Frost damage and rooting the enemy in place for 5 rounds.",
       "effect": {
         "type": "frostnova",

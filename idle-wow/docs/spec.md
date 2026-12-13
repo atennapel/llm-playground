@@ -363,13 +363,17 @@ first and aborts cleanly (e.g. while in combat) without losing anything.
 | Skill | Lv | Rage | Price | Effect |
 |---|---|---|---|---|
 | Heroic Strike | 1 | 15 | free (starting) | +damage on next hit |
-| Battle Shout | 1 | 10 | 80c | +3 damage per hit, buff |
-| Rend | 4 | 10 | 25c | bleed 5/tick for 3 ticks |
-| Charge | 4 | 0 | 40c | stun mob 1 tick + damage, once per fight |
-| Thunder Clap | 6 | 20 | 60c | damage + slow mob (−50% dmg, capped) |
-| Hamstring | 8 | 10 | 60c | damage + slow mob |
+| Battle Shout | 1 | 10 | 10c | +3 damage per hit, buff |
+| Rend | 4 | 10 | 1s | bleed 5/tick for 3 ticks |
+| Charge | 4 | 0 | 1s | stun mob 1 tick + damage, once per fight |
+| Thunder Clap | 6 | 20 | 1s | damage + slow mob (−50% dmg, capped) |
+| Hamstring | 8 | 10 | 2s | damage + slow mob |
 | Sunder Armor | 10 | 15 | 100c | +2 persistent damage on mob (stacks 3×) |
-| Demoralizing Shout | 14 | 10 | 150c | −3 mob damage, debuff |
+| Demoralizing Shout | 14 | 10 | 15s | −3 mob damage, debuff |
+
+Tuition prices are the real WoW: Forever trainer costs (verified in v0.14.1),
+except Sunder Armor: the Forever trainer sells no Sunder Armor rank 1 (its
+first rank is rank 2 at Lv 22), so the prototype keeps its invented 100c.
 
 - **Mana (mages, v0.11.0)**: pool = `100 + 10×(level−1)`
   (`Mechanics.maxMana`), shown as a blue bar under the HP bar (hidden for
@@ -385,16 +389,16 @@ first and aborts cleanly (e.g. while in combat) without losing anything.
 |---|---|---|---|---|
 | Fireball | 1 | 30 | free (starting) | 15–23 fire + burn 2/round ×5 |
 | Frost Armor | 1 | 60 | free (starting) | +30 armor for the battle |
-| Frostbolt | 4 | 25 | 50c | 18–21 frost + slow 40% ×5 rounds |
-| Fire Blast | 6 | 40 | 100c | 27–35 fire, instant |
-| Arcane Missiles | 8 | 85 | 200c | channel 22–28 arcane ×3 rounds |
-| Frost Nova | 10 | 55 | 300c | 21–24 frost + root ×5 rounds |
+| Frostbolt | 4 | 25 | 1s | 18–21 frost + slow 40% ×5 rounds |
+| Fire Blast | 6 | 40 | 1s | 27–35 fire, instant |
+| Arcane Missiles | 8 | 85 | 2s | channel 22–28 arcane ×3 rounds |
+| Frost Nova | 10 | 55 | 4s | 21–24 frost + root ×5 rounds |
 
   New session mechanics: `burnTicks` (Fireball DoT), `channelTicks`
   (Arcane Missiles per-round damage), `rootTicks` (rooted mobs skip their
   attack), `armorBonus` (Frost Armor stacks additively with equipped armor
-  inside the existing 30% mitigation cap). Tuition prices are invented — see
-  `docs/TODO.md`.
+  inside the existing 30% mitigation cap). Tuition prices are the verified
+  Forever trainer costs (v0.14.1) — see `docs/TODO.md`.
 
 - **Trainers:** an NPC with `trainsClass` matching the player's class shows a
   skill shop in its dialog: icon, name, level requirement, resource cost
@@ -647,7 +651,8 @@ Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
 }
 
 // skills[]  (warrior values scaled from Wowhead Forever rank-1 abilities;
-//            mage values captured from the Forever-tuned spellbook pages)
+//            mage values captured from the Forever-tuned spellbook pages;
+//            tuition prices = verified Forever trainer costs, v0.14.1)
 {
   "id": "rend",
   "name": "Rend",
@@ -656,7 +661,7 @@ Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
   "class": "warrior",
   "reqLevel": 4,
   "rageCost": 10,               // warrior skills: rageCost; mage spells: manaCost
-  "priceCopper": 25,             // trainer price; 0 = starting skill
+  "priceCopper": 100,            // trainer price; 0 = starting skill
   "desc": "Wounds the target…",
   "effect": { "type": "rend", "damage": 5, "ticks": 3 }
 }
@@ -858,8 +863,8 @@ shown below the quests:
 ```
 | Training (Warrior):                                                 |
 | • [icon] Heroic Strike (Lv 1 · 15 rage)         ✓ Learned           |
-| • [icon] Battle Shout (Lv 1 · 10 rage) — 80c    [Learn — 80c]       |
-| • [icon] Rend (Lv 4 · 10 rage) — 25c            Requires level 4    |
+| • [icon] Battle Shout (Lv 1 · 10 rage) — 10c   [Learn — 10c]       |
+| • [icon] Rend (Lv 4 · 10 rage) — 1s             Requires level 4    |
 ```
 
 If the NPC trains a profession (`trainsProfession`), a **Professions** panel

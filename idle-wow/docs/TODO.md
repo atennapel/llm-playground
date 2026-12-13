@@ -102,15 +102,26 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 
 ## Mage (v0.11.0)
 
-- [ ] **Spell tuition prices invented** — Wowhead Forever trainer pages do
-  not document per-spell tuition. Frostbolt 50c, Fire Blast 100c, Arcane
-  Missiles 200c, Frost Nova 300c are invented (Fireball and Frost Armor are
-  free starting skills, price 0). Verify against the real game.
-- [ ] **Khelden Bremen repurposed as `<Mage Trainer>`** — our own v0.3.0
-  extraction had him as a Warrior Trainer (likely correct for the real game).
-  The warrior shop moved to Llane Beshere (911), whom the data previously
-  listed as a plain "Trainer" with no `trainsClass`. If Wowhead Forever names
-  a real Elwynn mage trainer, prefer that NPC instead.
+- [x] **Spell tuition prices — verified & applied** — DONE in v0.14.1.
+  Wowhead blocks scraping, but third-party Forever trainer tables
+  (pewpewshop.chatium.ai, published 2026-11-12, sourced from Wowhead
+  Forever trainer data) list every rank's cost. Mage (Maginor Dumas,
+  Stormwind): Frostbolt R1 1s @ Lv 4, Fire Blast R1 1s @ Lv 6, Arcane
+  Missiles R1 2s @ Lv 8, Frost Nova R1 4s @ Lv 10 → frostbolt 50→100,
+  frost-nova 300→400 (fire-blast/arcane-missiles already matched). Warrior
+  (Wu Shen, Stormwind): Battle Shout R1 10c @ Lv 1, Charge R1 1s @ Lv 4,
+  Rend R1 1s @ Lv 4, Thunder Clap R1 1s @ Lv 6, Hamstring R1 2s @ Lv 8,
+  Demoralizing Shout R1 15s @ Lv 14 → applied likewise (see § Warrior
+  tuition below). All reqLevels already matched the real trainer levels.
+  Fireball / Frost Armor / Heroic Strike stay free starting skills.
+- [x] **Khelden Bremen repurposed as `<Mage Trainer>`** — RESOLVED in
+  v0.14.1: the repurposing accidentally matched reality. Khelden Bremen
+  (wowhead npc 198) is a real `<Mage Trainer>` in Northshire Abbey (Library
+  Wing, upper floor; Lv 5, trains abilities through ~Lv 6 — warcraft.wiki.gg
+  / allthings.how), and Llane Beshere is the real Northshire warrior
+  trainer. Kept deviation: in the real game higher mage ranks come from the
+  Stormwind city trainer (Maginor Dumas); this prototype sells all four paid
+  spells at the abbey because Stormwind is not a location.
 - [ ] **Mana pool & regen constants invented** — pool `100 + 10×(level−1)`
   and OOC regen `max(1, 1% of max mana)`/s mirror the HP model
   (`CONFIG.baseMana` / `manaPerLevel` / `manaRegenPctPerSec` /
@@ -133,6 +144,21 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   Frost Armor's +30 armor stacks additively with equipped armor inside the
   existing 30% mitigation cap (implementation detail, value itself is
   captured Forever data).
+
+## Warrior tuition (v0.14.1)
+
+- [ ] **Sunder Armor kept at its invented price** — the Forever warrior
+  trainer never sells Sunder Armor rank 1: its first rank is rank 2 at Lv 22
+  for 60s (ranks 3–5 at 34/46/58 for 1g 60s / 3g 60s / 6g). The prototype
+  keeps one "Sunder Armor" skill at Lv 10 for 100c (invented) — removing it
+  would gut early warrior damage, so this is a deliberate simplification.
+- [ ] **Early-game money may need a boost** — v0.14.1 applied the real
+  Forever tuition prices (Demoralizing Shout alone is now 15s), but the only
+  implemented money-paying quests (both Northshire, Lv 1–2) pay 42c total
+  and mobs drop 0–11c; the real game backfills trainer gold with dungeons
+  and longer quest chains. If playtesting feels too grindy: implement quest
+  91772's 55c reward, add sell-to-vendor income for loot, or raise mob money
+  drops. Skills stay optional, so progression is not blocked either way.
 
 ## Recovery & food (v0.10.0)
 

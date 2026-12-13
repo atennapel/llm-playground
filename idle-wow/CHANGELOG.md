@@ -10,6 +10,23 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-13
+
+### Changed
+
+- **Trainer tuition prices corrected to verified WoW: Forever values.** The
+  invented price tags are replaced with the real trainer costs, from
+  third-party Forever trainer tables (pewpewshop.chatium.ai, published
+  2026-11-12, sourced from Wowhead Forever trainer data). Mage: Frostbolt
+  50c → **1s**, Frost Nova 300c → **4s** (Fire Blast 1s and Arcane Missiles
+  2s already matched). Warrior: Battle Shout 80c → **10c**, Rend 25c →
+  **1s**, Charge 40c → **1s**, Thunder Clap 60c → **1s**, Hamstring 60c →
+  **2s**, Demoralizing Shout 150c → **15s**. Level requirements already
+  matched the real trainer levels. Sunder Armor keeps its invented 100c —
+  the Forever trainer sells no rank 1. Early quests pay 42c and mobs drop
+  0–11c, so tuition now leans on idle farming; skills stay optional and
+  progression is not blocked. See `docs/TODO.md`.
+
 ## [0.14.0] - 2026-12-13
 
 ### Added
