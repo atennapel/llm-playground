@@ -10,6 +10,35 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-13
+
+### Changed
+
+- **All 13 mob loot tables and money brackets are now verified against
+  foreverwiki's Classic drop tables** (the last invented-data batch). The
+  game keeps curated subsets: every real drop that exists in the item DB got
+  its measured rate (e.g. Timber Wolf Meat 50% → 80%, Garrick's Head stays
+  100%, Shiny Red Apple added to the kobold mobs that really drop it), and
+  invented drops absent from the real tables were removed (Melted Candle from
+  Thug/Miner/Tunneler/Geomancer/Cutpurse/Bandit/Wizard, Stolen Books from the
+  Rogue Wizard, Pyrite from the Geomancer). Garrick Padfoot's money bracket
+  was way off (10–25c → real 3–9c); Forest Spider really drops 0 copper;
+  Timber Wolf is a flat 3c (Wowhead Classic "Worth"). Drops not yet in the
+  item DB (bandanas, Darnassian Bleu, Linen Cloth, candles, quest junk…) are
+  skipped rather than invented — full list in `docs/TODO.md`.
+- **Poor Copper Vein now requires Mining skill 1** (was 0; two Forever
+  guides confirm), and **Apprentice's Mining Pack costs 25c** (was 26c;
+  foreverwiki + corroboration). Kelsey Fargo's map coords corrected to
+  [47.2, 32.2].
+
+### Documented
+
+- `docs/TODO.md`: Sunder Armor simplification accepted as-is; node respawn
+  120s / 3 charges and mob XP `15 × maxLevel` resolved as unverifiable
+  (exhaustive source search — nothing published); Kelsey Fargo's tuition
+  stays free per foreverwiki; his tool prices verified. `docs/spec.md` §5.5
+  now records the foreverwiki-sourced-loot policy.
+
 ## [0.16.0] - 2026-12-13
 
 ### Added

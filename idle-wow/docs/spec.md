@@ -264,7 +264,11 @@ Neutral mobs (Timber Wolf) can be attacked; attacking makes them hostile
 ### 5.5 Loot, money, and inventory
 
 - Each mob has a loot table: `{ item, chance, min, max }` entries plus a money
-  drop range (copper).
+  drop range (copper). Drop rates and money brackets are curated subsets of
+  the foreverwiki Classic drop tables (measured rates where published; drops
+  absent from the item DB are omitted rather than invented — see TODO.md §
+  Goldshire). Mob XP has no published source; the `15 × maxLevel` convention
+  stands.
 - Quest-item drops are tuned so the expected kills per objective are reasonable
   (~1.5–2× the required count; e.g. 40–60% chance per kill for quest mobs).
 - Loot goes directly to the inventory; `collect` objectives progress

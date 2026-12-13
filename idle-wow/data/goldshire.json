@@ -175,25 +175,43 @@
       "health": 120,
       "xp": 90,
       "moneyDrop": [
-        2,
-        6
+        4,
+        10
       ],
       "loot": [
         {
+          "item": "shiny-red-apple",
+          "chance": 0.076,
+          "min": 1,
+          "max": 1
+        },
+        {
           "item": "copper-ore",
-          "chance": 0.3,
+          "chance": 0.05,
           "min": 1,
           "max": 1
         },
         {
           "item": "rough-stone",
-          "chance": 0.2,
+          "chance": 0.049,
           "min": 1,
           "max": 1
         },
         {
-          "item": "melted-candle",
-          "chance": 0.1,
+          "item": "refreshing-spring-water",
+          "chance": 0.036,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "malachite",
+          "chance": 0.0066,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "tigerseye",
+          "chance": 0.002,
           "min": 1,
           "max": 1
         }
@@ -208,25 +226,31 @@
       "health": 143,
       "xp": 120,
       "moneyDrop": [
-        3,
-        8
+        6,
+        13
       ],
       "loot": [
         {
+          "item": "malachite",
+          "chance": 0.043,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "tigerseye",
+          "chance": 0.013,
+          "min": 1,
+          "max": 1
+        },
+        {
           "item": "copper-ore",
-          "chance": 0.25,
+          "chance": 0.002,
           "min": 1,
           "max": 1
         },
         {
-          "item": "pyrite",
-          "chance": 0.1,
-          "min": 1,
-          "max": 1
-        },
-        {
-          "item": "melted-candle",
-          "chance": 0.1,
+          "item": "rough-stone",
+          "chance": 0.001,
           "min": 1,
           "max": 1
         }
@@ -241,13 +265,25 @@
       "health": 120,
       "xp": 90,
       "moneyDrop": [
-        2,
-        6
+        5,
+        12
       ],
       "loot": [
         {
-          "item": "melted-candle",
-          "chance": 0.1,
+          "item": "refreshing-spring-water",
+          "chance": 0.063,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "malachite",
+          "chance": 0.0062,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "copper-ore",
+          "chance": 0.0006,
           "min": 1,
           "max": 1
         }
@@ -262,13 +298,37 @@
       "health": 176,
       "xp": 135,
       "moneyDrop": [
-        4,
-        10
+        8,
+        15
       ],
       "loot": [
         {
-          "item": "melted-candle",
-          "chance": 0.1,
+          "item": "refreshing-spring-water",
+          "chance": 0.058,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "malachite",
+          "chance": 0.013,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "tigerseye",
+          "chance": 0.0042,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "copper-ore",
+          "chance": 0.0022,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "rough-stone",
+          "chance": 0.001,
           "min": 1,
           "max": 1
         }
@@ -283,19 +343,37 @@
       "health": 178,
       "xp": 150,
       "moneyDrop": [
-        5,
-        11
+        10,
+        17
       ],
       "loot": [
         {
-          "item": "stolen-books",
-          "chance": 0.25,
+          "item": "refreshing-spring-water",
+          "chance": 0.057,
           "min": 1,
           "max": 1
         },
         {
-          "item": "melted-candle",
-          "chance": 0.08,
+          "item": "malachite",
+          "chance": 0.012,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "copper-ore",
+          "chance": 0.005,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "tigerseye",
+          "chance": 0.004,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "rough-stone",
+          "chance": 0.0022,
           "min": 1,
           "max": 1
         }

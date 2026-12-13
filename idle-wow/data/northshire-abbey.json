@@ -372,7 +372,7 @@
       "type": "trainer",
       "coords": [
         47.2,
-        32.6
+        32.2
       ],
       "dialogue": "Copper runs through the rocks of Elwynn \u2014 I can prove it. Learn Mining from me, and you'll never walk past a vein again.",
       "questIds": [
@@ -392,13 +392,31 @@
       "health": 55,
       "xp": 30,
       "moneyDrop": [
-        0,
-        3
+        1,
+        4
       ],
       "loot": [
         {
+          "item": "stolen-books",
+          "chance": 0.45,
+          "min": 1,
+          "max": 1
+        },
+        {
           "item": "melted-candle",
-          "chance": 0.1,
+          "chance": 0.3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "shiny-red-apple",
+          "chance": 0.13,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "refreshing-spring-water",
+          "chance": 0.11,
           "min": 1,
           "max": 1
         }
@@ -414,7 +432,7 @@
       "xp": 45,
       "moneyDrop": [
         1,
-        4
+        7
       ],
       "loot": [
         {
@@ -425,7 +443,19 @@
         },
         {
           "item": "melted-candle",
-          "chance": 0.05,
+          "chance": 0.3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "shiny-red-apple",
+          "chance": 0.13,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "refreshing-spring-water",
+          "chance": 0.11,
           "min": 1,
           "max": 1
         }
@@ -441,12 +471,30 @@
       "xp": 60,
       "moneyDrop": [
         2,
-        5
+        8
       ],
       "loot": [
         {
           "item": "stolen-books",
           "chance": 0.45,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "melted-candle",
+          "chance": 0.29,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "shiny-red-apple",
+          "chance": 0.14,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "refreshing-spring-water",
+          "chance": 0.11,
           "min": 1,
           "max": 1
         }
@@ -461,13 +509,13 @@
       "health": 55,
       "xp": 30,
       "moneyDrop": [
-        0,
-        2
+        3,
+        3
       ],
       "loot": [
         {
           "item": "tough-wolf-meat",
-          "chance": 0.5,
+          "chance": 0.8,
           "min": 1,
           "max": 1
         }
@@ -482,13 +530,31 @@
       "health": 137,
       "xp": 105,
       "moneyDrop": [
-        3,
-        8
+        5,
+        12
       ],
       "loot": [
         {
-          "item": "melted-candle",
-          "chance": 0.1,
+          "item": "rough-stone",
+          "chance": 0.017,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "copper-ore",
+          "chance": 0.016,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "malachite",
+          "chance": 0.0068,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "tigerseye",
+          "chance": 0.0022,
           "min": 1,
           "max": 1
         }
@@ -503,13 +569,25 @@
       "health": 120,
       "xp": 90,
       "moneyDrop": [
-        2,
-        6
+        0,
+        0
       ],
       "loot": [
         {
-          "item": "refreshing-spring-water",
-          "chance": 0.15,
+          "item": "malachite",
+          "chance": 0.007,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "copper-ore",
+          "chance": 0.0056,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "rough-stone",
+          "chance": 0.0022,
           "min": 1,
           "max": 1
         }
@@ -525,12 +603,12 @@
       "xp": 60,
       "moneyDrop": [
         2,
-        6
+        7
       ],
       "loot": [
         {
-          "item": "melted-candle",
-          "chance": 0.08,
+          "item": "refreshing-spring-water",
+          "chance": 0.097,
           "min": 1,
           "max": 1
         }
@@ -545,13 +623,19 @@
       "health": 102,
       "xp": 75,
       "moneyDrop": [
-        10,
-        25
+        3,
+        9
       ],
       "loot": [
         {
           "item": "garricks-head",
           "chance": 1.0,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "refreshing-spring-water",
+          "chance": 0.056,
           "min": 1,
           "max": 1
         }
@@ -1009,7 +1093,7 @@
       "quality": 1,
       "type": "goods",
       "icon": "assets/icons/inv_misc_bag_09_black.jpg",
-      "cost": 26,
+      "cost": 25,
       "sellprice": 6
     },
     {
@@ -2055,7 +2139,7 @@
       "key": "poor-copper-vein",
       "wowheadId": 562111,
       "name": "Poor Copper Vein",
-      "skillReq": 0,
+      "skillReq": 1,
       "charges": 3,
       "respawnSec": 120,
       "loot": [

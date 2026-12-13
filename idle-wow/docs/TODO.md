@@ -99,6 +99,25 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
     and the feed/drink buffs are per-character (each roster entry is a full
     save, so node charges are not shared).
   - Creation overlay unchanged; it is now also the "new character" flow.
+- [ ] **Mob & resource counters + respawn timer when depleted** — track a
+   live population count per mob type and per resource node; when all mobs
+   of a type are depleted, a respawn timer governs their return (Forever's
+   spawn-point model — foreverwiki lists a spawn-point count per NPC, e.g.
+   Forest Spider 16, Garrick Padfoot 1; the timer length is undocumented —
+   cf. the invented 120s node respawn in § Mining). Today mobs are an
+   unlimited list (the Fight button works back-to-back forever, no
+   population state) while only mining nodes model depletion (charges +
+   `respawnSec` countdown, per character). Unify both around counters so
+   over-farming a spot empties it until respawns kick in.
+- [ ] **Orc race + Valley of Trials starting location** — add Orc to the
+   `races` array (v0.9.0 made race selectable, Human-only; Orc = Wowhead
+   race id 2) plus its starting zone **Valley of Trials** (Durotar): a new
+   location data file (mobs / NPCs / quests / nodes) and a starting-zone
+   choice at character creation, mirroring the real game's race→zone
+   pairing (Human → Northshire Abbey). No racial traits exist yet for any
+   race. Source the zone data foreverwiki-first (Wowhead blocks scraping).
+   Large feature — likely multiple releases (zone skeleton first, quest
+   chain later).
 
 ## Mage (v0.11.0)
 
@@ -147,15 +166,17 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 
 ## Warrior tuition (v0.14.1)
 
-- [ ] **Sunder Armor kept at its invented price** — the Forever warrior
-  trainer never sells Sunder Armor rank 1: its first rank is rank 2 at Lv 22
-  for 60s (ranks 3–5 at 34/46/58 for 1g 60s / 3g 60s / 6g). The prototype
-  keeps one "Sunder Armor" skill at Lv 10 for 100c (invented) — removing it
-  would gut early warrior damage, so this is a deliberate simplification.
+- [x] **Sunder Armor kept at its invented price** — ACCEPTED AS-IS. The
+  Forever warrior trainer (Wu Shen, Stormwind — pewpewshop.chatium.ai) never
+  sells Sunder Armor rank 1: its first rank is rank 2 at Lv 22 for 60s
+  (ranks 3–5 at 34/46/58 for 1g 60s / 3g 60s / 6g). The prototype keeps one
+  "Sunder Armor" skill at Lv 10 for 100c (invented) — removing it would gut
+  early warrior damage, so this is a deliberate simplification.
 - [ ] **Early-game money may need a boost** — v0.14.1 applied the real
   Forever tuition prices (Demoralizing Shout alone is now 15s), but the only
   implemented money-paying quests (both Northshire, Lv 1–2) pay 42c total
-  and mobs drop 0–11c; the real game backfills trainer gold with dungeons
+  and mobs drop 0–17c (foreverwiki-verified brackets, v0.17.0); the real
+  game backfills trainer gold with dungeons
   and longer quest chains. If playtesting feels too grindy: implement quest
   91772's 55c reward, add sell-to-vendor income for loot, or raise
   `CONFIG.mobMoneyMult` (v0.15.0 added `mobMoneyMult`/`mobXpMult`/`questXpMult`
@@ -187,16 +208,20 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 
 ## Mining (v0.6.0)
 
-- [ ] **Node respawn time = 120s** — invented for pacing; Wowhead doesn't
-  document node respawn timers. Verify against the live game.
-- [ ] **Node charges = 3 swings per node** — invented for pacing (each swing
-  = one "Mine" click; node depletes after 3). Real game likely has a cast bar
-  / different charge model. Verify.
+- [x] **Node respawn time = 120s** — RESOLVED AS UNVERIFIABLE: keep. Searched
+  foreverwiki, foreverdb, an lfcarry leveling guide, and warcraft.wiki.gg's
+  "Forever mining techniques" page — no node respawn timer is published
+  anywhere. 120s stays as a pacing design choice (cf. the mob-population TODO
+  in § Player feedback).
+- [x] **Node charges = 3 swings per node** — RESOLVED AS UNVERIFIABLE: keep.
+  Same exhaustive search; no published charge model. 3 swings per node (each
+  = one "Mine" click) stays as a pacing design choice.
 - [x] **Mining skill cap = 15** — RESOLVED: all three profession books state
   verbatim "Cannot raise [Mining] skill over 15" (Wowhead Forever item pages),
   confirming the prototype cap.
-- [ ] **Kelsey Fargo teaching cost = Free** — his Wowhead page lists the cost
-  as "(??)" (undocumented). Defaulted to free. Verify the real fee.
+- [x] **Kelsey Fargo teaching cost = Free** — RESOLVED AS FREE: foreverwiki's
+  Kelsey Fargo page lists no trainer fee at all (unlike Wowhead's undocumented
+  "(??)"), so free is the foreverwiki-consistent default. Keep.
 - [x] **Gem sell prices** — RESOLVED via embedded `sellprice` JSON (copper):
   Malachite 15c, Shadowgem 250c (2s 50c), Tigerseye 100c (1s).
 - [x] **Rough Stone count 1–2 / Copper Ore count 1** — RESOLVED via row HTML:
@@ -205,12 +230,16 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 - [x] **Quality colors** — RESOLVED: Copper Ore/Rough Stone q1 (white),
   Pyrite/Malachite/Shadowgem/Tigerseye q2 (green). "Scarce" on Pyrite is a
   label; its quality class is q2.
-- [ ] **Poor Copper Vein skill requirement = 0** — from a third-party guide
-  ("No minimum"); not verified on Wowhead.
+- [x] **Poor Copper Vein skill requirement** — FIXED to 1 (v0.17.0): two
+  Forever mining guides state Poor Copper Vein requires skill 1 (node colors
+  1/25/50/100 model); the old data said 0 from a "No minimum" guide. Data
+  updated `skillReq` 0 → 1; both copper veins now require skill 1.
 - [ ] **Kelsey Fargo also sells** Mining Pick, Blacksmith Hammer,
   Apprentice's Mining Pack (his "Sells (3)" tab) — NOT implemented as a
-  vendor (Danil already sells the pick + pack; hammer prices unextracted).
-  He is implemented as the Mining trainer only.
+  vendor (Danil already sells the pick + pack). Prices now VERIFIED
+  (foreverwiki, corroborated by GameMaps/WCLBox): Mining Pick 10c, Blacksmith
+  Hammer 18c, Apprentice's Mining Pack 25c — the game's pack price was 26c,
+  fixed to 25c in v0.17.0. He is implemented as the Mining trainer only.
 - [ ] **Quest 91752 "The Big Picture"** — RESOLVED contents (Wowhead, still
   out of scope): elite Lv 3, Kelsey Fargo → Marshal McBride; kill Shinyfinder
   Narf (head kobold, back of the mine) for a Sack of "Picture" Books;
@@ -254,18 +283,34 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 
 ## Goldshire (v0.8.0)
 
-- [ ] **Mob loot chances are invented** — Wowhead Forever NPC pages contain no
-  drop tables. The `loot` entries for the five Goldshire mobs reuse existing
-  Northshire items with invented chances (Copper Ore 30%/25%, Rough Stone 20%,
-  Pyrite 10%, Melted Candle 8–10%, Stolen Books 25%). Verify against the real
-  game.
-- [ ] **Mob money brackets are invented spreads** — Wowhead lists a single
-  "Worth" average per mob (Kobold Tunneler 5c, Geomancer 6c, Defias Cutpurse
-  4c, Bandit 7c, Rogue Wizard 8c — taken verbatim); the min–max
-  `moneyDrop` brackets around those averages are invented for variance.
-- [ ] **Mob XP = 15 × maxLevel convention** — Goldshire mob XP (90/120/90/
-  135/150) is derived from that convention, not extracted; Wowhead Forever
-  mob pages don't list XP. Verify.
+- [x] **Mob loot tables** — RESOLVED via foreverwiki NPC drop tables
+  (v0.17.0), applied to ALL 13 mobs (the five Goldshire ones and the eight
+  Northshire ones). Policy: the game keeps **curated subsets** of the real
+  tables — every foreverwiki drop that exists in the item DB got its measured
+  rate (e.g. Thug's Melted Candle removed — no candle in the real table;
+  Rogue Wizard's Stolen Books removed — only Worker/Laborer/Vermin drop it;
+  Timber Wolf Meat 50% → 80%; Garrick's Head stays 100% "Always"; Shiny Red
+  Apple added to the three kobold mobs that really drop it). Drops absent
+  from the DB were **skipped, not invented**: Red/Blue Burlap & Red Linen
+  Bandanas, Darnassian Bleu (≠ the `bleach` trade good), Linen Cloth (≠
+  `coarse-thread`), Minor Healing Potion, Large/Magic Candle, Gold Dust,
+  Westfall Deed, Defias Script, Small Wooden Hammer, Kobold Mining Shovel,
+  Small Pumpkin, wolf/spider parts (Ruined Pelt, Chipped Claw, Broken Fang,
+  Snapped Limb, Small Leg, Webbing), Bread (pickpocket-only, no mechanic).
+  Stolen-Books rate stays 0.45 for its three real droppers (rate unmeasured
+  on foreverwiki). Pyrite removed from the Geomancer table (not a real drop;
+  it remains a Copper Vein node drop).
+- [x] **Mob money brackets** — RESOLVED via foreverwiki gold ranges
+  (v0.17.0): e.g. Vermin 1–4c, Worker 1–7c, Laborer 2–8c, Miner 5–12c,
+  Tunneler 4–10c, Geomancer 6–13c, Cutpurse 5–12c, Bandit 8–15c, Rogue
+  Wizard 10–17c; Garrick Padfoot's old 10–25c bracket was way off (real:
+  3–9c). Timber Wolf has no foreverwiki gold field — its flat 3c comes from
+  Wowhead Classic "Worth: 3". Forest Spider really drops 0 copper (bracket
+  [0,0]; the UI already guards `money > 0`).
+- [x] **Mob XP = 15 × maxLevel convention** — RESOLVED AS UNVERIFIABLE: keep.
+  foreverwiki and Wowhead Classic NPC pages list no XP field (Classic XP is
+  formula-based); wowdb.com returns 403. The `15 × maxLevel` convention stays
+  for all 13 mobs (unchanged by v0.17.0).
 - [ ] **Vendor inventories are curated, not verbatim** — design decision: each
   Goldshire vendor sells only the complement of Northshire's wares (Farley:
   drinks/food; Tharynn: trade supplies + tools; Nordun: ranged weapons +
