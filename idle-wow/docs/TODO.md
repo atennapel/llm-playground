@@ -83,6 +83,25 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   (No race icon exists in the item-icon CDN, so the card is text-only.)
   Sets up future `reqrace` enforcement (quest 91772's blob already carries
   Dwarf/Gnome/Night Elf restrictions the engine can't check today).
+- [ ] **Character switcher — multiple characters per player** — the game
+  stores exactly one character under the single save key
+  `idlewow.save.v1`. Add a character selection / switching flow:
+  - a character list screen (name, race/class icon, level, last location)
+    shown before the world loads, with **Create**, **Play**, and
+    **Delete** (with confirmation) per character;
+  - save schema: multiple character slots — e.g. new key or SAVE_VERSION
+    bump to `{ characters: [...], activeId }` (or one key per character),
+    plus a migrate that wraps the existing single save as the first
+    character;
+  - switching must fully reset session state (combat, overlays, feed buff,
+    mining nodes? — nodes are per-save state today, decide whether they are
+    shared or per-character) and re-render from the chosen character;
+  - the creation overlay becomes the "new character" flow inside the list
+    screen.
+  Synergy: class is fixed at creation, so multi-character is the only way to
+  play both Warrior and Mage — pairs naturally with the Mage class item
+  above (either order works; the switcher is most useful once ≥2 classes
+  exist).
 
 ## Recovery & food (v0.10.0)
 
