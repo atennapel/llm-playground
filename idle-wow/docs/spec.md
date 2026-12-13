@@ -158,7 +158,13 @@ The main screen shows:
   come after the numbers. The header top row carries the title, player line,
   location, money, and the Quest Log / Inventory / Reset buttons.
 - Location name + flavor description.
-- **People** list: every friendly NPC with a `[Talk]` button.
+- **People** list: every friendly NPC with a `[Talk]` button. Quest-state
+  icons (v0.13.0) render in front of names — small inline SVG markers, first
+  match wins: yellow `?` (a ready quest turns in at this NPC), yellow `!` (a
+  quest can be accepted here), gray `?` (an active quest is tied to this NPC),
+  gray `!` (a quest here is level-locked for the player). Each icon has a
+  tooltip and an aria-label; quests blocked only by a prerequisite quest get
+  no icon.
 - **Creatures** list: sorted by level, with level range, health, and a
   `[Fight]` button; names are colored by difficulty vs. the player
   (green = mob ≤ player level, yellow = 1–2 levels above, red = 3+).

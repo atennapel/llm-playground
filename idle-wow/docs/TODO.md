@@ -21,17 +21,17 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   collect objective via `Mechanics.removeItems` (logs "You hand over N ×
   …"), fixed together with the excess-drop bug below (unified quest-item
   rule, see the item below).
-- [ ] **Quest-state icons on questgivers** — show an icon in front of each NPC
-  (in the People list), first match wins, in order of priority:
-  1. **Yellow question mark** — has a quest to hand in (turn-in at this NPC);
-  2. **Yellow exclamation mark** — has a quest available to accept here;
-  3. **Gray question mark** — has a quest picked up but not completed yet
-     (active quest tied to this NPC);
-  4. **Gray exclamation mark** — has a quest that is not yet available for the
-     player's level;
-  5. Nothing.
-  (Icons should reuse the existing icon pipeline; consider small inline SVGs
-  since no Wowhead icons exist for these.)
+- [x] **Quest-state icons on questgivers** — DONE in v0.13.0: WoW-style
+  `?` / `!` markers in front of NPC names in the People list, first match
+  wins: yellow `?` (ready quest turns in here) → yellow `!` (quest can be
+  accepted here) → gray `?` (active quest tied to this NPC as giver or
+  turn-in) → gray `!` (quest here is level-locked), else nothing. Small
+  inline SVGs in `ui.js` (`questIconFor` / `questMarkSvg`) since no Wowhead
+  icons exist for these; each icon carries a tooltip + aria-label. Quests
+  blocked only by a prerequisite quest (`reqQuest`) get no icon. The scan
+  uses `npc.questIds` — the same source `renderNpc` offers quests from —
+  so the icon always matches what talking to the NPC would show (incl.
+  Kelsey Fargo listing Q91745).
 - [x] **Bug: quest-item count in inventory ≠ count in quest text** — DONE in
   v0.11.1 with a unified rule (decision: excess drops do **not** land):
   - Quest items only drop while an active quest still needs them, capped at

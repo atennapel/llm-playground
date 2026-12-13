@@ -184,11 +184,16 @@
       }
     }
 
-    // People
+    // People (quest-state icon in front of the name — see questIconFor()).
     const npcList = $('#npc-list');
     npcList.innerHTML = GameData.npcsAt(loc.id).map(function (n) {
+      const icon = questIconFor(n);
+      const iconHtml = icon
+        ? '<span class="quest-icon" role="img" aria-label="' + esc(icon.tip) +
+          '" title="' + esc(icon.tip) + '">' + questMarkSvg(icon.mark, icon.color) + '</span>'
+        : '';
       const title = n.title ? ' <span class="entity-meta">&lt;' + esc(n.title) + '&gt;</span>' : '';
-      return '<li><span class="entity-name">' + esc(n.name) + title + '</span>' +
+      return '<li>' + iconHtml + '<span class="entity-name">' + esc(n.name) + title + '</span>' +
         '<button data-action="talk" data-id="' + n.wowheadId + '">Talk</button></li>';
     }).join('');
 
@@ -294,6 +299,64 @@
         : t.verb + ' ' + t.need + ' × ' + t.name;
       return label + ' (' + have + '/' + t.need + ')';
     }).join('; ');
+  }
+
+  // ----- Quest-state icons (v0.13.0) -----
+  // WoW-style ? / ! markers shown in front of NPCs in the People list.
+  // First match wins (docs/TODO.md):
+  //   1. yellow ? — a ready quest turns in at this NPC
+  //   2. yellow ! — a quest can be accepted here
+  //   3. gray  ?  — an active (not yet turned-in) quest is tied to this NPC
+  //   4. gray  !  — a quest here is level-locked for the player
+  //   5. nothing.
+  // Quests blocked only by a prerequisite quest (reqQuest) get no icon.
+  const QUEST_ICON_YELLOW = '#ffd23f';
+  const QUEST_ICON_GRAY = '#9a9a9a';
+
+  function questMarkSvg(mark, color) {
+    if (mark === '!') {
+      return '<svg class="quest-mark" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
+        '<path d="M6.3 1.2 L9.7 1.2 L9.05 9.8 L6.95 9.8 Z" fill="' + color + '"/>' +
+        '<circle cx="8" cy="13.1" r="1.85" fill="' + color + '"/>' +
+        '</svg>';
+    }
+    return '<svg class="quest-mark" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
+      '<path d="M4.5 5 C4.5 2.2 6.8 1 8.4 1 C10.4 1 12.3 2.3 12.3 4.6 ' +
+      'C12.3 6.4 11.2 7.3 10.1 8 C9.3 8.5 9 9 9 9.8 L9 10.4 L6.6 10.4 ' +
+      'L6.6 9.6 C6.6 8.2 7.3 7.4 8.3 6.8 C9.2 6.3 9.8 5.8 9.8 4.8 ' +
+      'C9.8 3.8 9.2 3.2 8.3 3.2 C7.3 3.2 6.8 3.9 6.8 5 Z" fill="' + color + '"/>' +
+      '<circle cx="7.8" cy="13.2" r="1.8" fill="' + color + '"/>' +
+      '</svg>';
+  }
+
+  function questIconFor(npc) {
+    const p = state.player;
+    let turnInReady = false;
+    let activeTied = false;
+    for (const key in state.quests) {
+      const q = GameData.questById(Number(key));
+      if (!q || !q.implemented) continue;
+      const entry = state.quests[key];
+      if (q.turnIn === npc.wowheadId && Mechanics.isQuestReady(q, entry.progress)) {
+        turnInReady = true;
+      }
+      if (q.giver === npc.wowheadId || q.turnIn === npc.wowheadId) activeTied = true;
+    }
+    let acceptOpen = false;
+    let levelLocked = false;
+    (npc.questIds || []).forEach(function (id) {
+      const q = GameData.questById(id);
+      if (!q || !q.implemented) return;
+      if (state.quests[id] || state.completedQuests.indexOf(id) !== -1) return;
+      if (q.reqLevel > p.level) { levelLocked = true; return; }
+      if (q.reqQuest && state.completedQuests.indexOf(q.reqQuest) === -1) return;
+      acceptOpen = true;
+    });
+    if (turnInReady) return { mark: '?', color: QUEST_ICON_YELLOW, tip: 'Has a quest to turn in' };
+    if (acceptOpen) return { mark: '!', color: QUEST_ICON_YELLOW, tip: 'Has a quest available' };
+    if (activeTied) return { mark: '?', color: QUEST_ICON_GRAY, tip: 'Has a quest in progress' };
+    if (levelLocked) return { mark: '!', color: QUEST_ICON_GRAY, tip: 'Has a quest you are not yet level enough for' };
+    return null;
   }
 
   function renderNpc() {

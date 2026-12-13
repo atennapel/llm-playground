@@ -184,6 +184,15 @@ h3 { color: var(--accent); font-size: 15px; margin: 14px 0 6px; }
 .entity-name { flex: 1; }
 .entity-meta { color: var(--text-dim); font-size: 13px; white-space: nowrap; }
 
+/* Quest-state icon (v0.13.0): small ? / ! marker in front of NPC names */
+.quest-icon {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  margin-right: -4px; /* the row gap is 10px; pull the marker closer */
+}
+.quest-mark { display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+
 /* Mob difficulty ("con") colors, relative to the player's level */
 .mob-green { color: #7ec46f; }
 .mob-yellow { color: #e0b95a; }

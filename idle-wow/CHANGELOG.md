@@ -10,6 +10,25 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-13
+
+### Added
+
+- **Quest-state icons on questgivers (feedback #3).** The People list now
+  shows WoW-style `?` / `!` markers in front of NPC names so players can see
+  at a glance which NPCs have quest business with them. First match wins:
+  1. **Yellow `?`** — a ready quest turns in at this NPC;
+  2. **Yellow `!`** — a quest is available to accept here;
+  3. **Gray `?`** — an active (not yet turned-in) quest is tied to this NPC
+     (as giver or turn-in);
+  4. **Gray `!`** — a quest here is level-locked for the player;
+  5. no icon.
+  Implemented as small inline SVGs (`questIconFor` / `questMarkSvg` in
+  `ui.js`) with tooltips and aria-labels — no Wowhead icons exist for these
+  markers. Quests blocked only by a prerequisite quest get no icon. The scan
+  uses the same `npc.questIds` source the NPC talk panel offers quests from,
+  so an icon always matches what talking to the NPC would show.
+
 ## [0.12.1] - 2026-12-13
 
 ### Changed
