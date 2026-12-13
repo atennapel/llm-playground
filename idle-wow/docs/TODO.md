@@ -402,12 +402,13 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
   Forever mining guides state Poor Copper Vein requires skill 1 (node colors
   1/25/50/100 model); the old data said 0 from a "No minimum" guide. Data
   updated `skillReq` 0 → 1; both copper veins now require skill 1.
-- [ ] **Kelsey Fargo also sells** Mining Pick, Blacksmith Hammer,
-  Apprentice's Mining Pack (his "Sells (3)" tab) — NOT implemented as a
-  vendor (Danil already sells the pick + pack). Prices now VERIFIED
-  (foreverwiki, corroborated by GameMaps/WCLBox): Mining Pick 10c, Blacksmith
-  Hammer 18c, Apprentice's Mining Pack 25c — the game's pack price was 26c,
-  fixed to 25c in v0.17.0. He is implemented as the Mining trainer only.
+- [x] **Kelsey Fargo wares** — DONE in v0.24.0: his foreverwiki Store table
+  (Mining Pick 10c, Blacksmith Hammer 18c, Apprentice's Mining Pack 25c —
+  corroborated earlier by GameMaps/WCLBox) is now his `shop` array as legacy
+  strings at the global item costs (all three match verbatim). The hammer is
+  defined in Goldshire and referenced cross-zone, like the Valley weapons
+  vendors. Overlap with Danil (pick + pack) is faithful to Forever, where
+  both are vendors. He keeps his Mining trainer panel and quest 91745.
 - [ ] **Quest 91752 "The Big Picture"** — RESOLVED contents (Wowhead, still
   out of scope): elite Lv 3, Kelsey Fargo → Marshal McBride; kill Shinyfinder
   Narf (head kobold, back of the mine) for a Sack of "Picture" Books;
@@ -415,6 +416,13 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
   prototype), so it stays unimplemented.
 - [x] **Quest 91745 "Mining Consultant" turnIn** — Wowhead shows Kelsey Fargo
   (247226) ENDS it; data previously said Brother Paxton (951). Fixed to 247226.
+  Corroborated in v0.24.0 by foreverwiki's Mining Consultant quest page
+  ("Turn it in to Kelsey Fargo"; its NPC-page "Ends" table misleadingly
+  names Paxton, the *starter*).
+- [ ] **Quest 91745 XP discrepancy** — data has 30 XP (Wowhead Forever quest
+  page, v0.6.1); foreverwiki's quest page lists **25 XP** "Measured in
+  Forever" (with a "may be incomplete" caveat). Left at 30 pending a
+  tiebreak; foreverwiki is nominally the preferred source, so revisit.
 - [x] **Quest 91745 "Mining Consultant" implemented (v0.6.1)** — real values
   from the Wowhead Forever quest page: Lv 3 (req 1), talk objective → Kelsey
   Fargo, 30 XP + 10 Stormwind rep. **Location deviation:** Wowhead text says

@@ -10,6 +10,20 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-13
+
+### Added
+
+- **Kelsey Fargo now sells mining supplies** — his foreverwiki Store table
+  (Services: Vendor, Trainer, Quests) is implemented as a shop: Mining Pick
+  10c, Blacksmith Hammer 18c, Apprentice's Mining Pack 25c, all at the
+  global item costs. The Blacksmith Hammer is defined in Goldshire and
+  referenced cross-zone (same pattern as the Valley weapons vendors), so no
+  new item data was needed. His Mining trainer panel and quest 91745
+  ("Mining Consultant", turn-in to Kelsey — corroborated by foreverwiki's
+  quest page) are unchanged; the pick/pack overlap with Brother Danil is
+  faithful to Forever, where both NPCs are vendors.
+
 ## [0.23.0] - 2026-12-13
 
 ### Added

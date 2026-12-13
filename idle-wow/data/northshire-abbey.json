@@ -379,6 +379,11 @@
         91745
       ],
       "implemented": true,
+      "shop": [
+        "mining-pick",
+        "blacksmith-hammer",
+        "apprentices-mining-pack"
+      ],
       "trainsProfession": "mining"
     }
   ],

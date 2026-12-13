@@ -573,8 +573,8 @@ first rank is rank 2 at Lv 22), so the prototype keeps its invented 100c.
 - **Mining loop:** each `[Mine]` click is one swing — it rolls the node's
   loot table immediately and spends one of the node's 3 charges. Requirements
   (`Mechanics.canMine`): Mining learned, a **Mining Pick** in the pack, and
-  mining skill ≥ the node's `skillReq`. The pick (item, 10c at Brother Danil
-  or Norzsh) is not consumed.
+  mining skill ≥ the node's `skillReq`. The pick (item, 10c at Brother Danil,
+  Kelsey Fargo — v0.24.0 — or Norzsh) is not consumed.
 - **Depletion & respawn:** after the last charge the node depletes, sets a
   respawn timestamp (`readyAt = now + respawnSec×1000`, 120 s), and shows a
   live countdown in the location list. Once the timer passes, the node
@@ -1174,7 +1174,8 @@ Trainers: 198 Khelden Bremen (49.6, 39.4, `<Mage Trainer>` — mage skill shop),
 915 Jorik Kerridan (50.4, 40.0), 925 Brother Sammuel (50.2, 42.0), 247227
 Riley Peltskinner (47.0, 39.8), 247223 Nancy Songflower (52.4, 43.8),
 247226 Kelsey Fargo (47.2, 32.6, `<Junior Mining Trainer>` — teaches Mining,
-ends quest 91745).
+ends quest 91745; v0.24.0: also sells Mining Pick 10c, Blacksmith Hammer 18c,
+and Apprentice's Mining Pack 25c per his foreverwiki Store table).
 
 Vendors / repairers: 78 Janos Hammerknuckle (47.2, 41.8, weaponsmith +
 repair), 152 Brother Danil (47.4, 41.6, general supplies), 190 Dermot Johns
