@@ -41,9 +41,13 @@
     return parts.join(' ');
   }
 
-  // Faction data key -> display name ("stormwind" -> "Stormwind"). All WoW
-  // faction keys are single words, so capitalizing is enough (v0.16.0).
+  // Faction data key -> display name ("stormwind" -> "Stormwind"). Most
+  // keys are single words, so capitalizing is enough (v0.16.0); the Durotar
+  // tribe's real name is "Darkspear Trolls" (foreverwiki faction page), so
+  // it gets an explicit override (v0.25.0).
+  const FACTION_NAMES = { darkspear: 'Darkspear Trolls' };
   function factionName(key) {
+    if (FACTION_NAMES[key]) return FACTION_NAMES[key];
     return key.charAt(0).toUpperCase() + key.slice(1);
   }
 

@@ -222,10 +222,11 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
 - [ ] **Quest money = 0 everywhere** — foreverwiki shows "Money unknown"
    for every Valley quest; all 21 implemented quests carry `money: 0`
    (recorded as unverifiable rather than invented).
-- [ ] **"Darkspear" displays as "Darkspear"** — faction keys are
-   `orgrimmar`/`darkspear` and `factionName()` just capitalizes the key, so
-   the real faction name "Darkspear Trolls" shows as "Darkspear". Cosmetic;
-   fix with a faction display-name map when convenient.
+- [x] **"Darkspear" displays as "Darkspear Trolls"** — DONE in v0.25.0:
+   `factionName()` now consults a `FACTION_NAMES` override map before
+   falling back to capitalization; `darkspear` → "Darkspear Trolls"
+   (foreverwiki's faction page name). `orgrimmar`/`stormwind` capitalize
+   correctly, so they need no entry.
 - [x] **Valley mining nodes** — DONE in v0.22.0: Copper Vein (foreverwiki
    object 1731) added as `valley-copper-vein` (no skill minimum, 3 charges,
    120s respawn) with foreverwiki's loot table, and Norzsh (267328) now also

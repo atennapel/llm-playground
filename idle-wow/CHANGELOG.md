@@ -10,6 +10,16 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-13
+
+### Changed
+
+- **Faction display names** — `factionName()` now checks a `FACTION_NAMES`
+  override map before capitalizing the data key, so the Durotar tribe's
+  reputation shows as **"Darkspear Trolls"** (foreverwiki's faction-page
+  name) instead of "Darkspear" in the quest log and turn-in messages.
+  `orgrimmar` and `stormwind` capitalize correctly and need no entry.
+
 ## [0.24.0] - 2026-12-13
 
 ### Added
