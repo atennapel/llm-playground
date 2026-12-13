@@ -389,23 +389,37 @@ first rank is rank 2 at Lv 22), so the prototype keeps its invented 100c.
   (§5.7); level-ups refill it (§5.6). Spell costs live in `manaCost`
   (`useSkill` deducts them; skill buttons disable when short).
 
-- **Mage spells** (rank 1; damage ranges captured from the Wowhead Forever
-  spellbook pages — fixed rolls, no weapon scaling):
+- **Mage spells** (damage ranges captured from the Wowhead Forever
+  spellbook pages — fixed rolls, no weapon scaling). Rank 2 entries
+  (v0.18.0) come from the same pages; learning one retires its rank 1 via
+  the skill's `replaces` field:
 
 | Spell | Lv | Mana | Price | Effect |
 |---|---|---|---|---|
 | Fireball | 1 | 30 | free (starting) | 15–23 fire + burn 2/round ×5 |
+| Fireball R2 | 6 | 45 | 1s | 27–39 fire + burn 3/round ×6 |
 | Frost Armor | 1 | 60 | free (starting) | +30 armor for the battle |
+| Frost Armor R2 | 10 | 110 | 4s | +110 armor; attackers may be slowed 30% ×5 |
 | Frostbolt | 4 | 25 | 1s | 18–21 frost + slow 40% ×5 rounds |
+| Frostbolt R2 | 8 | 35 | 2s | 28–32 frost + slow 40% ×6 rounds |
 | Fire Blast | 6 | 40 | 1s | 27–35 fire, instant |
+| Fire Blast R2 | 14 | 75 | 9s | 57–69 fire, instant |
 | Arcane Missiles | 8 | 85 | 2s | channel 22–28 arcane ×3 rounds |
+| Arcane Missiles R2 | 16 | 140 | 15s | channel 35 arcane ×4 rounds |
 | Frost Nova | 10 | 55 | 4s | 21–24 frost + root ×5 rounds |
+| Frost Nova R2 | 26 | 85 | 50s | 35–38 frost + root ×8 rounds |
 
-  New session mechanics: `burnTicks` (Fireball DoT), `channelTicks`
+  All six rank-2 values (levels, mana, damage) were captured from the Wowhead
+  Forever spellbook change cards ("Forever · Rank 2" panels).
+
+  Session mechanics: `burnTicks` (Fireball DoT), `channelTicks`
   (Arcane Missiles per-round damage), `rootTicks` (rooted mobs skip their
   attack), `armorBonus` (Frost Armor stacks additively with equipped armor
-  inside the existing 30% mitigation cap). Tuition prices are the verified
-  Forever trainer costs (v0.14.1) — see `docs/TODO.md`.
+  inside the existing 30% mitigation cap), `frostSlowChance`/`frostSlowPct`
+  (Frost Armor R2 chilling proc — rolled when the mob lands a hit; reuses
+  the `slowPct` debuff, capped by `maxSlowReduction`). Rank-2 levels, mana
+  costs, and tuition prices were verified against the outof.games
+  "Mage Spells by Level in WoW Forever" guide (v0.18.0).
 
 - **Trainers:** an NPC with `trainsClass` matching the player's class shows a
   skill shop in its dialog: icon, name, level requirement, resource cost

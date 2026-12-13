@@ -154,15 +154,22 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   spell power entirely (mages auto-attack with the shared `weapon` slot and
   deal base damage even unarmed). No spell-power system yet. Verify the real
   scaling model.
-- [ ] **Mage follow-ups** — only rank 1 is implemented (the full 54-spell
-  Forever spellbook was captured; rank 2s are pending data work); Conjure
-  Water / Conjure Food rituals not implemented; drinks are **mages-only**
-  (`useDrink` refuses other classes — Classic may allow any class to drink
-  mana items; verify); all six spells are taught at the abbey regardless of
-  level-content zones (higher-level spell teachers come with later zones);
-  Frost Armor's +30 armor stacks additively with equipped armor inside the
-  existing 30% mitigation cap (implementation detail, value itself is
-  captured Forever data).
+- [x] **Mage rank 2 spells** — DONE in v0.18.0: all six rank-2 skills added
+  to Khelden Bremen's shop (`fireball-r2`, `frostbolt-r2`, `frost-armor-r2`,
+  `fire-blast-r2`, `arcane-missiles-r2`, `frost-nova-r2`). Levels, mana
+  costs, and tuition prices verified against the outof.games "Mage Spells by
+  Level in WoW Forever" guide (Fireball R2 1s @Lv6, Frostbolt R2 2s @Lv8,
+  Frost Armor R2 4s @Lv10, Fire Blast R2 9s @Lv14, Arcane Missiles R2 15s
+  @Lv16, Frost Nova R2 50s @Lv26); damage ranges from the Wowhead Forever
+  spellbook change cards. Learning a rank 2 retires its rank 1 via the new
+  `replaces` field (trainer shows "✓ Replaced by …"); Frost Armor R2 adds a
+  chilling proc (`frostSlowChance`/`frostSlowPct`, rolled on mob hits,
+  reuses the slow debuff). Remaining: Conjure Water / Conjure Food rituals
+  not implemented; drinks are **mages-only** (`useDrink` refuses other
+  classes — Classic may allow any class to drink mana items; verify); all
+  spells are taught at the abbey regardless of level-content zones (higher-
+  level spell teachers come with later zones); the full 54-spell Forever
+  spellbook is far from exhausted (ranks 3+, Polymorph, blink, etc.).
 
 ## Warrior tuition (v0.14.1)
 

@@ -122,7 +122,9 @@ window.Mechanics = (function () {
       rootTicks: 0,                               // Frost Nova root
       // buffs on the player
       shoutPct: 0, shoutTicks: 0,
-      armorBonus: 0                               // Frost Armor (v0.11.0)
+      armorBonus: 0,                             // Frost Armor (v0.11.0)
+      // Frost Armor Rank 2 (v0.18.0): chance the attacker gets chilled
+      frostSlowChance: 0, frostSlowPct: 0, frostSlowTicks: 0
     };
   }
 
@@ -251,6 +253,15 @@ window.Mechanics = (function () {
       const md = mobDamage(session, mob, player, rng);
       session.playerHp -= md;
       lines.push({ text: mob.name + ' strikes you for ' + md + '.', cls: 'log-bad' });
+      // Frost Armor Rank 2 (v0.18.0): the chilling frost may slow the attacker.
+      if (session.frostSlowChance > 0 && rng() < session.frostSlowChance) {
+        session.slowPct = Math.max(session.slowPct, session.frostSlowPct);
+        session.slowTicks = Math.max(session.slowTicks, session.frostSlowTicks);
+        lines.push({
+          text: 'The chilling frost slows ' + mob.name + '’s attacks!',
+          cls: 'log-good'
+        });
+      }
       // Equipped items may wear down from the blow.
       const worn = wearEquipped(player, rng, session.itemOf);
       worn.forEach(function (w) {
@@ -409,6 +420,12 @@ window.Mechanics = (function () {
       }
       case 'frostarmor':
         session.armorBonus = eff.armor;
+        if (eff.procSlowChance) {
+          // Rank 2 (v0.18.0): attackers may be chilled by the frost.
+          session.frostSlowChance = eff.procSlowChance;
+          session.frostSlowPct = eff.procSlowPct;
+          session.frostSlowTicks = eff.procSlowTicks;
+        }
         lines.push({
           text: 'Frost armor surrounds you (+' + eff.armor +
             ' armor for the duration of the battle).'

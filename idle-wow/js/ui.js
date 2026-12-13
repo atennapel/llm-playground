@@ -458,6 +458,13 @@
       .slice()
       .sort(function (a, b) { return a.reqLevel - b.reqLevel; });
 
+    // Rank upgrades (v0.18.0): learning a higher rank retires the lower one.
+    // Map retired rank-1 ids → the rank-2 skill that replaced them.
+    const superseded = {};
+    skills.forEach(function (sk) {
+      if (sk.replaces && p.skills.indexOf(sk.id) !== -1) superseded[sk.replaces] = sk;
+    });
+
     $('#npc-skill-list').innerHTML = skills.map(function (s) {
       const learned = p.skills.indexOf(s.id) !== -1;
       const cost = s.priceCopper > 0 ? fmtMoney(s.priceCopper) : 'Free';
@@ -466,6 +473,9 @@
       let action;
       if (learned) {
         action = '<span class="quest-done">✓ Learned</span>';
+      } else if (superseded[s.id]) {
+        action = '<span class="quest-done">✓ Replaced by ' +
+          esc(superseded[s.id].name) + '</span>';
       } else if (s.reqLevel > p.level) {
         action = '<span class="quest-locked">Requires level ' + s.reqLevel + '</span>';
       } else {
@@ -525,6 +535,12 @@
     if (p.money < s.priceCopper) return;
     p.money -= s.priceCopper;
     p.skills.push(s.id);
+    // Rank upgrades (v0.18.0): a skill with `replaces` retires the lower rank
+    // so the combat bar shows only the strongest version.
+    if (s.replaces) {
+      const i = p.skills.indexOf(s.replaces);
+      if (i !== -1) p.skills.splice(i, 1);
+    }
     log('Learned ' + s.name + '! (-' + fmtMoney(s.priceCopper) + ')', 'log-item');
     save();
     render();

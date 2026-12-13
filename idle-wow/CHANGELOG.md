@@ -10,6 +10,22 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-13
+
+### Added
+
+- **Mage rank 2 spells** — all six next ranks are now taught by Khelden
+  Bremen: Fireball R2 (Lv 6, 1s), Frostbolt R2 (Lv 8, 2s), Frost Armor R2
+  (Lv 10, 4s), Fire Blast R2 (Lv 14, 9s), Arcane Missiles R2 (Lv 16, 15s),
+  and Frost Nova R2 (Lv 26, 50s). Levels, mana costs, and tuition prices
+  verified against the outof.games "Mage Spells by Level in WoW Forever"
+  guide; damage ranges captured from the Wowhead Forever spellbook change
+  cards. Learning a rank 2 retires its rank 1 (new `replaces` skill field;
+  the trainer shows "✓ Replaced by …" and the combat bar drops the old
+  spell). Frost Armor R2 adds a chilling proc: attackers that land a hit
+  may be slowed 30% for 5 rounds (new `frostSlowChance`/`frostSlowPct`
+  session fields, reusing the existing slow debuff and its 50% cap).
+
 ## [0.17.0] - 2026-12-13
 
 ### Changed

@@ -2041,6 +2041,25 @@
       }
     },
     {
+      "id": "fireball-r2",
+      "name": "Fireball Rank 2",
+      "icon": "assets/icons/spell_fire_flamebolt.jpg",
+      "wowheadId": 143,
+      "class": "mage",
+      "reqLevel": 6,
+      "manaCost": 45,
+      "priceCopper": 100,
+      "desc": "Hurl a ball of fire at the enemy for 27\u201339 Fire damage. The flames keep burning for 3 damage per round for 6 rounds.",
+      "effect": {
+        "type": "fireball",
+        "dmgMin": 27,
+        "dmgMax": 39,
+        "burnPerTick": 3,
+        "burnTicks": 6
+      },
+      "replaces": "fireball"
+    },
+    {
       "id": "frost-armor",
       "name": "Frost Armor",
       "icon": "assets/icons/spell_frost_frostarmor02.jpg",
@@ -2054,6 +2073,25 @@
         "type": "frostarmor",
         "armor": 30
       }
+    },
+    {
+      "id": "frost-armor-r2",
+      "name": "Frost Armor Rank 2",
+      "icon": "assets/icons/spell_frost_frostarmor02.jpg",
+      "wowheadId": 7300,
+      "class": "mage",
+      "reqLevel": 10,
+      "manaCost": 110,
+      "priceCopper": 400,
+      "desc": "Encase yourself in chilling frost, gaining +110 armor for the duration of the battle. Enemies that strike you may be chilled, slowing their attacks by 30% for 5 rounds.",
+      "effect": {
+        "type": "frostarmor",
+        "armor": 110,
+        "procSlowChance": 0.3,
+        "procSlowPct": 0.3,
+        "procSlowTicks": 5
+      },
+      "replaces": "frost-armor"
     },
     {
       "id": "frostbolt",
@@ -2074,6 +2112,25 @@
       }
     },
     {
+      "id": "frostbolt-r2",
+      "name": "Frostbolt Rank 2",
+      "icon": "assets/icons/spell_frost_frostbolt02.jpg",
+      "wowheadId": 205,
+      "class": "mage",
+      "reqLevel": 8,
+      "manaCost": 35,
+      "priceCopper": 200,
+      "desc": "Hurl a bolt of frost at the enemy for 28\u201332 Frost damage, slowing their attacks by 40% for 6 rounds.",
+      "effect": {
+        "type": "frostbolt",
+        "dmgMin": 28,
+        "dmgMax": 32,
+        "slowPct": 0.4,
+        "ticks": 6
+      },
+      "replaces": "frostbolt"
+    },
+    {
       "id": "fire-blast",
       "name": "Fire Blast",
       "icon": "assets/icons/spell_fire_fireball.jpg",
@@ -2088,6 +2145,23 @@
         "dmgMin": 27,
         "dmgMax": 35
       }
+    },
+    {
+      "id": "fire-blast-r2",
+      "name": "Fire Blast Rank 2",
+      "icon": "assets/icons/spell_fire_fireball.jpg",
+      "wowheadId": 2137,
+      "class": "mage",
+      "reqLevel": 14,
+      "manaCost": 75,
+      "priceCopper": 900,
+      "desc": "A sudden blast of flame that deals 57\u201369 Fire damage instantly.",
+      "effect": {
+        "type": "fireblast",
+        "dmgMin": 57,
+        "dmgMax": 69
+      },
+      "replaces": "fire-blast"
     },
     {
       "id": "arcane-missiles",
@@ -2107,6 +2181,24 @@
       }
     },
     {
+      "id": "arcane-missiles-r2",
+      "name": "Arcane Missiles Rank 2",
+      "icon": "assets/icons/spell_nature_starfall.jpg",
+      "wowheadId": 5144,
+      "class": "mage",
+      "reqLevel": 16,
+      "manaCost": 140,
+      "priceCopper": 1500,
+      "desc": "Launch a volley of arcane missiles that strike for 35 Arcane damage per round for 4 rounds.",
+      "effect": {
+        "type": "arcane-missiles",
+        "dmgMin": 35,
+        "dmgMax": 35,
+        "ticks": 4
+      },
+      "replaces": "arcane-missiles"
+    },
+    {
       "id": "frost-nova",
       "name": "Frost Nova",
       "icon": "assets/icons/spell_frost_frostnova.jpg",
@@ -2122,6 +2214,24 @@
         "dmgMax": 24,
         "rootTicks": 5
       }
+    },
+    {
+      "id": "frost-nova-r2",
+      "name": "Frost Nova Rank 2",
+      "icon": "assets/icons/spell_frost_frostnova.jpg",
+      "wowheadId": 865,
+      "class": "mage",
+      "reqLevel": 26,
+      "manaCost": 85,
+      "priceCopper": 5000,
+      "desc": "Burst frost in all directions, dealing 35\u201338 Frost damage and rooting the enemy in place for 8 rounds.",
+      "effect": {
+        "type": "frostnova",
+        "dmgMin": 35,
+        "dmgMax": 38,
+        "rootTicks": 8
+      },
+      "replaces": "frost-nova"
     }
   ],
   "professions": [
