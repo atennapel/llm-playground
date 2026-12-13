@@ -10,6 +10,29 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-13
+
+### Added
+
+- **Valley of Trials mining** — the Orc starting zone gets its first ore
+  deposit: Copper Vein (foreverwiki object 1731, `valley-copper-vein`,
+  no skill minimum, 3 charges, 120s respawn) with foreverwiki's loot table
+  (Copper Ore always; Rough Stone 44% for 1–2; Malachite, Tigerseye, and
+  Shadowgem 1% each). Pyrite and Blood Shard are skipped — foreverwiki
+  lists their rates as "not yet measured" (TODO.md). Note: foreverwiki
+  labels this table "Classic data" (original 1.12 values) and it differs
+  from the Wowhead-sourced Abbey table; both are kept as-sourced.
+- **Norzsh sells mining tools** — the Junior Mining Trainer (267328) also
+  stocks Mining Pick (10c), Blacksmith Hammer (18c), and Apprentice's
+  Mining Pack (25c), foreverwiki single-unit prices, all previously
+  defined items (cross-file shop references). Orc characters can now
+  acquire a Mining Pick in the Valley.
+
+### Changed
+
+- Mining profession desc generalized ("around Northshire" → "mineral
+  deposits") now that deposits exist in two zones.
+
 ## [0.21.0] - 2026-12-13
 
 ### Added

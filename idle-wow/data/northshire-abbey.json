@@ -2257,7 +2257,7 @@
       "icon": "assets/icons/inv_pick_02.jpg",
       "learnCost": 0,
       "skillCap": 15,
-      "desc": "Extract ore from deposits around Northshire. Each depleted vein raises your mining skill."
+      "desc": "Extract ore from mineral deposits. Each depleted vein raises your mining skill."
     }
   ],
   "nodes": [

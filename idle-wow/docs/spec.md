@@ -70,7 +70,8 @@ CSS animations; ticks still run).
   room for these later.
 - Further locations/zones beyond the three (the Northshire Valley exit stays
   locked; no data for it yet; the Valley of Trials' Razor Hill exit stays
-  locked; the Valley's nodes and vendor wares are deferred).
+  locked; the Valley's vendor wares are deferred — its mining node shipped
+  in v0.22.0).
 - Spirit healing services, auction house, bag slots, item quality tiers, set
   bonuses, enchantments. Item "use" effects exist for profession books
   (§5.12), food, and mana drinks (§5.7). Class trainers are implemented for
@@ -158,7 +159,7 @@ kobolds and wolves roam, consistent with the quests (given at the abbey,
 completed in the valley). Goldshire is the town south of the Abbey; travel
 between the two is free (§5.8).
 
-### 4.3 Valley of Trials (`valley-of-trials`) — v0.20.0, quests v0.21.0
+### 4.3 Valley of Trials (`valley-of-trials`) — v0.20.0, quests v0.21.0, mining v0.22.0
 
 The Orc starting zone (Durotar, `wowheadZoneId: 14`; data from foreverwiki —
 see §3). The quest chain landed in v0.21.0:
@@ -173,7 +174,9 @@ see §3). The quest chain landed in v0.21.0:
   Kaltunk 1, Ruzan 2), 3 carry deferred skeleton ids but stay inert (Galgar,
   Canaga, Thazz'ril); the 7 class trainers (Frang, Jen'shan, Rwag, Nartok,
   Shikrik, Ken'jai, Mai'ah) are turn-in-only for the tablet/parchment
-  quests, plus mining trainer Norzsh, repairers/vendors Kzan Thornslash,
+  quests, plus mining trainer Norzsh (v0.22.0: also sells Mining Pick,
+  Blacksmith Hammer, and Apprentice's Mining Pack — foreverwiki single
+  prices), repairers/vendors Kzan Thornslash,
   Huklah, Rarc (repairs work; shop arrays empty — foreverwiki's pack
   pricing doesn't fit the shop schema, see TODO.md), and flavor vendors
   (Duokna, Zlagk) and inert NPCs,
@@ -186,7 +189,12 @@ see §3). The quest chain landed in v0.21.0:
   (parts 1–2), Vile Familiars (792 + Ruzan's parts 1–2), Your Place In The
   World, and 12 tablet/parchment delivery quests from Gornek to the class
   trainers (approximated as talk objectives — see TODO.md),
-- **no nodes yet** (`nodes: []`), **exits**: Razor Hill (locked) — the
+- **1 mining node** (v0.22.0): Copper Vein (foreverwiki object 1731, no
+  skill minimum, key `valley-copper-vein`) with foreverwiki's loot table —
+  Copper Ore always, Rough Stone 44% (1–2), Malachite/Tigerseye/Shadowgem
+  1% each (foreverwiki labels these "Classic data"; Pyrite/Blood Shard
+  rates are unmeasured and skipped — see TODO.md),
+- **exits**: Razor Hill (locked) — the
   Valley is currently a dead-end start zone; no exit links it to Elwynn,
 - picture: crop of foreverwiki's Durotar zone map.
 
@@ -540,15 +548,19 @@ first rank is rank 2 at Lv 22), so the prototype keeps its invented 100c.
   in its dialog (independent of the player's class). Kelsey Fargo, the
   `<Junior Mining Trainer>` (NPC 247226), teaches Mining for free. Learning
   deducts `learnCost` (0 = free) and sets the skill to 0.
-- **Ore deposits** (`nodes[]`): Poor Copper Vein (object 562111, no skill
-  minimum) and Copper Vein (object 1731, Mining 1+), both with real Wowhead
-  Forever loot tables (Copper Ore 96%; Rough Stone 43%/92%; rare gems from
-  the Copper Vein: Pyrite 3%, Malachite/Shadowgem/Tigerseye 1.1% each).
+- **Ore deposits** (`nodes[]`): in Northshire Abbey — Poor Copper Vein
+  (object 562111, Mining 1+) and Copper Vein (object 1731, Mining 1+), both
+  with Wowhead-sourced loot tables (Copper Ore 96%; Rough Stone 43%/92%;
+  rare gems from the Copper Vein: Pyrite 3%, Malachite/Shadowgem/Tigerseye
+  1.1% each); in the Valley of Trials (v0.22.0) — `valley-copper-vein`
+  (object 1731, no skill minimum) with foreverwiki's table (Copper Ore always;
+  Rough Stone 44% 1–2; Malachite/Tigerseye/Shadowgem 1% each). Distinct
+  keys keep the tables and depletion state per-zone.
 - **Mining loop:** each `[Mine]` click is one swing — it rolls the node's
   loot table immediately and spends one of the node's 3 charges. Requirements
   (`Mechanics.canMine`): Mining learned, a **Mining Pick** in the pack, and
-  mining skill ≥ the node's `skillReq`. The pick (item, 10c at Brother Danil)
-  is not consumed.
+  mining skill ≥ the node's `skillReq`. The pick (item, 10c at Brother Danil
+  or Norzsh) is not consumed.
 - **Depletion & respawn:** after the last charge the node depletes, sets a
   respawn timestamp (`readyAt = now + respawnSec×1000`, 120 s), and shows a
   live countdown in the location list. Once the timer passes, the node
@@ -581,8 +593,8 @@ Static data lives in **one JSON file per location**:
 - `data/goldshire.json` — location content only (`location`, `npcs`, `mobs`,
   `items`, `quests`, `nodes`); no globals.
 - `data/valley-of-trials.json` — location content only, same shape as
-  Goldshire's (v0.20.0); `source` points at foreverwiki, `quests: []` and
-  `nodes: []` for now (deferred — see TODO.md).
+  Goldshire's (v0.20.0); `source` points at foreverwiki; quests landed in
+  v0.21.0 and one mining node in v0.22.0.
 
 `js/data.js` fetches all files at startup, tags every per-location entry with
 its source `location` id, and merges everything into one flat dataset. The UI
@@ -782,7 +794,7 @@ Effect types understood by `mechanics.useSkill`: `heroic-strike`, `buff`
   "icon": "assets/icons/inv_pick_02.jpg",
   "learnCost": 0,                // copper; 0 = free
   "skillCap": 15,                // max skill (books and node depletion respect it)
-  "desc": "Extract ore from deposits around Northshire. …"
+  "desc": "Extract ore from mineral deposits. …"
 }
 
 // nodes[]  (ore deposits in the location)
@@ -977,7 +989,7 @@ is shown as well (any class — e.g. Kelsey Fargo, Junior Mining Trainer):
 
 ```
 | Professions:                                                       |
-| • [icon] Mining — Extract ore from deposits around Northshire.     |
+| • [icon] Mining — Extract ore from mineral deposits.                |
 |   [Learn Mining — Free]     (or: ✓ Learned — skill 2/15)           |
 ```
 

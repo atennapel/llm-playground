@@ -134,8 +134,8 @@ feedback / UI & bug tasks are tracked in the **Player feedback** section below.
    Ruzan flipped to `implemented: true`; the 7 class trainers are
    turn-in-only for the tablet quests. Tablet/parchment quests are
    approximated as plain talk objectives (no accept-grants-item support —
-   see the Valley section below). Also still deferred: valley mining
-   nodes/forage, vendor wares (see section below).
+   see the Valley section below). Valley mining shipped in v0.22.0 (next
+   item); vendor wares remain deferred (see section below).
 - [ ] **Decide player death handling** — there is no death system yet: at
    0 HP a fight ends in `defeat` and the player survives at 25% max HP
    (`CONFIG.defeatHpFrac`), `stats.defeats` increments, and they stay where
@@ -226,8 +226,11 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
    `orgrimmar`/`darkspear` and `factionName()` just capitalizes the key, so
    the real faction name "Darkspear Trolls" shows as "Darkspear". Cosmetic;
    fix with a faction display-name map when convenient.
-- [ ] **Nodes/forage deferred** — `nodes: []` (no Copper Vein equivalents
-   verified yet in the Valley box).
+- [x] **Valley mining nodes** — DONE in v0.22.0: Copper Vein (foreverwiki
+   object 1731) added as `valley-copper-vein` (no skill minimum, 3 charges,
+   120s respawn) with foreverwiki's loot table, and Norzsh (267328) now also
+   sells Mining Pick / Blacksmith Hammer / Apprentice's Mining Pack, so the
+   pick is obtainable in-Valley. Caveats in the Valley mining section below.
 - [ ] **Vendor wares deferred** — Kzan Thornslash / Huklah / Rarc are typed
    `"vendor"` + `repairs: true` + `implemented: true` (repairs work); their
    shop arrays are empty because foreverwiki lists **pack pricing** ("25c
@@ -414,6 +417,52 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
   Copper Ore 96%, Rough Stone 92%). From wowhead.com/forever object pages.
 - [x] Ore/gem sell prices for Copper Ore (5c), Rough Stone (2c), Pyrite (1c)
   — real, from item pages.
+
+## Valley mining (v0.22.0)
+
+- [x] **Valley Copper Vein loot table** — foreverwiki's object 1731 table
+  (Copper Ore 1 always; Rough Stone 44% 1–2; Malachite/Tigerseye/Shadowgem
+  1% each). Caveat: foreverwiki labels these rows "Classic data" and notes
+  "Some numbers here are original Classic (1.12) values … nobody has
+  measured them in Forever yet". This differs from the Abbey's `copper-vein`
+  entry (v0.6.0), which is Wowhead-sourced (Copper 96%, Rough Stone 43%,
+  Pyrite 3%, gems 1.1% each — see the Mining section above). Both are kept
+  as-sourced: the Valley follows the foreverwiki-first rule, and the Abbey
+  table stays until a measured Forever source is found.
+- [ ] **Pyrite & Blood Shard skipped in the Valley table** — foreverwiki
+  lists both as "Rate not yet measured". Add when measured. (Blood Shard
+  also has no item definition anywhere yet; Pyrite's definition exists from
+  the Abbey table.)
+- [x] **Valley node key = `valley-copper-vein`** (distinct from the Abbey's
+  `copper-vein`) — `nodeByKey` resolves the first match, so reusing the key
+  would make Valley swings roll the Abbey's Wowhead-sourced table and share
+  depletion state across zones. Distinct key = foreverwiki table +
+  independent per-zone state. Both entries carry wowheadId 1731 (same
+  foreverwiki object); nodes have no uniqueness validation.
+- [x] **Valley node skillReq = 0** (design decision) — foreverwiki's object
+  page publishes no skill value (its "Skill needed to gather" row is an
+  empty source legend; the "Mining 1" claim in the Mining section above is
+  an unverified third-party guide). A skill-0 entry point is required in
+  the Valley: mining skill only rises via node depletion (+1) or the
+  *Mining for Dummies* book (+2, quest 91743 — Abbey-only, unreachable for
+  Orcs since the Valley is a dead-end start zone). Note: since v0.17.0 the
+  Abbey's two veins are both skillReq 1, so Abbey mining is book-gated —
+  playable (Rascally Rodents is implemented) but a rougher entry than
+  v0.6.0's Poor Copper Vein (skillReq 0). The Valley vein keeps the v0.6.0
+  entry-point behavior.
+- [ ] **Node has no coordinates** — foreverwiki's Durotar wikimap lists 48
+  Copper Vein spawn points, but the node schema carries no positions; the
+  Valley vein is one abstract entry in the Ore Deposits list.
+- [x] **Norzsh sells mining tools** — foreverwiki lists Norzsh (267328) as
+  Vendor+Trainer with Mining Pick 10c, Blacksmith Hammer 18c, Apprentice's
+  Mining Pack 25c (all single-unit prices — no pack pricing, so the shop
+  schema fits). The item definitions already existed globally (pick + pack
+  in Abbey, hammer in Goldshire); cross-file shop references follow the
+  Goldshire↔Abbey water precedent. This makes the pick obtainable
+  in-Valley for orc characters (10c of mob/quest money). Duokna/Zlagk
+  wares remain deferred (pack pricing — Valley section above).
+- [x] **Mining profession desc generalized** — "around Northshire" removed
+  (deposits now exist in two zones).
 
 ## Profession books (v0.7.0)
 
