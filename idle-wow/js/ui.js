@@ -113,7 +113,8 @@
     const hpFrac = Math.max(0, Math.min(1, p.hp / maxHp));
     $('#hdr-hp-fill').style.width = (hpFrac * 100) + '%';
     setMeterAria($('#hdr-hp'), p.hp, maxHp);
-    let hpText = p.hp + '/' + maxHp;
+    // Label after the numbers (v0.12.1); buff suffix stays last.
+    let hpText = p.hp + '/' + maxHp + ' HP';
     if (p.feed) hpText += ' (+' + (Math.round(p.feed.perSec * 10) / 10) + '/s)';
     $('#hdr-hp').textContent = hpText;
     // Mana bar (v0.11.0 readout, v0.12.0 bar): mages only.
@@ -123,7 +124,7 @@
       const manaFrac = Math.max(0, Math.min(1, (p.mana || 0) / manaMax));
       $('#hdr-mana-fill').style.width = (manaFrac * 100) + '%';
       setMeterAria($('#hdr-mana'), p.mana || 0, manaMax);
-      let manaText = (p.mana || 0) + '/' + manaMax;
+      let manaText = (p.mana || 0) + '/' + manaMax + ' Mana';
       if (p.drink) manaText += ' (+' + (Math.round(p.drink.perSec * 10) / 10) + '/s)';
       $('#hdr-mana').textContent = manaText;
       manaBar.classList.remove('hidden');
@@ -134,7 +135,7 @@
     const xpFrac = Math.max(0, Math.min(1, p.xp / xpNeed));
     $('#hdr-xp-fill').style.width = (xpFrac * 100) + '%';
     setMeterAria($('#hdr-xp'), p.xp, xpNeed);
-    $('#hdr-xp').textContent = p.xp + '/' + xpNeed;
+    $('#hdr-xp').textContent = p.xp + '/' + xpNeed + ' XP';
     $('#hdr-money').textContent = fmtMoney(p.money);
   }
 

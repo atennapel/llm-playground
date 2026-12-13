@@ -10,6 +10,15 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-13
+
+### Changed
+
+- **Header bar order and labels.** The XP bar now sits **above** the HP bar
+  (mana stays at the bottom), and the bar readouts put the label **after**
+  the numbers: `x/y XP`, `x/y HP`, `x/y Mana` (buff suffixes like
+  `(+N/s)` remain last).
+
 ## [0.12.0] - 2026-12-13
 
 ### Changed
