@@ -1657,12 +1657,13 @@
         '</button>';
     }).join('');
 
-    // Race cards. No icon: the item-icon CDN has no race portraits, so
-    // these render text-only (see docs/TODO.md).
+    // Race cards with race portraits (retail character-creation icons;
+    // sourcing note in docs/TODO.md).
     $('#create-races').innerHTML = (DATA.races || []).map(function (r) {
       const sel = pickedRace === r.id;
       return '<button type="button" class="class-card' + (sel ? ' selected' : '') +
         '" data-action="pickerace" data-race="' + esc(r.id) + '">' +
+        iconImg(r.icon, r.name, 'icon-race') + ' ' +
         '<span class="quest-name">' + esc(r.name) + '</span><br>' +
         '<span class="quest-summary">' + esc(r.description) + '</span>' +
         '</button>';

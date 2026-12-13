@@ -10,6 +10,19 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-13
+
+### Added
+
+- **Race icons on the character creation screen** — race picker cards now
+   show the real race portraits in front of the race name. Foreverwiki
+   carries no race pages (verified 2026-12-13) and Wowhead scraping is
+   blocked, so the source is **warcraft.wiki.gg**: the retail
+   character-creation race-select icons `Ui-charactercreate-races
+   <race>-male.png` (64×64 PNG), pulled via the wiki's file API and stored
+   as `assets/icons/raceicon_<race>.png` — the first non-item icon assets
+   in the repo. Sourcing details in `docs/TODO.md`.
+
 ## [0.30.0] - 2026-12-13
 
 ### Added

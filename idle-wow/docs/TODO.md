@@ -148,11 +148,19 @@ feedback / UI & bug tasks are tracked in the **Player feedback** section below.
    the zone data for now — see the Valley section below), corpse retrieval,
    durability loss. Interacts with the Recovery & food section below and any
    future graveyard/release mechanics.
-- [ ] **Race icons on the character creation screen** — the race picker cards
-   are text-only (no race icon exists in the item-icon CDN — see the race-
-   selection item above). Add small race icons in front of the race names;
-   source them (e.g. wowhead/wowdb race icons or foreverwiki race pages) and
-   render them on the creation cards.
+- [x] **Race icons on the character creation screen** — DONE in v0.31.0:
+   race cards show the real race portraits in front of the race name.
+   Foreverwiki carries no race pages (verified 2026-12-13: `/w/Orc/`,
+   `/w/Race/Orc/`, `/w/Races/` etc. all 404) and Wowhead scraping is
+   blocked, so the source is **warcraft.wiki.gg** — the retail
+   character-creation race-select icons `Ui-charactercreate-races
+   <race>-male.png` (64×64 RGBA PNG), located via the wiki's allimages
+   API and stored as `assets/icons/raceicon_<race>.png` (the wiki's HTML
+   pages sit behind a Cloudflare challenge, but `/images/` file URLs and
+   `api.php` are open). Caveats: the **male** portrait is used for both
+   genders; the images were verified by pixel analysis (orc = dark
+   greenish, human = light warm) but not eyeballed — the implementing
+   agent cannot view images.
 - [ ] **Images for mobs, NPCs, and resource nodes** — the Creatures/People
    lists and the mining nodes are text-only (icons exist only for classes,
    skills, professions, and items today). Portraits would be nice, but the
