@@ -9,14 +9,13 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
 
 ## Player feedback (2026-12-13)
 
-- [ ] **WoW-style level / HP / XP header** (merged with "Move utility buttons
-  to the top" — one header restyle) — the current "Lv X HP x/y XP x/y"
-  text line is not visible enough. Redesign the top of the screen:
-  - the level inside of a circle, placed before (horizontally) the two bars;
-  - HP as a **red bar** at the top, covering almost the entire screen width;
-  - XP as a **purple bar** below it;
-  - style both like WoW's unit frame bars;
-  - move the Quest Log / Inventory utility buttons up into the header area.
+- [x] **WoW-style level / HP / XP header** (merged with "Move utility buttons
+  to the top" — one header restyle) — DONE in v0.12.0: level inside a
+  circle before the bars; HP red bar on top, XP purple bar below (both
+  WoW-style unit frame bars with overlaid numbers); mana got a matching
+  blue bar for mages (hidden for warriors); Quest Log / Inventory / Reset
+  moved up into the header top row (the location action bar now only shows
+  exits).
 - [x] **Bug: quest items are not removed on quest completion** — DONE in
   v0.11.1: `completeQuest` removes exactly the required count of each
   collect objective via `Mechanics.removeItems` (logs "You hand over N ×

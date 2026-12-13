@@ -151,8 +151,12 @@ between the two is free (§5.8).
 
 The main screen shows:
 
-- Player status bar: level, HP (with a `(+N/s)` suffix while a food buff is
-  active), XP (current/needed), money.
+- Player status frame (v0.12.0): the level inside a circle, then two
+  WoW-style unit frame bars — HP (red, with a `(+N/s)` suffix while a food
+  buff is active) on top and XP (purple, current/needed) below; mages also
+  get a mana bar (blue, hidden for warriors). The header top row carries the
+  title, player line, location, money, and the Quest Log / Inventory / Reset
+  buttons.
 - Location name + flavor description.
 - **People** list: every friendly NPC with a `[Talk]` button.
 - **Creatures** list: sorted by level, with level range, health, and a
@@ -284,15 +288,15 @@ The prototype has no death penalty beyond the 25% HP retreat rule, and no
   ticks at `hp / sec` whole HP via a fractional accumulator, stacks with
   passive regen, and is capped at max HP. Its expiry is an absolute timestamp
   (`until`), so it survives reloads: an expired buff pays out its remainder on
-  the next tick and logs "You finish your meal." While feeding, the header
-  shows `HP x/y (+N/s)`.
+  the next tick and logs "You finish your meal." While feeding, the HP bar
+  shows `x/y (+N/s)`.
 - **Drinks (v0.11.0)**: `{ mana, sec }` effects work exactly like food — a
   mana-over-time buff (`Mechanics.useDrink`), but **mages only** (other
   classes are refused: "only mages can drink for mana"). Refused at full
   mana; a second drink replaces the first; ticks whole mana via a fractional
   accumulator, caps at max, and survives reloads via the same absolute-`until`
   scheme as `player.feed` (stored as `player.drink`). While drinking, the
-  header shows `Mana x/y (+N/s)`.
+  mana bar shows `x/y (+N/s)`.
 
 ### 5.8 Exits and travel
 
@@ -351,7 +355,7 @@ choosing. Existing saves without a `race` are migrated to `'human'`.
 | Demoralizing Shout | 14 | 10 | 150c | −3 mob damage, debuff |
 
 - **Mana (mages, v0.11.0)**: pool = `100 + 10×(level−1)`
-  (`Mechanics.maxMana`), shown in the header (`Mana x/y`; hidden for
+  (`Mechanics.maxMana`), shown as a blue bar under the XP bar (hidden for
   non-mages). Fights start at full mana; mana does **not** regenerate in
   combat; out of combat it regens `max(1, 1% of max mana)`/s alongside HP
   (§5.7); level-ups refill it (§5.6). Spell costs live in `manaCost`

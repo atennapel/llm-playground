@@ -107,23 +107,42 @@
       playerEl.classList.add('hidden');
     }
     $('#hdr-location').textContent = '— ' + currentLocation().name;
-    $('#hdr-level').textContent = 'Lv ' + p.level;
+    // Player frame (v0.12.0): level circle + HP / XP / mana unit-frame bars.
+    $('#hdr-level').textContent = p.level;
     const maxHp = Mechanics.maxHp(p.level);
-    let hpText = 'HP ' + p.hp + '/' + maxHp;
+    const hpFrac = Math.max(0, Math.min(1, p.hp / maxHp));
+    $('#hdr-hp-fill').style.width = (hpFrac * 100) + '%';
+    setMeterAria($('#hdr-hp'), p.hp, maxHp);
+    let hpText = p.hp + '/' + maxHp;
     if (p.feed) hpText += ' (+' + (Math.round(p.feed.perSec * 10) / 10) + '/s)';
     $('#hdr-hp').textContent = hpText;
-    // Mana readout (v0.11.0): mages only.
-    const manaEl = $('#hdr-mana');
-    if (Mechanics.manaMax(p) > 0) {
-      let manaText = 'Mana ' + (p.mana || 0) + '/' + Mechanics.manaMax(p);
+    // Mana bar (v0.11.0 readout, v0.12.0 bar): mages only.
+    const manaBar = $('#hdr-mana-bar');
+    const manaMax = Mechanics.manaMax(p);
+    if (manaMax > 0) {
+      const manaFrac = Math.max(0, Math.min(1, (p.mana || 0) / manaMax));
+      $('#hdr-mana-fill').style.width = (manaFrac * 100) + '%';
+      setMeterAria($('#hdr-mana'), p.mana || 0, manaMax);
+      let manaText = (p.mana || 0) + '/' + manaMax;
       if (p.drink) manaText += ' (+' + (Math.round(p.drink.perSec * 10) / 10) + '/s)';
-      manaEl.textContent = manaText;
-      manaEl.classList.remove('hidden');
+      $('#hdr-mana').textContent = manaText;
+      manaBar.classList.remove('hidden');
     } else {
-      manaEl.classList.add('hidden');
+      manaBar.classList.add('hidden');
     }
-    $('#hdr-xp').textContent = 'XP ' + p.xp + '/' + Mechanics.xpNeeded(p.level);
+    const xpNeed = Mechanics.xpNeeded(p.level);
+    const xpFrac = Math.max(0, Math.min(1, p.xp / xpNeed));
+    $('#hdr-xp-fill').style.width = (xpFrac * 100) + '%';
+    setMeterAria($('#hdr-xp'), p.xp, xpNeed);
+    $('#hdr-xp').textContent = p.xp + '/' + xpNeed;
     $('#hdr-money').textContent = fmtMoney(p.money);
+  }
+
+  // Keep role="meter" values in sync (the bar div wraps the text span).
+  function setMeterAria(textEl, value, max) {
+    const bar = textEl.parentElement;
+    bar.setAttribute('aria-valuenow', value);
+    bar.setAttribute('aria-valuemax', max);
   }
 
   function showView(name) {

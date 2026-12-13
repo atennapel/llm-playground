@@ -10,6 +10,24 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-13
+
+### Changed
+
+- **WoW-style player frame header (feedback #1 + #4, merged).** The old
+  "Lv X HP x/y XP x/y" text line is replaced by a proper unit-frame-style
+  header row:
+  - the **level inside a circle**, placed before the bars;
+  - **HP as a red bar** on top, spanning almost the full screen width
+    (WoW-style gradient fill, inset border, overlaid `x/y` numbers);
+  - **XP as a purple bar** below it;
+  - mages additionally get a **blue mana bar** (hidden for warriors),
+    replacing the old `Mana x/y` text readout;
+  - bars carry `role="meter"` ARIA values and animate their fill width
+    (disabled under `prefers-reduced-motion`).
+- **Quest Log / Inventory moved into the header** top row (next to money
+  and Reset); the location view's action bar now only shows exits.
+
 ## [0.11.1] - 2026-12-13
 
 ### Fixed
