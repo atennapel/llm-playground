@@ -14,7 +14,8 @@ window.GameData = (function () {
   const FILES = [
     'data/northshire-abbey.json',
     'data/goldshire.json',
-    'data/valley-of-trials.json'
+    'data/valley-of-trials.json',
+    'data/senjin-village.json'
   ];
 
   async function fetchJson(path) {

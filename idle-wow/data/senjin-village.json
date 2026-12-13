@@ -1,0 +1,663 @@
+{
+  "version": 6,
+  "source": "https://www.foreverwiki.net/w/Durotar/",
+  "location": {
+    "id": "senjin-village",
+    "name": "Sen'jin Village",
+    "zone": "Durotar",
+    "wowheadZoneId": 14,
+    "description": "Home of the Darkspear trolls on Durotar's southern shore. Longhouses crowd the beach, raptors stomp in the pens, and the sea provides \u2014 for those who know where to look.",
+    "picture": "assets/senjin-village.jpg",
+    "pictureCaption": "Sen'jin Village, Durotar \u2014 zone map (foreverwiki)",
+    "exits": [
+      {
+        "to": "valley-of-trials",
+        "name": "Valley of Trials",
+        "unlocked": true
+      }
+    ]
+  },
+  "npcs": [
+    {
+      "wowheadId": 3188,
+      "name": "Master Gadrin",
+      "title": "Quest Giver",
+      "type": "questgiver",
+      "coords": [
+        56.0,
+        74.7
+      ],
+      "dialogue": "So the Valley sends an orc to visit us. Well met \u2014 Sen'jin shares its fires with friends, and the Darkspear do not forget kindness.",
+      "questIds": [],
+      "implemented": true
+    },
+    {
+      "wowheadId": 3304,
+      "name": "Master Vornal",
+      "title": "Quest Giver",
+      "type": "questgiver",
+      "coords": [
+        55.9,
+        74.4
+      ],
+      "dialogue": "A village runs on small solutions, orc. Bring me eyes and mucus, and I will show you what glue can do.",
+      "questIds": [
+        818
+      ],
+      "implemented": true
+    },
+    {
+      "wowheadId": 3194,
+      "name": "Vel'rin Fang",
+      "title": "Quest Giver",
+      "type": "questgiver",
+      "coords": [
+        56.0,
+        73.9
+      ],
+      "dialogue": "Durotar's tigers are swift, but a troll's hide is swifter. Bring me fur, orc \u2014 the blankets will not weave themselves.",
+      "questIds": [
+        817
+      ],
+      "implemented": true
+    },
+    {
+      "wowheadId": 7953,
+      "name": "Xar'Ti",
+      "title": "Raptor Riding Trainer",
+      "type": "trainer",
+      "coords": [
+        55.3,
+        75.5
+      ],
+      "dialogue": "The raptors of Durotar are as swift as the wind. Learn to ride one and death itself will struggle to keep up.",
+      "questIds": [],
+      "implemented": false
+    },
+    {
+      "wowheadId": 6786,
+      "name": "Ukor",
+      "title": "Quest Giver",
+      "type": "questgiver",
+      "coords": [
+        52.1,
+        68.3
+      ],
+      "dialogue": "Durotar is wide, orc. Walk her paths with respect and she will not swallow you whole.",
+      "questIds": [],
+      "implemented": false
+    },
+    {
+      "wowheadId": 3140,
+      "name": "Lar Prowltusk",
+      "title": "Quest Giver",
+      "type": "questgiver",
+      "coords": [
+        54.4,
+        74.4
+      ],
+      "dialogue": "Sen'jin's eyes are always open, orc. The sea watches too \u2014 keep the makrura off our shores.",
+      "questIds": [],
+      "implemented": false
+    },
+    {
+      "wowheadId": 11814,
+      "name": "Kali Remik",
+      "title": "Quest Giver",
+      "type": "questgiver",
+      "coords": [
+        56.1,
+        74.2
+      ],
+      "dialogue": "Another face in Sen'jin. The trolls accept whatever the tide brings \u2014 just leave the blade at home.",
+      "questIds": [],
+      "implemented": false
+    },
+    {
+      "wowheadId": 266881,
+      "name": "Pa'zula",
+      "title": "Journeyman Enchanter",
+      "type": "trainer",
+      "coords": [
+        56.7,
+        73.7
+      ],
+      "dialogue": "Enchanting is the art of listening to the hum inside things. Most stones in Durotar simply hum, 'no.'",
+      "questIds": [],
+      "implemented": false
+    },
+    {
+      "wowheadId": 3185,
+      "name": "Mishiki",
+      "title": "Herbalist",
+      "type": "trainer",
+      "coords": [
+        55.4,
+        75.1
+      ],
+      "dialogue": "Herbs grow even in Durotar's dust, orc. Know the plants, and they will mend what the tigers tear.",
+      "questIds": [],
+      "implemented": false
+    },
+    {
+      "wowheadId": 3187,
+      "name": "Tai'tasi",
+      "title": "Trade Supplies",
+      "type": "vendor",
+      "coords": [
+        56.4,
+        73.8
+      ],
+      "dialogue": "Supplies for the Darkspear, orc \u2014 rope, wraps, and more. Gold speaks loudest where barter fails.",
+      "questIds": [],
+      "implemented": false
+    },
+    {
+      "wowheadId": 3297,
+      "name": "Sen'jin Watcher",
+      "coords": [
+        56.0,
+        75.3
+      ],
+      "dialogue": "Keep moving, orc. Sen'jin is watched, day and night.",
+      "questIds": [],
+      "implemented": false
+    }
+  ],
+  "mobs": [
+    {
+      "wowheadId": 3099,
+      "name": "Dire Mottled Boar",
+      "minLevel": 6,
+      "maxLevel": 7,
+      "react": "neutral",
+      "spawnCount": 42,
+      "health": 130,
+      "xp": 105,
+      "moneyDrop": [
+        0,
+        2
+      ],
+      "loot": [
+        {
+          "item": "chunk-of-boar-meat",
+          "chance": 0.99,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "broken-boar-tusk",
+          "chance": 0.18,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "chipped-boar-tusk",
+          "chance": 0.13,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 3103,
+      "name": "Makrura Clacker",
+      "minLevel": 6,
+      "maxLevel": 7,
+      "react": "hostile",
+      "spawnCount": 36,
+      "health": 130,
+      "xp": 105,
+      "moneyDrop": [
+        5,
+        12
+      ],
+      "loot": [
+        {
+          "item": "intact-makrura-eye",
+          "chance": 0.65,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "dry-hardened-barnacle",
+          "chance": 0.07,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "refreshing-spring-water",
+          "chance": 0.058,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "clean-fishbones",
+          "chance": 0.032,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 3106,
+      "name": "Pygmy Surf Crawler",
+      "minLevel": 5,
+      "maxLevel": 6,
+      "react": "neutral",
+      "spawnCount": 40,
+      "health": 115,
+      "xp": 90,
+      "moneyDrop": [
+        0,
+        2
+      ],
+      "loot": [
+        {
+          "item": "crawler-mucus",
+          "chance": 0.5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "dry-hardened-barnacle",
+          "chance": 0.47,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "clean-fishbones",
+          "chance": 0.21,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 3119,
+      "name": "Kolkar Drudge",
+      "minLevel": 6,
+      "maxLevel": 7,
+      "react": "hostile",
+      "spawnCount": 19,
+      "health": 130,
+      "xp": 105,
+      "moneyDrop": [
+        5,
+        12
+      ],
+      "loot": [
+        {
+          "item": "tough-jerky",
+          "chance": 0.076,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "refreshing-spring-water",
+          "chance": 0.063,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 3120,
+      "name": "Kolkar Outrunner",
+      "minLevel": 7,
+      "maxLevel": 8,
+      "react": "hostile",
+      "spawnCount": 7,
+      "health": 145,
+      "xp": 120,
+      "moneyDrop": [
+        6,
+        13
+      ],
+      "loot": [
+        {
+          "item": "tough-jerky",
+          "chance": 0.076,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "refreshing-spring-water",
+          "chance": 0.07,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 3121,
+      "name": "Durotar Tiger",
+      "minLevel": 7,
+      "maxLevel": 8,
+      "react": "hostile",
+      "spawnCount": 30,
+      "health": 145,
+      "xp": 120,
+      "moneyDrop": [
+        0,
+        0
+      ],
+      "loot": [
+        {
+          "item": "discolored-fang",
+          "chance": 0.56,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "durotar-tiger-fur",
+          "chance": 0.35,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "small-leather-collar",
+          "chance": 0.19,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 3122,
+      "name": "Bloodtalon Taillasher",
+      "minLevel": 6,
+      "maxLevel": 8,
+      "react": "hostile",
+      "spawnCount": 29,
+      "health": 145,
+      "xp": 120,
+      "moneyDrop": [
+        0,
+        0
+      ],
+      "loot": [
+        {
+          "item": "stone-arrowhead",
+          "chance": 0.69,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "broken-bloodstained-bow",
+          "chance": 0.23,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "wowheadId": 3125,
+      "name": "Clattering Scorpid",
+      "minLevel": 5,
+      "maxLevel": 6,
+      "react": "hostile",
+      "spawnCount": 53,
+      "health": 115,
+      "xp": 90,
+      "moneyDrop": [
+        0,
+        0
+      ],
+      "loot": [
+        {
+          "item": "scorpid-stinger",
+          "chance": 0.72,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "broken-scorpid-leg",
+          "chance": 0.24,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "dry-scorpid-eye",
+          "chance": 0.17,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "key": "durotar-tiger-fur",
+      "wowheadId": 4892,
+      "name": "Durotar Tiger Fur",
+      "quality": 1,
+      "type": "quest",
+      "icon": "assets/icons/134354.png"
+    },
+    {
+      "key": "intact-makrura-eye",
+      "wowheadId": 4887,
+      "name": "Intact Makrura Eye",
+      "quality": 1,
+      "type": "quest",
+      "icon": "assets/icons/133884.png"
+    },
+    {
+      "key": "crawler-mucus",
+      "wowheadId": 4888,
+      "name": "Crawler Mucus",
+      "quality": 1,
+      "type": "quest",
+      "icon": "assets/icons/134799.png"
+    },
+    {
+      "key": "really-sticky-glue",
+      "wowheadId": 4941,
+      "name": "Really Sticky Glue",
+      "quality": 1,
+      "type": "quest",
+      "icon": "assets/icons/134712.png",
+      "maxcount": 20
+    },
+    {
+      "key": "scorpid-stinger",
+      "wowheadId": 5466,
+      "name": "Scorpid Stinger",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/136067.png",
+      "sellprice": 8
+    },
+    {
+      "key": "dry-scorpid-eye",
+      "wowheadId": 4872,
+      "name": "Dry Scorpid Eye",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/133884.png",
+      "sellprice": 95
+    },
+    {
+      "key": "stone-arrowhead",
+      "wowheadId": 4877,
+      "name": "Stone Arrowhead",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/132381.png",
+      "sellprice": 10
+    },
+    {
+      "key": "broken-bloodstained-bow",
+      "wowheadId": 4878,
+      "name": "Broken Bloodstained Bow",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/135493.png",
+      "sellprice": 56
+    },
+    {
+      "key": "discolored-fang",
+      "wowheadId": 4814,
+      "name": "Discolored Fang",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/133723.png",
+      "sellprice": 6
+    },
+    {
+      "key": "small-leather-collar",
+      "wowheadId": 4813,
+      "name": "Small Leather Collar",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/133676.png",
+      "sellprice": 33
+    },
+    {
+      "key": "dry-hardened-barnacle",
+      "wowheadId": 4873,
+      "name": "Dry Hardened Barnacle",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/135232.png",
+      "sellprice": 15
+    },
+    {
+      "key": "clean-fishbones",
+      "wowheadId": 4874,
+      "name": "Clean Fishbones",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/133719.png",
+      "sellprice": 46
+    },
+    {
+      "key": "broken-boar-tusk",
+      "wowheadId": 3171,
+      "name": "Broken Boar Tusk",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/133722.png",
+      "sellprice": 6
+    },
+    {
+      "key": "chipped-boar-tusk",
+      "wowheadId": 771,
+      "name": "Chipped Boar Tusk",
+      "quality": 1,
+      "type": "junk",
+      "icon": "assets/icons/133721.png",
+      "sellprice": 38
+    }
+  ],
+  "quests": [
+    {
+      "id": 817,
+      "name": "Practical Prey",
+      "level": 8,
+      "reqLevel": 5,
+      "giver": 3194,
+      "turnIn": 3194,
+      "xp": 700,
+      "money": 225,
+      "reputation": {
+        "orgrimmar": 100,
+        "darkspear": 100
+      },
+      "itemChoices": null,
+      "objectives": [
+        {
+          "type": "collect",
+          "target": "durotar-tiger-fur",
+          "count": 4
+        }
+      ],
+      "summary": "Collect 4 Durotar Tiger Furs from the tigers around Durotar, then return to Vel'rin Fang in Sen'jin Village.",
+      "implemented": true
+    },
+    {
+      "id": 818,
+      "name": "A Solvent Spirit",
+      "level": 7,
+      "reqLevel": 5,
+      "giver": 3304,
+      "turnIn": 3304,
+      "xp": 630,
+      "money": 175,
+      "reputation": {
+        "orgrimmar": 100,
+        "darkspear": 100
+      },
+      "itemChoices": null,
+      "grantItems": [
+        {
+          "item": "really-sticky-glue",
+          "count": 10
+        }
+      ],
+      "removeItems": [
+        {
+          "item": "really-sticky-glue",
+          "count": 10
+        }
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "target": "intact-makrura-eye",
+          "count": 4
+        },
+        {
+          "type": "collect",
+          "target": "crawler-mucus",
+          "count": 8
+        }
+      ],
+      "summary": "Master Vornal equips you with 10 \u00d7 Really Sticky Glue. Collect 4 Intact Makrura Eyes and 8 Crawler Mucus, then return the glue and your specimens to him.",
+      "implemented": true
+    }
+  ],
+  "nodes": [
+    {
+      "key": "senjin-copper-vein",
+      "wowheadId": 1731,
+      "name": "Copper Vein",
+      "skillReq": 0,
+      "charges": 3,
+      "respawnSec": 120,
+      "loot": [
+        {
+          "item": "copper-ore",
+          "chance": 1,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "rough-stone",
+          "chance": 0.44,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "malachite",
+          "chance": 0.01,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "tigerseye",
+          "chance": 0.01,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "shadowgem",
+          "chance": 0.01,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  ]
+}

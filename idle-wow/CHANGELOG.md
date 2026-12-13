@@ -10,6 +10,42 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-13
+
+### Added
+
+- **Sen'jin Village shipped** (Durotar) — the Darkspear coastal village is
+   the fourth zone and the first beyond the Valley: a cropped foreverwiki
+   zone map, **11 NPCs** (Master Gadrin, Master Vornal and Vel'rin Fang
+   implemented as quest contacts; the raptor-riding trainer, enchanter,
+   herbalist and trade supplies vendor plus the village watcher are
+   listed but not yet functional), **8 mobs** (Dire Mottled Boar, Makrura
+   Clacker, Pygmy Surf Crawler, Kolkar Drudge, Kolkar Outrunner, Durotar
+   Tiger, Bloodtalon Taillasher, Clattering Scorpid) with foreverwiki drop
+   tables under the Valley's curated-loot policy, and a **Copper Vein**
+   node sharing the Valley's ore table. The Valley of Trials exit is now
+   unlocked both ways.
+- **Three quests playable** — **Report to Sen'jin Village** (805, Valley
+   skeleton filled in): talk to Master Gadrin, 225 XP (Forever-measured)
+   + 50/50 rep; its real prereq (794, unimplemented) is approximated by
+   792 — deviation recorded in `docs/TODO.md`, money unknown → 0.
+   **Practical Prey** (817): 4 × Durotar Tiger Fur from the Durotar
+   Tigers, 700 XP + 2s 25c, +100/100 rep. **A Solvent Spirit** (818):
+   4 × Intact Makrura Eye + 8 × Crawler Mucus, 630 XP + 1s 75c, +100/100
+   rep — and its accept-item flow now runs on the v0.29.0 blackjack
+   pattern: Master Vornal hands over **10 × Really Sticky Glue** on accept
+   (`grantItems`) and the glue is returned on turn-in (`removeItems`).
+- **14 new items** with real foreverwiki icons — 3 quest drops, the glue,
+   and 10 junk/goods (Scorpid Stinger, Dry Scorpid Eye, Stone Arrowhead,
+   Broken Bloodstained Bow, Discolored Fang, Small Leather Collar, Dry
+   Hardened Barnacle, Clean Fishbones, Broken/Chipped Boar Tusks). Three
+   icon files are shared across items exactly as foreverwiki serves them
+   (133884: Bug Eye / Intact Makrura Eye / Dry Scorpid Eye; 134712:
+   Morning Glory Dew / Really Sticky Glue; 133722: Broken Boar Tusk /
+   Valley's Splintered Tusk) — all verified. Loot caveats, the
+   invented money brackets for the two neutral mobs, and the deferred
+   Sen'jin quest/vendor/herb backlog are recorded in `docs/TODO.md`.
+
 ## [0.31.0] - 2026-12-13
 
 ### Added

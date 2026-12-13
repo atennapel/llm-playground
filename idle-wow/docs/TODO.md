@@ -351,6 +351,63 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
    Weapons' "reward list may be incomplete"; shipped with the verified
    170 XP + 100/100 rep, `money: 0` per the unknown-money convention.
 
+## Sen'jin Village (v0.32.0)
+
+- [ ] **805 prereq deviation** — Report to Sen'jin Village's real prereq
+   chain runs through 794 (Burning Blade Medallion), which is
+   unimplemented, so the quest is gated on `reqQuest: 792` (Vile
+   Familiars) — the closest implemented ancestor (foreverwiki also lists
+   "One of: Vile Familiars / Vile Familiars (part 2)" further up the
+   chain). A player who did 1499 instead of 792 can still see the quest;
+   revisit when 794 ships.
+- [ ] **805 money unknown → 0** — foreverwiki publishes "Money unknown"
+   for the quest; shipped `money: 0` per the unknown-money convention.
+   XP (225) and rep (+50/+50) are verified.
+- [ ] **Invented money brackets for two neutral mobs** — foreverwiki
+   publishes no gold field for Pygmy Surf Crawler (3106) or Dire Mottled
+   Boar (3099); both ship the conservative `[0, 2]` bracket used by the
+   Valley's neutral Mottled Boar. The six hostile mobs use their
+   published brackets (0c / 5–12c / 6–13c).
+- [ ] **Mob loot is a curated subset, qty 1** — Valley policy applied:
+   mining drops (malachite stays node-only via the Copper Vein), cloth
+   (Linen Cloth, Canvas Scraps), skinning-only drops (Ruined Leather
+   Scraps, Light Leather), pickpocket-only (Dry Salt Lick),
+   "rate not yet measured" entries, and drops with no item-DB entry
+   (Minor Healing Potion, Raw Slitherskin Mackerel) are all skipped.
+   Every shipped drop is `min: 1, max: 1`.
+- [ ] **818 glue grant/return** — foreverwiki's "You get Really Sticky
+   Glue ×10" is modeled with `grantItems` on accept + matching
+   `removeItems` on turn-in (the v0.29.0 Foreman's Blackjack pattern);
+   `maxcount: 20` matches the item's published stack size. No sell price
+   ships (quest items are not sellable, like the blackjack).
+- [ ] **Shared icon files, as published** — foreverwiki serves icon
+   133884 for Bug Eye (Valley), Intact Makrura Eye and Dry Scorpid Eye;
+   134712 for Morning Glory Dew (Valley) and Really Sticky Glue; 133722
+   for Broken Boar Tusk and the Valley's Splintered Tusk. All three
+   files were verified on the item pages and ship as shared assets
+   (133884/134712/133722 already existed from the Valley release).
+- [ ] **Canvas Scraps skipped** — item 4870 is only used by the
+   unimplemented quest "Carry Your Weight"; not shipped (the unused
+   `assets/icons/132905.png` draft was deleted).
+- [ ] **Mob HP/XP by formula** — foreverwiki mob pages publish no HP/XP;
+   the Valley formulas apply: health `25 + 15 × maxLevel`, XP
+   `15 × maxLevel`. Spawn counts come from the foreverwiki map data,
+   counting points inside the village box (34.1, 48.9 – 78.2, 100) —
+   mobs that roam outside the box are undercounted.
+- [ ] **Source is the Durotar page** — foreverwiki has no Sen'jin
+   Village page (`/w/Sen%27jin_Village/` 404, verified 2026-12-13); the
+   data file's `source` points at `/w/Durotar/` like the Valley's.
+- [ ] **Deferred Sen'jin backlog** — quests: 97223 Bloodtalon Matriarch
+   (egg drop rate unknown), 96876 Ukor's Lost Pack (turn-in coords sit
+   outside the zone box), 96873 A Pain in the Neck, 2161 A Peon's Burden,
+   97225 Forgotten Loa Idols, 96821 Legging It, 808 Minshina's Skull,
+   823 Report to Orgnil, 786 Thwarting Kolkar Aggression, 2936 The
+   Spider God. Also deferred: the remaining vendor/service NPCs not in
+   the roster (Trayexir, Zansoa, K'waii, Hai'zan, Miao'zan), Tai'tasi's
+   and Mishiki's actual services (vendor / herbalism training), and herb
+   nodes (Earthroot, Peacebloom, Silverleaf, Ridgeshade Creeper pages
+   already fetched).
+
 ## Mage (v0.11.0)
 
 - [x] **Spell tuition prices — verified & applied** — DONE in v0.14.1.

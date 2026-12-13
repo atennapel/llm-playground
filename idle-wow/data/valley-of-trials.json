@@ -14,6 +14,11 @@
         "to": "razor-hill",
         "name": "Razor Hill",
         "unlocked": false
+      },
+      {
+        "to": "senjin-village",
+        "name": "Sen'jin Village",
+        "unlocked": true
       }
     ]
   },
@@ -1665,17 +1670,26 @@
     {
       "id": 805,
       "name": "Report to Sen'jin Village",
-      "level": 0,
-      "reqLevel": 0,
+      "level": 5,
+      "reqLevel": 1,
+      "reqQuest": 792,
       "giver": 3145,
       "turnIn": 3188,
-      "xp": 0,
+      "xp": 225,
       "money": 0,
-      "reputation": null,
+      "reputation": {
+        "orgrimmar": 50,
+        "darkspear": 50
+      },
       "itemChoices": null,
-      "objectives": [],
-      "summary": "Turn-in at Master Gadrin in Sen'jin Village (outside the prototype zone) \u2014 not implemented in prototype.",
-      "implemented": false
+      "objectives": [
+        {
+          "type": "talk",
+          "target": 3188
+        }
+      ],
+      "summary": "Carry word of the Burning Blade to Master Gadrin in Sen'jin Village, south of the Valley.",
+      "implemented": true
     },
     {
       "id": 1463,
