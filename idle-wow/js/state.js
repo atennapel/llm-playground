@@ -1,8 +1,12 @@
-// state.js — player state, save/load (localStorage), reset.
+// state.js — player state, save/load (localStorage), character roster.
 // Derived stats (max HP, XP curve) live in mechanics.js; this module only
-// stores and persists raw values. See docs/spec.md §6.5.
+// stores and persists raw values. See docs/spec.md §6.5 and §6.7.
+// Roster model (v0.14.0): every completed character lives in the roster
+// array under ROSTER_KEY (keyed by player.id); the active character is also
+// mirrored to SAVE_KEY so a plain load() keeps working unchanged.
 window.GameState = (function () {
   const SAVE_KEY = 'idlewow.save.v1';
+  const ROSTER_KEY = 'idlewow.chars.v1';
   const SAVE_VERSION = 3;
 
   // Equipment slots (items in data/northshire-abbey.json map into these).
@@ -14,11 +18,16 @@ window.GameState = (function () {
     return eq;
   }
 
+  function newCharacterId() {
+    return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
   function newState() {
     return {
       version: SAVE_VERSION,
       savedAt: Date.now(),
       player: {
+        id: newCharacterId(), // roster identity (v0.14.0); backfilled by migrate()
         name: '', // typed at character creation
         gender: null, // 'male' | 'female'
         level: 1,
@@ -52,6 +61,11 @@ window.GameState = (function () {
     } catch (e) {
       // Storage unavailable (private mode / quota) — game keeps playing unsaved.
       console.warn('idle-wow: save failed', e);
+    }
+    // Mirror completed characters into the roster (v0.14.0). Characters
+    // still in creation (no class) are not listed.
+    if (state.player && state.player.id && state.player.class) {
+      upsertRoster(state);
     }
   }
 
@@ -115,6 +129,9 @@ window.GameState = (function () {
     // existing (warrior) characters simply carry an empty mana pool.
     if (typeof s.player.mana !== 'number') s.player.mana = 0;
     if (typeof s.player.drink === 'undefined') s.player.drink = null;
+    // Roster identity added in v0.14.0 (character switcher). Old saves get a
+    // fresh id on first load; the roster itself is seeded by the UI at boot.
+    if (!s.player.id) s.player.id = newCharacterId();
     s.version = SAVE_VERSION;
   }
 
@@ -142,11 +159,64 @@ window.GameState = (function () {
     }
   }
 
+  // ---------- Character roster (v0.14.0) ----------
+
+  // The roster holds one full save object per completed character, newest
+  // first by savedAt. Corrupt or partial entries are dropped, never thrown.
+  function loadRoster() {
+    let raw;
+    try {
+      raw = localStorage.getItem(ROSTER_KEY);
+    } catch (e) {
+      return [];
+    }
+    if (!raw) return [];
+    let list;
+    try {
+      list = JSON.parse(raw);
+    } catch (e) {
+      return [];
+    }
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (s) {
+      return s && s.player && s.player.id && s.player.class && isValid(s);
+    });
+  }
+
+  function saveRoster(list) {
+    try {
+      localStorage.setItem(ROSTER_KEY, JSON.stringify(list));
+    } catch (e) {
+      console.warn('idle-wow: roster save failed', e);
+    }
+  }
+
+  // Insert or replace a character (matched by player.id), newest first.
+  function upsertRoster(st) {
+    if (!st || !st.player || !st.player.id) return;
+    const list = loadRoster().filter(function (s) { return s.player.id !== st.player.id; });
+    list.unshift(st);
+    saveRoster(list);
+  }
+
+  function removeFromRoster(id) {
+    saveRoster(loadRoster().filter(function (s) { return s.player.id !== id; }));
+  }
+
+  function rosterById(id) {
+    return loadRoster().find(function (s) { return s.player.id === id; }) || null;
+  }
+
   return {
     SAVE_KEY: SAVE_KEY,
+    ROSTER_KEY: ROSTER_KEY,
     newState: newState,
     save: save,
     load: load,
-    reset: reset
+    reset: reset,
+    loadRoster: loadRoster,
+    upsertRoster: upsertRoster,
+    removeFromRoster: removeFromRoster,
+    rosterById: rosterById
   };
 })();

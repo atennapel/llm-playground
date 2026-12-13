@@ -1295,20 +1295,115 @@
     showView('location');
   }
 
-  function resetGame() {
-    if (!window.confirm('Reset all progress? This cannot be undone.')) return;
-    GameState.reset();
-    state = GameState.newState();
-    logEntries = [];
-    currentNpcId = null;
-    currentShopId = null;
-    pendingTurnIn = null;
+  // ---------- Character roster (v0.14.0) ----------
+  // The roster (GameState, ROSTER_KEY) holds one save object per completed
+  // character; the active character is mirrored to the save key on every
+  // save(). Switching, deleting, and creating go through here.
+
+  function stopCombatForSwitch() {
     if (combat) {
       if (combat.timer) clearTimeout(combat.timer);
       combat = null;
+      $('#combat-overlay').classList.add('hidden');
     }
-    $('#combat-overlay').classList.add('hidden');
-    log('A new adventure begins in Elwynn Forest.');
+  }
+
+  function resetUiState() {
+    currentNpcId = null;
+    currentShopId = null;
+    pendingTurnIn = null;
+    logEntries = [];
+  }
+
+  function timeAgo(ts) {
+    const d = Date.now() - (ts || 0);
+    if (d < 60000) return 'just now';
+    if (d < 3600000) return Math.floor(d / 60000) + 'm ago';
+    if (d < 86400000) return Math.floor(d / 3600000) + 'h ago';
+    return Math.floor(d / 86400000) + 'd ago';
+  }
+
+  function openCharacters() {
+    // Make sure the active character is on the roster (save() mirrors it on
+    // every state change, but a just-created character may not have saved).
+    if (state.player.id && state.player.class) GameState.upsertRoster(state);
+    renderChars();
+    $('#chars-overlay').classList.remove('hidden');
+  }
+
+  function closeCharacters() {
+    $('#chars-overlay').classList.add('hidden');
+  }
+
+  function renderChars() {
+    const list = GameState.loadRoster();
+    const ul = $('#chars-list');
+    if (!list.length) {
+      ul.innerHTML = '<li class="char-meta">No characters yet.</li>';
+      return;
+    }
+    ul.innerHTML = list.map(function (s) {
+      const p = s.player;
+      const cls = GameData.classById(p.class);
+      const race = GameData.raceById(p.race);
+      const active = state && state.player.id === p.id;
+      const icon = cls ? '<img class="icon icon-class" src="' + esc(cls.icon) + '" alt="">' : '';
+      const meta = 'Lv ' + p.level + ' ' + (race ? esc(race.name) + ' ' : '') +
+        (cls ? esc(cls.name) : '') + ' · saved ' + timeAgo(s.savedAt);
+      return '<li class="char-row' + (active ? ' active' : '') + '">' +
+        '<div class="char-info">' +
+          '<span class="char-name">' + icon + esc(p.name) + (active ? ' <em>(current)</em>' : '') + '</span>' +
+          '<span class="char-meta">' + meta + '</span>' +
+        '</div>' +
+        (active ? '' :
+          '<button class="btn-small" data-action="charswitch" data-id="' + esc(p.id) + '">Play</button>') +
+        '<button class="btn-small" data-action="charsdelete" data-id="' + esc(p.id) + '">Delete</button>' +
+      '</li>';
+    }).join('');
+  }
+
+  function switchCharacter(id) {
+    const s = GameState.rosterById(id);
+    if (!s) return;
+    stopCombatForSwitch();
+    resetUiState();
+    state = s;
+    save(); // re-mirror as the active character
+    log('Welcome back, ' + state.player.name + '.');
+    closeCharacters();
+    showView('location');
+  }
+
+  function deleteCharacter(id) {
+    const s = GameState.rosterById(id);
+    const name = s ? s.player.name : 'this character';
+    if (!window.confirm('Delete ' + name + '? This cannot be undone.')) return;
+    GameState.removeFromRoster(id);
+    if (state && state.player.id === id) {
+      // Deleting the character being played clears the active save too and
+      // re-opens creation (the old Reset behavior).
+      stopCombatForSwitch();
+      resetUiState();
+      GameState.reset();
+      state = GameState.newState();
+      closeCharacters();
+      log('A new adventure begins in Elwynn Forest.');
+      showView('location');
+      openCreation();
+    } else {
+      renderChars();
+    }
+  }
+
+  function newCharacter() {
+    // The current character is already mirrored on the roster (openCharacters
+    // upserts on open). Swap in a blank state and open creation.
+    stopCombatForSwitch();
+    resetUiState();
+    state = GameState.newState();
+    save(); // blank active save; the roster keeps the previous character(s)
+    closeCharacters();
+    log('You stand in Northshire Abbey, Elwynn Forest.');
     showView('location');
     openCreation();
   }
@@ -1398,7 +1493,11 @@
     if (!btn || btn.disabled || !state) return;
     const action = btn.dataset.action;
 
-    if (action === 'reset') resetGame();
+    if (action === 'characters') openCharacters();
+    else if (action === 'charsback') closeCharacters();
+    else if (action === 'charswitch') switchCharacter(btn.dataset.id);
+    else if (action === 'charsdelete') deleteCharacter(btn.dataset.id);
+    else if (action === 'charsnew') newCharacter();
     else if (action === 'combatclose') endCombat();
     else if (action === 'combatwithdraw') withdrawCombat();
     else if (action === 'combatspeed') toggleCombatSpeed();
@@ -1479,6 +1578,11 @@
     }
     state = GameState.load();
     if (state) {
+      // Stamp migrated fields (e.g. the v0.14.0 player.id) back to disk right
+      // away — otherwise a reload before the next state change would assign a
+      // fresh id and duplicate the character on the roster — and seed the
+      // roster with the resumed character.
+      GameState.save(state);
       const loc = GameData.locationById(state.player.location);
       log('Welcome back to ' + (loc ? loc.name : 'Elwynn Forest') + '.');
     } else {

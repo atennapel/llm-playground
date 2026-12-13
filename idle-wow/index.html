@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Idle WoW — Elwynn Forest</title>
-  <link rel="stylesheet" href="css/style.css?v=0.13.0">
+  <link rel="stylesheet" href="css/style.css?v=0.14.0">
 </head>
 <body>
   <header id="status-bar">
@@ -18,7 +18,7 @@
         <span id="hdr-money"></span>
         <button class="btn-small" data-action="questlog">Quest Log</button>
         <button class="btn-small" data-action="inventory">Inventory</button>
-        <button id="btn-reset" class="btn-small" data-action="reset">Reset</button>
+        <button id="btn-chars" class="btn-small" data-action="characters">Characters</button>
       </div>
     </div>
     <div class="status-frame">
@@ -45,7 +45,7 @@
   <main>
     <section id="view-location" class="view">
       <figure id="loc-picture">
-        <img src="assets/northshire-abbey.jpg?v=0.13.0" alt="Northshire Abbey, Elwynn Forest" width="1280" height="720">
+        <img src="assets/northshire-abbey.jpg?v=0.14.0" alt="Northshire Abbey, Elwynn Forest" width="1280" height="720">
         <figcaption>Northshire Abbey, Elwynn Forest</figcaption>
       </figure>
       <p id="loc-description" class="description"></p>
@@ -200,10 +200,22 @@
     </div>
   </div>
 
-  <script src="js/version.js?v=0.13.0"></script>
-  <script src="js/data.js?v=0.13.0"></script>
-  <script src="js/state.js?v=0.13.0"></script>
-  <script src="js/mechanics.js?v=0.13.0"></script>
-  <script src="js/ui.js?v=0.13.0"></script>
+  <div id="chars-overlay" class="hidden">
+    <div id="chars-panel">
+      <h2>Characters</h2>
+      <p class="description">Your saved adventurers. Switch, delete, or start a new one.</p>
+      <ul id="chars-list"></ul>
+      <div class="chars-actions">
+        <button data-action="charsnew">New Character</button>
+        <button data-action="charsback">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/version.js?v=0.14.0"></script>
+  <script src="js/data.js?v=0.14.0"></script>
+  <script src="js/state.js?v=0.14.0"></script>
+  <script src="js/mechanics.js?v=0.14.0"></script>
+  <script src="js/ui.js?v=0.14.0"></script>
 </body>
 </html>

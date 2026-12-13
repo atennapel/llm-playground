@@ -10,6 +10,27 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-13
+
+### Added
+
+- **Character switcher — multiple characters per player.** Every completed
+  character is now mirrored to a roster under a new localStorage key
+  `idlewow.chars.v1` (full save objects, keyed by a new `player.id`, newest
+  first); the active character remains mirrored to `idlewow.save.v1`. Old
+  saves join the roster automatically (`migrate()` backfills `player.id`, no
+  SAVE_VERSION bump). Ore nodes and food/drink buffs are per-character.
+
+### Changed
+
+- **Reset button replaced by a Characters button** in the header. The new
+  overlay lists every saved character (class icon, name, `Lv N Race Class`,
+  last-saved time) with **Play** (switches, fully resetting session state)
+  and **Delete** (with confirmation; deleting the current character clears
+  the active save and re-opens creation — the old Reset behavior), plus
+  **New Character**, which parks the current character on the roster and
+  opens a fresh creation overlay.
+
 ## [0.13.0] - 2026-12-13
 
 ### Added

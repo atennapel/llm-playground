@@ -156,7 +156,8 @@ The main screen shows:
   `x/y HP`, with a `(+N/s)` suffix while a food buff is active) below; mages
   also get a mana bar (blue, `x/y Mana`, hidden for warriors). Bar labels
   come after the numbers. The header top row carries the title, player line,
-  location, money, and the Quest Log / Inventory / Reset buttons.
+  location, money, and the Quest Log / Inventory / Characters buttons
+  (Reset was replaced by the Characters roster in v0.14.0).
 - Location name + flavor description.
 - **People** list: every friendly NPC with a `[Talk]` button. Quest-state
   icons (v0.13.0) render in front of names — small inline SVG markers, first
@@ -321,10 +322,10 @@ The player's current location is persisted (`player.location`); old saves
 without the field are migrated back to the abbey (no SAVE_VERSION bump —
 see §6.7). Future locations add a data file and flip the relevant exit flags.
 
-### 5.9 Character creation
+### 5.9 Character creation and the roster
 
-On first start (fresh save, or a migrated save without a class), a creation
-overlay asks for:
+On first start (fresh install, or an install with no completed characters), a
+creation overlay asks for:
 
 - **Name** (free text, required).
 - **Gender** (male / female radio, required).
@@ -333,9 +334,19 @@ overlay asks for:
 - **Class** (card buttons; Warrior and Mage, required).
 
 `[Begin Adventure]` is disabled until all four are filled. On confirm, the
-player gets the class's `startingSkills` and the header shows
+character is added to the roster and becomes active; the header shows
 `<class icon> Name (Race Class)`. The overlay cannot be dismissed without
 choosing. Existing saves without a `race` are migrated to `'human'`.
+
+The active character lives under `idlewow.save.v1`; **completed** characters
+are mirrored to a roster under `idlewow.chars.v1` (the active one is kept out
+of the roster and saved live instead). With more than one roster entry, a
+**Characters** overlay replaces the old Reset button: it lists every saved
+character (`Name — Level Race Class`, last saved time) with **Play** and
+**Delete** (Delete asks for confirmation and removes that character only), and
+a **New Character** button that switches to a fresh creation overlay while
+keeping the current one on the roster. Switching saves the active character
+first and aborts cleanly (e.g. while in combat) without losing anything.
 
 ### 5.10 Classes and skills
 
@@ -733,7 +744,9 @@ Value (JSON):
 - Saved after every state-changing action (fight, accept, turn in, loot,
   skill purchase, creation, buy/sell, equip/unequip, repair, mine, learn
   profession) and by the one-second regen tick while it heals.
-- Loaded at startup; a `[Reset]` button (with confirm) clears the key.
+- Loaded at startup; a **Characters** button opens the roster overlay (§5.9)
+  for switching between, deleting, and creating characters. There is no
+  global reset; deleting the last character returns to creation.
 - Older saves are **migrated in place**, never dropped: v1 → v2 adds
   `equipment`/`durability`; v2 → v3 adds `player.professions` (default
   `{ mining: null }`) and `nodes` (default `{}`) — existing characters keep
@@ -747,6 +760,12 @@ Value (JSON):
   `player.mana`/`player.drink` (pre-v0.11.0) default to `0`/`null`, likewise.
 - Max HP and damage are derived from level (not saved).
 
+**Character roster key:** `idlewow.chars.v1` holds an array of full save
+objects (same shape as above) for every completed character *except* the
+active one; the newest entry (`savedAt`) is the character most recently
+switched away from. Deleting the last character (with confirm) clears both
+keys and re-opens creation.
+
 ## 7. UI specification
 
 Single-page app, no frameworks. Text and buttons; real Wowhead icons (items,
@@ -755,11 +774,20 @@ picture. Overlays (combat, character creation) are the only modals.
 
 ### 7.0 Character creation overlay
 
-Shown on first start (and after Reset). Fields: name input, gender radios,
-race cards (name + description; Human only, no icon), class cards (icon +
-name + resource + description). `[Begin Adventure]` stays disabled until
-valid; invalid submits show an inline error. The overlay covers the whole
-screen and blocks the game behind it.
+Shown on first start (and when choosing **New Character** from the roster).
+Fields: name input, gender radios, race cards (name + description; Human
+only, no icon), class cards (icon + name + resource + description).
+`[Begin Adventure]` stays disabled until valid; invalid submits show an
+inline error. The overlay covers the whole screen and blocks the game behind
+it.
+
+### 7.0.1 Characters overlay
+
+Opened from the header's **Characters** button (replaces the old Reset).
+Lists each roster character as a row — `Name, Level N Race Class` plus a
+"last saved" line — with **Play** and **Delete** buttons, then a **New
+Character** button. Deleting asks for confirmation and affects only that
+character.
 
 ### 7.1 Layout
 
@@ -1101,7 +1129,9 @@ scope).
 - [x] Level up at 200 XP: full heal, stats increase, log message.
 - [x] Reload page: name, class, skills, level, XP, HP, money, inventory, quest
       states restored; unclassed save re-opens creation.
-- [x] Reset clears the save and re-opens creation.
+- [ ] Characters roster (v0.14.0): header button opens the roster; Play
+      switches characters, Delete (confirm) removes one, New Character keeps
+      the current one on the roster; deleting the last returns to creation.
 - [x] Mining: learn Mining from Kelsey Fargo (free); Mining Pick required;
       node skill gating (Copper Vein at Mining 1+); 3 charges per vein;
       depletion → 120 s respawn countdown → recharge; +1 skill per depleted

@@ -577,6 +577,73 @@ button:disabled {
   color: var(--accent);
 }
 
+/* ---------- Character roster (v0.14.0) ---------- */
+
+#chars-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 8, 5, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 16px;
+}
+
+#chars-panel {
+  width: 100%;
+  max-width: 460px;
+  background: var(--panel);
+  border: 2px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 20px;
+  animation: panel-in 160ms ease-out;
+}
+
+#chars-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.char-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #14110c;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+}
+
+.char-row.active { border-color: var(--accent); }
+
+.char-info { flex: 1; min-width: 0; }
+
+.char-name { font-size: 14px; }
+
+.char-meta {
+  display: block;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.char-row .btn-small { flex-shrink: 0; }
+
+.chars-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.chars-actions button:enabled {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .fatal {
   color: var(--danger);
   background: var(--panel);

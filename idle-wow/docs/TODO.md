@@ -81,25 +81,24 @@ and `data/goldshire.json` comes from wowhead.com/forever pages extracted
   (No race icon exists in the item-icon CDN, so the card is text-only.)
   Sets up future `reqrace` enforcement (quest 91772's blob already carries
   Dwarf/Gnome/Night Elf restrictions the engine can't check today).
-- [ ] **Character switcher — multiple characters per player** — the game
-  stores exactly one character under the single save key
-  `idlewow.save.v1`. Add a character selection / switching flow:
-  - a character list screen (name, race/class icon, level, last location)
-    shown before the world loads, with **Create**, **Play**, and
-    **Delete** (with confirmation) per character;
-  - save schema: multiple character slots — e.g. new key or SAVE_VERSION
-    bump to `{ characters: [...], activeId }` (or one key per character),
-    plus a migrate that wraps the existing single save as the first
-    character;
-  - switching must fully reset session state (combat, overlays, feed buff,
-    mining nodes? — nodes are per-save state today, decide whether they are
-    shared or per-character) and re-render from the chosen character;
-  - the creation overlay becomes the "new character" flow inside the list
-    screen.
-  Synergy: class is fixed at creation, so multi-character is the only way to
-  play both Warrior and Mage — pairs naturally with the Mage class item
-  above (either order works; the switcher is most useful once ≥2 classes
-  exist).
+- [x] **Character switcher — multiple characters per player** — DONE in
+  v0.14.0. Roster model: every completed character is mirrored to a roster
+  array under a new key `idlewow.chars.v1` (full save objects, keyed by a
+  new `player.id`, newest first); the active character stays mirrored to the
+  old key `idlewow.save.v1` so `load()` is unchanged. No SAVE_VERSION bump —
+  `migrate()` backfills `player.id` for old saves, which join the roster on
+  the next open/save (the existing single save becomes the first character).
+  - Header **Reset** button replaced by **Characters**: an overlay lists
+    every character (class icon, name, `Lv N Race Class`, "saved X ago")
+    with **Play** and **Delete** (confirm; deleting the current character
+    clears the active save and re-opens creation — the old Reset behavior),
+    plus **New Character**, which parks the current one on the roster and
+    opens a fresh creation overlay.
+  - Switching fully resets session state (combat session cleared, NPC/shop/
+    reward-choice state, log) and re-renders from the chosen save. Ore nodes
+    and the feed/drink buffs are per-character (each roster entry is a full
+    save, so node charges are not shared).
+  - Creation overlay unchanged; it is now also the "new character" flow.
 
 ## Mage (v0.11.0)
 
