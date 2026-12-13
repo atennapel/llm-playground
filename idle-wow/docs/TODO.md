@@ -135,7 +135,8 @@ feedback / UI & bug tasks are tracked in the **Player feedback** section below.
    turn-in-only for the tablet quests. Tablet/parchment quests are
    approximated as plain talk objectives (no accept-grants-item support —
    see the Valley section below). Valley mining shipped in v0.22.0 (next
-   item); vendor wares remain deferred (see section below).
+   item); Valley vendor wares shipped in v0.22.0 (Norzsh), v0.23.0
+   (Duokna/Zlagk/Kzan), and v0.27.0 (Huklah/Rarc) (see section below).
 - [ ] **Decide player death handling** — there is no death system yet: at
    0 HP a fight ends in `defeat` and the player survives at 25% max HP
    (`CONFIG.defeatHpFrac`), `stats.defeats` increments, and they stay where
@@ -154,11 +155,16 @@ feedback / UI & bug tasks are tracked in the **Player feedback** section below.
    render them on the creation cards.
 - [ ] **Images for mobs, NPCs, and resource nodes** — the Creatures/People
    lists and the mining nodes are text-only (icons exist only for classes,
-   skills, professions, and items today). Add portraits/icons: mob & NPC
-   icons in front of their names in the lists, and a resource-node icon in
-   the location view (Copper Vein now; future nodes like an Iron Deposit
-   too). foreverwiki carries creature/object icons — fetch under the same
-   `assets/icons/<id>.png` convention used for items; verify ids first.
+   skills, professions, and items today). Portraits would be nice, but the
+   planned source is a dead end: **foreverwiki carries no creature / NPC /
+   object portraits** (verified 2026-12-13 — creature infoboxes have no
+   image, there is no `/creatures/` `/mobs/` `/objects/` section, the NPC
+   index and the map JS carry no icon data, and the JSON-LD is
+   breadcrumb-only; the only images on a creature page are the 18×18
+   item-drop icons). So the item `assets/icons/<id>.png` convention does
+   not apply, and Wowhead creature icons are blocked from scraping (403).
+   Needs a different source or hand-drawn / SVG art — left open, blocked
+   on sourcing.
 
 ## Valley of Trials (v0.20.0, v0.21.0)
 
@@ -268,14 +274,23 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
 - [ ] **NPC dialogue is authored flavor text** — foreverwiki NPC pages carry
    no quote field; every `dialogue` string in the zone file was written for
    the prototype, not extracted.
-- [ ] **`implemented` flag semantics diverge between files** — in the
-   Valley, NPCs whose advertised function works are `true` (Frang warrior
-   trainer, Mai'ah mage trainer, Norzsh mining trainer, the 3 repairers) —
-   same as Goldshire's Lyria Du Lac. But the two Abbey class trainers
-   (Khelden Bremen, Llane Beshere) carry `false` from before the trainer
-   flow existed (spec §4.1 calls them "implemented" — data is authoritative:
-   `implemented: false`). The flag only gates quests, not trainers, so this
-   is cosmetic; normalize when convenient.
+- [x] **`implemented` flag semantics diverge between files** — normalized
+   in v0.28.0 under one rule, now verified violation-free across all three
+   zone files: an NPC's flag is ≥1 interaction that works — a quest it offers
+   or turns in that is itself `implemented` (resolved cross-zone, e.g.
+   Dughan/quest 54), class/profession training with real skill data, a
+   `shop`, or `repairs`. Abbey flips: Khelden Bremen + Llane Beshere `false`
+   → `true` (mage/warrior trainers with full skill sets, matching spec
+   §4.1 and the Valley's Frang/Mai'ah); Priestess Anetta, Drusilla La
+   Salle, Milly Osworth, Tordrin Sternblade `true` → `false` (every quest in
+   their questIds is a skeleton — same treatment as Valley's Galgar /
+   Foreman Thazz'ril / Canaga Earthcaller; flip back when their quests
+   ship). The four Abbey "Trainer"s with no trainsClass/trainsProfession
+   (Jorik Kerridan, Brother Sammuel, Riley Peltskinner, Nancy Songflower),
+   Dane Winslow (vendor with no shop), and the Spirit Healer stay `false`;
+   Goldshire needed no changes. The engine only reads quest flags
+   (`q.implemented` in ui.js), so NPC flags are documentation —
+   behavior-neutral either way.
 - [ ] **Mobs excluded from the zone data** — Den Grunt, Raider Jhash,
    Raider Kerr, Darkspear Elite, Shen'dorei Windwell, Dire Mottled Boar,
    Elder Mottled Boar, Minor Manifestation of Fire, Valley Spirit Healer
@@ -489,7 +504,7 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
   in Abbey, hammer in Goldshire); cross-file shop references follow the
   Goldshire↔Abbey water precedent. This makes the pick obtainable
   in-Valley for orc characters (10c of mob/quest money). Duokna/Zlagk
-  wares remain deferred (pack pricing — Valley section above).
+   wares shipped in v0.23.0 with pack pricing (Valley section above).
 - [x] **Mining profession desc generalized** — "around Northshire" removed
   (deposits now exist in two zones).
 
@@ -597,6 +612,6 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
 - Three locations: Northshire Abbey + Goldshire + Valley of Trials. Northshire
   Valley stays a locked exit (no data). Elwynn nodes: Copper Vein + Poor
   Copper Vein (abbey) and Copper Vein (Goldshire) only; Valley of Trials has
-  no nodes yet.
+  a single Copper Vein node (v0.22.0).
 - Quest 91752 "The Big Picture": contents known (see above) but the kobold
   mine is in Northshire Valley — out of prototype scope.

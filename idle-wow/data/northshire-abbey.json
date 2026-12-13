@@ -109,7 +109,7 @@
       "questIds": [
         5623
       ],
-      "implemented": true
+      "implemented": false
     },
     {
       "wowheadId": 459,
@@ -124,7 +124,7 @@
       "questIds": [
         1598
       ],
-      "implemented": true
+      "implemented": false
     },
     {
       "wowheadId": 9296,
@@ -140,7 +140,7 @@
         3904,
         3905
       ],
-      "implemented": true
+      "implemented": false
     },
     {
       "wowheadId": 248415,
@@ -155,7 +155,7 @@
       "questIds": [
         91772
       ],
-      "implemented": true
+      "implemented": false
     },
     {
       "wowheadId": 198,
@@ -168,7 +168,7 @@
       ],
       "dialogue": "Steel is for others, friend. The arcane arts are my trade \u2014 bring me coin, and I will open your mind to the spells.",
       "questIds": [],
-      "implemented": false,
+      "implemented": true,
       "trainsClass": "mage"
     },
     {
@@ -182,7 +182,7 @@
       ],
       "dialogue": "Practice makes perfect. Come back when you are ready to train.",
       "questIds": [],
-      "implemented": false,
+      "implemented": true,
       "trainsClass": "warrior"
     },
     {

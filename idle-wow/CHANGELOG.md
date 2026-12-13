@@ -10,6 +10,37 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-13
+
+### Changed
+
+- **Unified `implemented` flag semantics across zone files** (data hygiene,
+  no player-visible change) — an NPC's flag is now `true` exactly when it
+  has ≥1 interaction that works: a quest it offers or turns in that is
+  itself `implemented` (ids resolve cross-zone, e.g. Goldshire's Marshal
+  Dughan and quest 54), class/profession training with real skill data, a
+  `shop`, or `repairs`. Six Northshire Abbey flips: Khelden Bremen and
+  Llane Beshere `false` → `true` (mage/warrior trainers with full skill
+  sets, matching spec §4.1 and the Valley's Frang/Mai'ah); Priestess
+  Anetta, Drusilla La Salle, Milly Osworth, and Tordrin Sternblade
+  `true` → `false` (every quest in their questIds is a skeleton — same
+  treatment as the Valley's Galgar/Foreman Thazz'ril/Canaga Earthcaller;
+  flip back when their quests ship). The four Abbey "Trainers" with no
+  trainsClass/trainsProfession data, Dane Winslow (vendor with no shop),
+  and the Spirit Healer stay `false`. NPC flags are documentation only —
+  the engine reads quest flags (`q.implemented`), so nothing behaves
+  differently. Verified: all three zone files now pass a violation-free
+  audit against the rule, all test suites green.
+- **Spec clarified** — §6.1's `implemented` comment states the unified rule
+  and that quest flags are the engine-enforced ones; §4.1's quest-giver
+  list notes which Abbey givers are `false` and why.
+- **TODO.md hygiene** — the icon-blocker finding is recorded (foreverwiki
+  carries no creature/NPC/object portraits, verified 2026-12-13; the item
+  `assets/icons/<id>.png` convention does not apply, Wowhead is blocked
+  from scraping) and three stale cross-references fixed (Valley vendor
+  wares shipped in v0.22.0/v0.23.0/v0.27.0, not "deferred"; Valley has a
+  Copper Vein node since v0.22.0).
+
 ## [0.27.0] - 2026-12-13
 
 ### Added

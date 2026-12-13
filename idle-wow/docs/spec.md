@@ -125,7 +125,8 @@ requests and prefer direct page loads.
 
 - **8 quest givers** (Marshal McBride, Deputy Willem, Eagan Peltskinner,
   Brother Paxton, Priestess Anetta, Drusilla La Salle, Milly Osworth, Tordrin
-  Sternblade),
+  Sternblade — the last four carry `implemented: false` because every quest
+  they offer is a skeleton; §6.1),
 - **trainers** (Khelden Bremen — mage trainer, implemented; Llane Beshere —
   warrior trainer, implemented; Jorik Kerridan, Brother Sammuel, Riley Peltskinner,
   Nancy Songflower) and
@@ -671,7 +672,13 @@ Location-only files carry the same `location`/`npcs`/`mobs`/`items`/`quests`/
   "coords": [48.8, 41.6],        // Wowhead map coords (flavor/reference only)
   "dialogue": "The kobolds grow bolder by the day…",  // static flavor
   "questIds": [7, 15, 21, 54, 91758, 96627],
-  "implemented": true            // false => shown but no interactions beyond dialogue
+  "implemented": true            // true <=> ≥1 working interaction: an
+                                 //   implemented quest offered or turned in
+                                 //   (ids resolve cross-zone), class/profession
+                                 //   training with skill data, a shop, or
+                                 //   repairs; false => dialogue only. Quest
+                                 //   flags (§6.3) are the engine-enforced ones;
+                                 //   NPC flags document the same rule.
 }
 ```
 
