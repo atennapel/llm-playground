@@ -420,10 +420,12 @@ Wowhead's. Zone map is a crop of foreverwiki's Durotar map (`/maps/1411.jpg`).
   Corroborated in v0.24.0 by foreverwiki's Mining Consultant quest page
   ("Turn it in to Kelsey Fargo"; its NPC-page "Ends" table misleadingly
   names Paxton, the *starter*).
-- [ ] **Quest 91745 XP discrepancy** — data has 30 XP (Wowhead Forever quest
-  page, v0.6.1); foreverwiki's quest page lists **25 XP** "Measured in
-  Forever" (with a "may be incomplete" caveat). Left at 30 pending a
-  tiebreak; foreverwiki is nominally the preferred source, so revisit.
+- [x] **Quest 91745 XP discrepancy** — RESOLVED in v0.26.0: foreverwiki's
+  quest page lists **25 XP** "Measured in Forever" (read from the Forever
+  client), data had 30 XP (Wowhead, v0.6.1). foreverwiki is the preferred
+  source and spot-checks confirmed the other Wowhead-sourced Abbey XP values
+  (A Threat Within 40, Rascally Rodents 170) match foreverwiki exactly, so
+  91745 was the lone outlier — changed to **25 XP**.
 - [x] **Quest 91745 "Mining Consultant" implemented (v0.6.1)** — real values
   from the Wowhead Forever quest page: Lv 3 (req 1), talk objective → Kelsey
   Fargo, 30 XP + 10 Stormwind rep. **Location deviation:** Wowhead text says

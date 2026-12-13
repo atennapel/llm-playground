@@ -1206,7 +1206,7 @@ Spirit Healer: 6491 (49.4, 43.4).
 | 33 | Wolves Across the Border | 2 (1) | Peltskinner → Peltskinner | Collect 8 Tough Wolf Meat | 170 XP, choice: item 80 / 6070 |
 | 91743 | Rascally Rodents | 2 (1) | Paxton → Paxton | Collect 8 Stolen Books (from kobolds) | 170 XP, 17c, choice: 247846 / 247841 / 247840 |
 | 15 | Investigate Echo Ridge | 3 (1) | McBride → McBride | Kill 10 Kobold Workers | 250 XP |
-| 91745 | Mining Consultant | 3 (1) | Paxton → Kelsey Fargo | Talk to Kelsey Fargo | 30 XP |
+| 91745 | Mining Consultant | 3 (1) | Paxton → Kelsey Fargo | Talk to Kelsey Fargo | 25 XP |
 | 91758 | Follow That Kobold! | 4 (1) | McBride → Sternblade | Talk to Tordrin Sternblade | 35 XP |
 | 21 | Skirmish at Echo Ridge † | 5 (1) | McBride → McBride | Kill 12 Kobold Laborers | 450 XP, choice: 2186 / 2691 / 11192 |
 | 6 | Bounty on Garrick Padfoot | 5 (2) | Willem → Willem | Kill Garrick Padfoot (bring his head) | 335 XP, choice: 6076 / 60 / 3070 |

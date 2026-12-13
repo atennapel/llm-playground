@@ -10,6 +10,17 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-13
+
+### Changed
+
+- **Quest 91745 "Mining Consultant" XP: 30 → 25** — foreverwiki's quest page
+  lists 25 XP "Measured in Forever" (read from the Forever client) while the
+  data carried 30 XP from Wowhead. foreverwiki is the preferred source, and
+  spot-checks showed the other Wowhead-sourced Abbey XP values (A Threat
+  Within 40, Rascally Rodents 170) match foreverwiki exactly — 91745 was the
+  lone outlier. Quest turn-in (Kelsey Fargo), level, and rewards unchanged.
+
 ## [0.25.0] - 2026-12-13
 
 ### Changed
