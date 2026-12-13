@@ -15,6 +15,7 @@
 
   // Character creation (fresh save or migrated unclassed save).
   let pickedClass = null;
+  let pickedRace = null;
 
   // Tick-based combat session (null when not in combat).
   let combat = null;            // { mob, session, timer, fast, finished }
@@ -98,8 +99,9 @@
     const cls = p.class ? GameData.classById(p.class) : null;
     const playerEl = $('#hdr-player');
     if (cls && p.name) {
+      const race = p.race ? GameData.raceById(p.race) : null;
       playerEl.innerHTML = iconImg(cls.icon, cls.name) + ' ' +
-        esc(p.name) + ' (' + esc(cls.name) + ')';
+        esc(p.name) + ' (' + (race ? esc(race.name) + ' ' : '') + esc(cls.name) + ')';
       playerEl.classList.remove('hidden');
     } else {
       playerEl.classList.add('hidden');
@@ -1139,10 +1141,25 @@
         '<span class="quest-summary">' + esc(c.description) + '</span>' +
         '</button>';
     }).join('');
+
+    // Race cards (Human only for now). No icon: the item-icon CDN has no
+    // race portraits, so these render text-only (see docs/TODO.md).
+    $('#create-races').innerHTML = (DATA.races || []).map(function (r) {
+      const sel = pickedRace === r.id;
+      return '<button type="button" class="class-card' + (sel ? ' selected' : '') +
+        '" data-action="pickerace" data-race="' + esc(r.id) + '">' +
+        '<span class="quest-name">' + esc(r.name) + '</span><br>' +
+        '<span class="quest-summary">' + esc(r.description) + '</span>' +
+        '</button>';
+    }).join('');
   }
 
   function openCreation() {
     pickedClass = null;
+    // Preselect a race the save already has (migrated saves default to
+    // 'human'); fresh characters start unchosen.
+    pickedRace = (state.player.race && GameData.raceById(state.player.race))
+      ? state.player.race : null;
     $('#create-name').value = state.player.name || '';
     document.querySelectorAll('input[name="create-gender"]').forEach(function (r) {
       r.checked = state.player.gender === r.value;
@@ -1156,7 +1173,7 @@
   function updateCreateValidity() {
     const name = $('#create-name').value.trim();
     const genderEl = document.querySelector('input[name="create-gender"]:checked');
-    const ok = !!(name && genderEl && pickedClass);
+    const ok = !!(name && genderEl && pickedRace && pickedClass);
     $('#create-begin').disabled = !ok;
     return { ok: ok, name: name, gender: genderEl ? genderEl.value : null };
   }
@@ -1165,19 +1182,22 @@
     const v = updateCreateValidity();
     const errEl = $('#create-error');
     if (!v.ok) {
-      errEl.textContent = 'Please enter a name, choose a gender, and select a class.';
+      errEl.textContent = 'Please enter a name, choose a gender, race, and class.';
       errEl.classList.remove('hidden');
       return;
     }
     const p = state.player;
     p.name = v.name;
     p.gender = v.gender;
+    p.race = pickedRace;
     p.class = pickedClass;
     const cls = GameData.classById(pickedClass);
+    const race = GameData.raceById(pickedRace);
     p.skills = (cls.startingSkills || []).slice();
     save();
     $('#creation-overlay').classList.add('hidden');
-    log('Welcome, ' + p.name + ' the ' + cls.name + '!', 'log-level');
+    log('Welcome, ' + p.name + ' the ' + (race ? race.name + ' ' : '') + cls.name + '!',
+      'log-level');
     showView('location');
   }
 
@@ -1215,6 +1235,11 @@
     else if (action === 'unequip') unequipToPack(btn.dataset.slot);
     else if (action === 'pickclass') {
       pickedClass = btn.dataset.class;
+      renderCreation();
+      updateCreateValidity();
+    }
+    else if (action === 'pickerace') {
+      pickedRace = btn.dataset.race;
       renderCreation();
       updateCreateValidity();
     }
@@ -1277,7 +1302,7 @@
     setInterval(function () {
       if (view === 'location' && !combat) renderNodes();
     }, 1000);
-    // Fresh (or pre-class) saves must pick name, gender, and class first.
+    // Fresh (or pre-class) saves must pick name, gender, race, and class first.
     if (!state.player.class) openCreation();
   }
 

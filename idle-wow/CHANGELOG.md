@@ -10,6 +10,24 @@ together with a new entry here.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-13
+
+### Added
+
+- **Race selection at character creation.** The creation overlay now has a
+  Race step (between Gender and Class). Only **Human** is playable for now;
+  the picker is data-driven from a new `races` array in the base data, so more
+  races can be added later without UI changes. No racial traits yet — this
+  lays the groundwork for future `reqrace` quest restrictions.
+- `player.race` is stored in the save. Existing (pre-v0.9.0) saves are
+  migrated to `'human'` on load (no SAVE_VERSION bump).
+- The header now shows the race alongside the class: `Name (Human Warrior)`.
+
+### Changed
+
+- Character creation requires a race selection (like class) before the
+  "Begin Adventure" button enables.
+
 ## [0.8.0] - 2026-12-12
 
 ### Added

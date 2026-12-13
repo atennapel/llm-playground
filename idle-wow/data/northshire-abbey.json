@@ -1778,6 +1778,14 @@
       "icon": "assets/icons/classicon_warrior.jpg"
     }
   ],
+  "races": [
+    {
+      "id": "human",
+      "name": "Human",
+      "wowheadRaceId": 1,
+      "description": "Adaptable and ambitious. The humans of Stormwind guard the gateway to Elwynn Forest \u2014 the only race playable in this prototype."
+    }
+  ],
   "skills": [
     {
       "id": "heroic-strike",

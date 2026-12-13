@@ -58,7 +58,7 @@ window.GameData = (function () {
       source: null,
       locations: [],   // ordered location objects (id/name/zone/...)
       npcs: [], mobs: [], items: [], quests: [], nodes: [],
-      classes: [], skills: [], professions: []
+      classes: [], races: [], skills: [], professions: []
     };
     for (let i = 0; i < FILES.length; i++) {
       const path = FILES[i];
@@ -68,6 +68,7 @@ window.GameData = (function () {
         merged.version = json.version;
         merged.source = json.source;
         merged.classes = json.classes || [];
+        merged.races = json.races || [];
         merged.skills = json.skills || [];
         merged.professions = json.professions || [];
       }
@@ -122,6 +123,10 @@ window.GameData = (function () {
     return data && (data.classes || []).find(function (c) { return c.id === id; });
   }
 
+  function raceById(id) {
+    return data && (data.races || []).find(function (r) { return r.id === id; });
+  }
+
   function locationById(id) {
     return data && data.locations.find(function (l) { return l.id === id; });
   }
@@ -148,6 +153,7 @@ window.GameData = (function () {
     skillById: skillById,
     skillsForClass: skillsForClass,
     classById: classById,
+    raceById: raceById,
     nodeByKey: nodeByKey,
     professionById: professionById,
     locationById: locationById,

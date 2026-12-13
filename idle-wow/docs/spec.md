@@ -19,7 +19,8 @@ it, gaining XP and items. Each location has exits to other locations.
 The prototype implements the core loop for two locations — Northshire Abbey and
 Goldshire:
 
-1. Create a character on first start: name, gender, and class (Warrior).
+1. Create a character on first start: name, gender, race (Human), and class
+   (Warrior).
 2. Browse the NPCs and mobs at the location.
 3. Talk to NPCs, accept and turn in quests; buy class skills from trainers;
    buy/sell gear at vendors; learn professions (Mining) from trainers.
@@ -283,11 +284,14 @@ overlay asks for:
 
 - **Name** (free text, required).
 - **Gender** (male / female radio, required).
+- **Race** (card buttons; **Human** only for now, required). Data-driven from
+  the `races` array; no racial traits yet (sets up future `reqrace`).
 - **Class** (card buttons; Warrior only for now, required).
 
-`[Begin Adventure]` is disabled until all three are filled. On confirm, the
+`[Begin Adventure]` is disabled until all four are filled. On confirm, the
 player gets the class's `startingSkills` and the header shows
-`<class icon> Name (Class)`. The overlay cannot be dismissed without choosing.
+`<class icon> Name (Race Class)`. The overlay cannot be dismissed without
+choosing. Existing saves without a `race` are migrated to `'human'`.
 
 ### 5.10 Classes and skills
 
@@ -395,7 +399,7 @@ player gets the class's `startingSkills` and the header shows
 Static data lives in **one JSON file per location**:
 
 - `data/northshire-abbey.json` — the **base file**: globals (`classes`,
-  `skills`, `professions`) plus the Northshire Abbey location content.
+  `races`, `skills`, `professions`) plus the Northshire Abbey location content.
 - `data/goldshire.json` — location content only (`location`, `npcs`, `mobs`,
   `items`, `quests`, `nodes`); no globals.
 
@@ -427,6 +431,7 @@ Base file shape:
     ]
   },
   "classes": [ /* see 6.5 */ ],
+  "races": [ /* see 6.5 */ ],
   "skills": [ /* see 6.5 */ ],
   "professions": [ /* see 6.6 */ ],
   "nodes": [ /* see 6.6 */ ],
@@ -438,8 +443,8 @@ Base file shape:
 ```
 
 Location-only files carry the same `location`/`npcs`/`mobs`/`items`/`quests`/
-`nodes` keys but no `classes`/`skills`/`professions` (and no `version`/
-`source` — those come from the base file).
+`nodes` keys but no globals `classes`/`races`/`skills`/`professions` (and no
+`version`/`source` — those come from the base file).
 
 ### 6.1 NPC
 
@@ -534,7 +539,7 @@ kept as metadata. Icons are local paths under `assets/icons/` (downloaded from
 Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
 (e.g. profession books, which additionally carry a `use` effect).
 
-### 6.5 Class and skill
+### 6.5 Class, race and skill
 
 ```jsonc
 // classes[]
@@ -545,6 +550,14 @@ Quest/junk/goods items omit slot/combat fields; `maxcount: 1` marks uniques
   "resource": "Rage",
   "description": "A master of arms…",
   "startingSkills": ["heroic-strike"]
+}
+
+// races[]  (no icon — the item-icon CDN has no race portraits)
+{
+  "id": "human",
+  "name": "Human",
+  "wowheadRaceId": 1,
+  "description": "Adaptable and ambitious. …"
 }
 
 // skills[]  (values scaled from Wowhead Forever rank-1 abilities)
@@ -610,6 +623,7 @@ Value (JSON):
   "player": {
     "name": "Albert",
     "gender": "male",
+    "race": "human",              // null => unchosen (pre-v0.9.0 saves backfilled)
     "class": "warrior",          // null => creation overlay on next load
     "skills": ["heroic-strike"],
     "professions": { "mining": 2 },  // profession id => skill | null
@@ -644,8 +658,9 @@ Value (JSON):
   class, skills, money, and inventory. Saves missing
   `name`/`gender`/`class`/`skills` get those filled in, and unclassed saves
   re-open the creation overlay. Saves without `player.location` (pre-v0.8.0
-  multi-location) default to `northshire-abbey` — backfilled in `migrate()`
-  without a SAVE_VERSION bump.
+  multi-location) default to `northshire-abbey`, and saves without
+  `player.race` (pre-v0.9.0) default to `human` — both backfilled in
+  `migrate()` without a SAVE_VERSION bump.
 - Max HP and damage are derived from level (not saved).
 
 ## 7. UI specification
@@ -657,15 +672,16 @@ picture. Overlays (combat, character creation) are the only modals.
 ### 7.0 Character creation overlay
 
 Shown on first start (and after Reset). Fields: name input, gender radios,
-class cards (icon + name + resource + description). `[Begin Adventure]` stays
-disabled until valid; invalid submits show an inline error. The overlay covers
-the whole screen and blocks the game behind it.
+race cards (name + description; Human only, no icon), class cards (icon +
+name + resource + description). `[Begin Adventure]` stays disabled until
+valid; invalid submits show an inline error. The overlay covers the whole
+screen and blocks the game behind it.
 
 ### 7.1 Layout
 
 ```
 +---------------------------------------------------------------------+
-| IDLE WOW — Northshire Abbey   [icon] Albert (Warrior)  Lv 1  HP 100/100|
+| IDLE WOW — Northshire Abbey   [icon] Albert (Human Warrior)  Lv 1  HP 100/100|
 | XP 0/200   Money 0c                          [Quest Log] [Inventory]|
 +---------------------------------------------------------------------+
 | [picture: assets/northshire-abbey.jpg — Northshire Abbey]            |
@@ -980,8 +996,8 @@ scope).
 ## 11. Test checklist (prototype acceptance)
 
 - [x] Location shows all NPCs and mobs from the data file + location picture.
-- [x] First start shows the creation overlay; name/gender/class required;
-      header shows `<icon> Name (Class)` afterwards.
+- [x] First start shows the creation overlay; name/gender/race/class required;
+      header shows `<icon> Name (Race Class)` afterwards.
 - [x] Can accept A Threat Within → talk to McBride → quest becomes ready →
       turn in → 40 XP granted, level bar updates.
 - [x] Fighting Kobold Vermin: tick-based session, rage builds per hit,

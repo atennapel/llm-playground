@@ -30,6 +30,7 @@ window.GameState = (function () {
         durability: {}, // item key -> current durability (items with dura only)
         location: 'northshire-abbey',
         class: null, // 'warrior' — chosen on first play; null = unclassed
+        race: null, // 'human' — chosen at creation (v0.9.0); null = unchosen
         skills: [], // skill ids (starting skills added when class is chosen)
         professions: { mining: null } // null = not learned; number = skill level
       },
@@ -101,6 +102,9 @@ window.GameState = (function () {
     // Location field added after v3 saves (multi-location update, v0.8.0):
     // old saves resume at the abbey. No SAVE_VERSION bump — backfilled here.
     if (typeof s.player.location === 'undefined') s.player.location = 'northshire-abbey';
+    // Race field added in v0.9.0: existing characters are Human (the only
+    // playable race). No SAVE_VERSION bump — backfilled here.
+    if (typeof s.player.race === 'undefined') s.player.race = 'human';
     s.version = SAVE_VERSION;
   }
 
